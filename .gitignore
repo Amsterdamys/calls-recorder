@@ -1,0 +1,5 @@
+.DS_Store
+# test recordings of real calls never go into the repository
+*.m4a
+*.aac
+*.mka

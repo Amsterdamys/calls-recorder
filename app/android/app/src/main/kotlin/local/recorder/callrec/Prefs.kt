@@ -1,0 +1,36 @@
+package local.recorder.callrec
+
+import android.content.Context
+import android.content.SharedPreferences
+import org.json.JSONObject
+
+object Prefs {
+    const val DIR = "/storage/emulated/0/Recordings/CallRecorder"
+
+    fun sp(c: Context): SharedPreferences = c.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+
+    fun enabled(c: Context) = sp(c).getBoolean("enabled", true)
+    fun stereo(c: Context) = sp(c).getBoolean("stereo", false)
+    fun quality(c: Context) = sp(c).getInt("quality", 64)
+    fun badge(c: Context) = sp(c).getBoolean("badge", true)
+    fun savedNotice(c: Context) = sp(c).getBoolean("savedNotice", true)
+    fun autoDeleteDays(c: Context) = sp(c).getInt("autoDeleteDays", 0)
+
+    fun set(c: Context, key: String, value: Any?) {
+        val e = sp(c).edit()
+        when (value) {
+            is Boolean -> e.putBoolean(key, value)
+            is Int -> e.putInt(key, value)
+            is String -> e.putString(key, value)
+        }
+        e.apply()
+    }
+
+    fun json(c: Context): JSONObject = JSONObject()
+        .put("enabled", enabled(c)).put("stereo", stereo(c)).put("quality", quality(c))
+        .put("badge", badge(c)).put("savedNotice", savedNotice(c)).put("autoDeleteDays", autoDeleteDays(c))
+
+    fun helperConfig(c: Context): String = JSONObject()
+        .put("enabled", enabled(c)).put("stereo", stereo(c))
+        .put("bitrate", quality(c) * 1000).put("dir", DIR).toString()
+}
