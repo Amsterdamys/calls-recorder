@@ -13,6 +13,7 @@ object Prefs {
     fun stereo(c: Context) = sp(c).getBoolean("stereo", false)
     fun quality(c: Context) = sp(c).getInt("quality", 64)
     fun badge(c: Context) = sp(c).getBoolean("badge", true)
+    fun confirmVibe(c: Context) = sp(c).getBoolean("confirmVibe", true)
     fun savedNotice(c: Context) = sp(c).getBoolean("savedNotice", true)
     fun autoDeleteDays(c: Context) = sp(c).getInt("autoDeleteDays", 0)
 
@@ -28,9 +29,10 @@ object Prefs {
 
     fun json(c: Context): JSONObject = JSONObject()
         .put("enabled", enabled(c)).put("stereo", stereo(c)).put("quality", quality(c))
-        .put("badge", badge(c)).put("savedNotice", savedNotice(c)).put("autoDeleteDays", autoDeleteDays(c))
+        .put("badge", badge(c)).put("confirmVibe", confirmVibe(c)).put("savedNotice", savedNotice(c)).put("autoDeleteDays", autoDeleteDays(c))
 
     fun helperConfig(c: Context): String = JSONObject()
         .put("enabled", enabled(c)).put("stereo", stereo(c))
-        .put("bitrate", quality(c) * 1000).put("dir", DIR).toString()
+        .put("bitrate", quality(c) * 1000).put("dir", DIR)
+        .put("confirmVibe", confirmVibe(c)).put("pkg", c.packageName).toString()
 }

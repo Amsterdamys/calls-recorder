@@ -49,8 +49,14 @@ class SettingsPage extends StatelessWidget {
               ),
               header('During and after calls'),
               SwitchListTile(
+                title: const Text('Vibrate when recording starts'),
+                subtitle: const Text('One short buzz once call audio is arriving'),
+                value: p['confirmVibe'] != false,
+                onChanged: (v) => set('confirmVibe', v),
+              ),
+              SwitchListTile(
                 title: const Text('REC badge on the call screen'),
-                subtitle: const Text('Turns red if the call is not being recorded'),
+                subtitle: const Text('Not shown while the phone is locked'),
                 value: p['badge'] != false,
                 onChanged: (v) => set('badge', v),
               ),

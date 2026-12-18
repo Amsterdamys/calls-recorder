@@ -47,6 +47,32 @@ class RecorderHelper : IRecorder.Stub {
     @Volatile private var stereo = false
     @Volatile private var bitrate = 64000
     @Volatile private var dir = DEFAULT_DIR
+    @Volatile private var confirmVibe = true
+    @Volatile private var appPkg = "local.recorder.callrec"
+    private val runner = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    /** Runs a shell command without blocking audio capture. */
+    private fun sh(vararg cmd: String) {
+        runner.execute {
+            try {
+                val p = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+                p.inputStream.use { it.readBytes() }
+                p.waitFor()
+            } catch (t: Throwable) {
+                Log.w(TAG, "sh ${cmd.firstOrNull()}", t)
+            }
+        }
+    }
+
+    private fun vibrate(vararg ms: Int) {
+        if (ms.size == 1) sh("cmd", "vibrator_manager", "synced", "-f", "oneshot", ms[0].toString())
+        else sh("cmd", "vibrator_manager", "synced", "-f", "waveform", *ms.map { it.toString() }.toTypedArray())
+    }
+
+    /** The phone may freeze the app in the background; a broadcast wakes its guard service. */
+    private fun wakeApp() {
+        sh("am", "broadcast", "-f", "0x10000020", "-a", "$appPkg.WAKE", "-n", "$appPkg/.BootReceiver")
+    }
 
     @Volatile private var session: Session? = null
     @Volatile private var lastResult: JSONObject? = null
@@ -198,6 +224,9 @@ class RecorderHelper : IRecorder.Stub {
                 var winA = 0
                 var winB = 0
                 var winAt = SystemClock.elapsedRealtime()
+                var lastWake = 0L
+                var confirmed = false
+                var warnings = 0
 
                 while (!stop) {
                     val n = rec!!.read(inBuf, 0, inBuf.size)
@@ -230,6 +259,20 @@ class RecorderHelper : IRecorder.Stub {
                     if (winA > NOISE_FLOOR) { hadA = true; lastAudioUp = nowUp }
                     if (winB > NOISE_FLOOR) { hadB = true; lastAudioUp = nowUp }
                     if (nowUp - winAt >= 500) { peakA = winA; peakB = winB; winA = 0; winB = 0; winAt = nowUp }
+
+                    // Signals that do not depend on the app or the screen.
+                    if (nowUp - lastWake > 4000) { lastWake = nowUp; wakeApp() }
+                    val healthy = (hadA || hadB) && silentMs() < 5000
+                    if (healthy) {
+                        if (!confirmed) { confirmed = true; if (confirmVibe) vibrate(120) }
+                        if (warnings > 0) { warnings = 0; vibrate(80) }
+                    } else {
+                        val el = elapsedMs()
+                        if ((warnings == 0 && el > 5000) || (warnings == 1 && el > 20000 && !confirmed)) {
+                            warnings++
+                            vibrate(0, 350, 150, 350, 150, 350)
+                        }
+                    }
 
                     pcm.flip()
                     feed(codec, pcm, frames)
@@ -272,6 +315,7 @@ class RecorderHelper : IRecorder.Stub {
                 put("ok", finalFile != null && frames > 0 && (hadA || hadB))
                 put("error", error ?: "")
             }
+            wakeApp()
         }
 
         private fun reopen(old: AudioRecord?): AudioRecord {
@@ -446,6 +490,8 @@ class RecorderHelper : IRecorder.Stub {
             stereo = o.optBoolean("stereo", stereo)
             bitrate = o.optInt("bitrate", bitrate).coerceIn(24000, 192000)
             dir = o.optString("dir", dir).ifEmpty { DEFAULT_DIR }
+            confirmVibe = o.optBoolean("confirmVibe", confirmVibe)
+            appPkg = o.optString("pkg", appPkg).ifEmpty { appPkg }
         } catch (t: Throwable) {
             lastError = "configure: $t"
         }

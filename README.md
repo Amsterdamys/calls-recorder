@@ -12,7 +12,7 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 | What | Where |
 |---|---|
-| **Call Recorder** (this app) | [apk/CallRecorder-1.0.0.apk](apk/CallRecorder-1.0.0.apk) — open the link and press "Download raw file" |
+| **Call Recorder** (this app) | [apk/CallRecorder-1.0.1.apk](apk/CallRecorder-1.0.1.apk) — open the link and press "Download raw file" |
 | **Shizuku** (required helper, free and open source) | [Google Play](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) or [GitHub release v13.6.0](https://github.com/RikkaApps/Shizuku/releases/tag/v13.6.0) |
 
 Requirements: Android 12 or newer, and a Wi-Fi network for the setup.
@@ -41,7 +41,7 @@ Shizuku is what gives the recorder access to call audio. Without it the app cann
 
 ### 3. Install Call Recorder
 
-1. Download `CallRecorder-1.0.0.apk` from the link above and open it.
+1. Download `CallRecorder-1.0.1.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. A Shizuku prompt appears: choose **Allow all the time**.
 
@@ -57,6 +57,15 @@ In Call Recorder, tap the status card at the top to open the **Status** page, th
 | Display over other apps | The REC badge on the call screen |
 | No battery restrictions | Keeping the status and warnings alive in the background |
 
+**If a switch is greyed out and the phone says "App was denied access" or "Controlled by restricted setting":** Android blocks some permissions for apps installed from a downloaded file until you unlock them once.
+
+1. Close the message.
+2. Open **Settings → Apps → Call Recorder**.
+3. Tap the **⋮** menu in the top-right corner, choose **Allow restricted settings**, and confirm with your PIN or fingerprint.
+4. Go back to the Status page and tap **Allow** again.
+
+The menu item only appears after you have seen the "denied" message once.
+
 ### 5. Stop the phone from killing the apps
 
 Phone makers close background apps aggressively. Do this for **both Shizuku and Call Recorder**:
@@ -70,8 +79,9 @@ Phone makers close background apps aggressively. Do this for **both Shizuku and 
 
 1. The main screen should say **Ready to record**.
 2. Call any number and talk for 20 seconds.
-3. During the call a small **REC 0:12** badge shows on the call screen.
-4. After you hang up, a "Call recorded" notification appears and the call is listed in the app. Tap it to play, and check that **both** voices are clear.
+3. Within a couple of seconds you feel **one short vibration**: recording has started and audio is arriving.
+4. During the call a small **REC 0:12** badge shows on the call screen (not while the phone is locked).
+5. After you hang up, a "Call recorded" notification appears and the call is listed in the app. Tap it to play, and check that **both** voices are clear.
 
 If the other person is silent or faint in the recording, your phone blocks this method and the app will not work on it.
 
@@ -99,6 +109,7 @@ This automatic start has not been tested yet on the test phone, so check the sta
 - **Status page:** every condition recording depends on, with a fix button for each, and a "Test call audio now" button.
 - **Settings:**
   - Record calls on or off
+  - Vibrate when recording starts
   - REC badge on the call screen
   - Confirmation notification after each saved call
   - Separate channels (you in one ear, the other person in the other) or mixed
@@ -113,8 +124,9 @@ Recordings are ordinary `.m4a` files in **Internal storage › Recordings › Ca
 |---|---|
 | Always | Status-bar icon: "Ready to record calls" or "NOT ARMED" with the reason |
 | Recording stops being possible | A loud warning notification |
-| During a call | REC badge with a running timer, shown only once real audio is arriving |
-| During a call, no audio for 5 seconds | Vibration, a beep in the earpiece, the badge turns red, and a warning notification |
+| A call starts | One short vibration once real audio is arriving. It works with the screen locked. |
+| During a call | REC badge with a running timer. Android hides it while the phone is locked. |
+| During a call, no audio for 5 seconds | Three long vibrations, a beep in the earpiece, the badge turns red, and a warning notification |
 | After a call | "Call recorded · 3:42" or a loud "Call was NOT recorded" |
 
 The "not recording" warnings have not been triggered in a real call yet, because recording has worked in every test.
@@ -136,7 +148,8 @@ The "not recording" warnings have not been triggered in a real call yet, because
 | "Call audio is not available" | Open the Status page and tap "Test call audio now"; if it keeps failing, the phone blocks call audio |
 | The list is empty but calls were recorded | Grant File access on the Status page |
 | Recordings show "Unknown number" | Grant Call log on the Status page; names appear a few seconds after the call |
-| No REC badge during calls | Grant "Display over other apps" and check the badge setting |
+| No REC badge during calls | Grant "Display over other apps" and check the badge setting. The badge never shows while the phone is locked; rely on the vibration there. |
+| A permission switch is greyed out | Allow restricted settings (see step 4) |
 | The status icon disappears | Remove battery restrictions and allow auto-launch (step 5) |
 
 ## How it works
@@ -144,6 +157,7 @@ The "not recording" warnings have not been triggered in a real call yet, because
 Android gives the real call audio only to system apps. The debugging shell (ADB) is also allowed to read it, and Shizuku lets an app run code with those shell rights without root.
 
 - **Recording helper** (`app/android/app/src/main/kotlin/local/recorder/callrec/helper/`): a small process started through Shizuku that runs as the shell user, separate from the app. It watches for calls by itself, opens the call audio stream, encodes it to AAC and writes it to disk continuously, so a crash loses seconds and not the call. When the call ends it turns the stream into an `.m4a` file. Because it is a separate process, it keeps recording even if Android kills the app.
+  The helper also gives the vibration signals and wakes the app when a call starts, because some phones freeze background apps.
 - **Guard service** (`GuardService.kt`): a foreground service in the app. It keeps the helper connected, runs a self-check every ten minutes, shows the status icon and the in-call badge, and raises the warnings.
 - **App screens** (`app/lib/`): Flutter. The recordings list and player, the Status page and Settings.
 

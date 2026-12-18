@@ -144,12 +144,13 @@ class GuardService : Service() {
             val elapsed = now - callStartUp
             if (enabled) {
                 if (ok) {
-                    if (callWarnings > 0) { callWarnings = 0; nm.cancel(ID_CALL); buzz(longArrayOf(0, 80)) }
+                    if (callWarnings > 0) { callWarnings = 0; nm.cancel(ID_CALL) }
                     callOkOnce = true
                 } else if ((callWarnings == 0 && elapsed > 4000) || (callWarnings == 1 && elapsed > 20000 && !callOkOnce)) {
                     callWarnings++
                     alert(ID_CALL, "This call is NOT being recorded", if (st == null) h.title else "No audio is arriving from the call.")
-                    buzz(longArrayOf(0, 350, 150, 350, 150, 350))
+                    // A live helper vibrates by itself; this covers the case where it is gone.
+                    if (st == null) buzz(longArrayOf(0, 350, 150, 350, 150, 350))
                     beep()
                 }
                 val recMs = s?.optLong("recordedMs") ?: 0L
