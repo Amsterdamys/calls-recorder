@@ -43,6 +43,13 @@ class LRu extends L {
   String get deleteTitle => 'Удалить запись?';
 
   @override
+  String get deleteFinal => 'Это нельзя отменить.';
+
+  @override
+  String get deleteWithText =>
+      'Расшифровка и заметки тоже удалятся. Это нельзя отменить.';
+
+  @override
   String copied(String number) {
     return 'Скопировано: $number';
   }

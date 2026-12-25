@@ -43,6 +43,13 @@ class LEn extends L {
   String get deleteTitle => 'Delete recording?';
 
   @override
+  String get deleteFinal => 'This cannot be undone.';
+
+  @override
+  String get deleteWithText =>
+      'The transcript and the notes are deleted too. This cannot be undone.';
+
+  @override
   String copied(String number) {
     return 'Copied $number';
   }

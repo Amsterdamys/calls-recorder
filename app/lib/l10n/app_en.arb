@@ -11,6 +11,8 @@
   "openAppSettings": "Open the app settings",
   "openFailed": "Could not open this recording",
   "deleteTitle": "Delete recording?",
+  "deleteFinal": "This cannot be undone.",
+  "deleteWithText": "The transcript and the notes are deleted too. This cannot be undone.",
   "copied": "Copied {number}",
   "@copied": {
     "placeholders": {

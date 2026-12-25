@@ -165,6 +165,18 @@ abstract class L {
   /// **'Delete recording?'**
   String get deleteTitle;
 
+  /// No description provided for @deleteFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get deleteFinal;
+
+  /// No description provided for @deleteWithText.
+  ///
+  /// In en, this message translates to:
+  /// **'The transcript and the notes are deleted too. This cannot be undone.'**
+  String get deleteWithText;
+
   /// No description provided for @copied.
   ///
   /// In en, this message translates to:

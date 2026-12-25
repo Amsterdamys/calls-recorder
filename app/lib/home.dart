@@ -122,25 +122,17 @@ class _HomePageState extends State<HomePage> {
 
   void toggle(Recording r) => setState(() => selected.contains(r.key) ? selected.remove(r.key) : selected.add(r.key));
 
+  /// What goes with the recordings, and that it is for good.
+  String deleteWarning(List<Recording> items) {
+    final written = items.any((r) => model.texts[r.key] == 'ok');
+    return written ? L.of(context).deleteWithText : L.of(context).deleteFinal;
+  }
+
   Future<void> removePicked() async {
     final l = L.of(context);
     final items = picked;
     if (items.isEmpty) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.deleteManyTitle(items.length)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error),
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    if (!await confirm(context, l.deleteManyTitle(items.length), deleteWarning(items), l.delete, deletes: true)) return;
     for (final r in items) {
       if (current?.key == r.key) await closePlayer();
       await Api.delete(r);
@@ -254,23 +246,8 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> remove(Recording r) async {
     final l = L.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.deleteTitle),
-        content: Text('${r.titleOr(l.unknownNumber)} · ${dayLabel(r.start, l)} ${timeLabel(context, r.start)}'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
-          // Not the emphasised button: deleting is the choice that cannot be taken back.
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error),
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    final what = '${r.titleOr(l.unknownNumber)} · ${dayLabel(r.start, l)}, ${timeLabel(context, r.start)}';
+    if (!await confirm(context, l.deleteTitle, '$what\n\n${deleteWarning([r])}', l.delete, deletes: true)) return;
     if (current?.key == r.key) await closePlayer();
     await Api.delete(r);
     await model.reload();

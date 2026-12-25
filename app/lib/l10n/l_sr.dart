@@ -43,6 +43,13 @@ class LSr extends L {
   String get deleteTitle => 'Izbrisati snimak?';
 
   @override
+  String get deleteFinal => 'To se ne može poništiti.';
+
+  @override
+  String get deleteWithText =>
+      'Brišu se i transkript i beleške. To se ne može poništiti.';
+
+  @override
   String copied(String number) {
     return 'Kopirano: $number';
   }

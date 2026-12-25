@@ -24,6 +24,14 @@ T = {
     # ---- the list of recordings ----
     'openFailed': ('Could not open this recording', 'Не удалось открыть эту запись', 'Otvaranje snimka nije uspelo'),
     'deleteTitle': ('Delete recording?', 'Удалить запись?', 'Izbrisati snimak?'),
+    'deleteFinal': (
+        'This cannot be undone.',
+        'Это нельзя отменить.',
+        'To se ne može poništiti.'),
+    'deleteWithText': (
+        'The transcript and the notes are deleted too. This cannot be undone.',
+        'Расшифровка и заметки тоже удалятся. Это нельзя отменить.',
+        'Brišu se i transkript i beleške. To se ne može poništiti.'),
     'copied': ('Copied {number}', 'Скопировано: {number}', 'Kopirano: {number}'),
     'searchHint': ('Name or number', 'Имя или номер', 'Ime ili broj'),
     'filterAll': ('All', 'Все', 'Svi'),

@@ -469,6 +469,17 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('deleting says that it is for good', (t) async {
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    await t.longPress(find.text('Unknown number'));
+    await t.pump();
+    await t.tap(find.byTooltip('Delete'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('This cannot be undone.'), findsOneWidget);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

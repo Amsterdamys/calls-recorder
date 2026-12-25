@@ -11,6 +11,8 @@
   "openAppSettings": "Otvori podešavanja aplikacije",
   "openFailed": "Otvaranje snimka nije uspelo",
   "deleteTitle": "Izbrisati snimak?",
+  "deleteFinal": "To se ne može poništiti.",
+  "deleteWithText": "Brišu se i transkript i beleške. To se ne može poništiti.",
   "copied": "Kopirano: {number}",
   "searchHint": "Ime ili broj",
   "filterAll": "Svi",
