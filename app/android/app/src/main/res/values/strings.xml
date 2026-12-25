@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of notifications, states and errors that come from the Android side of the app.
+     The screens have their own texts in app/lib/l10n. Keep the three languages in step. -->
+<resources>
+    <!-- State of the recorder -->
+    <string name="h_off_t">Recording is off</string>
+    <string name="h_off_d">Turn it on to record calls.</string>
+    <string name="h_setup_t">Setup is not finished</string>
+    <string name="h_setup_d">Calls are not recorded yet. The setup is done once and takes about five minutes.</string>
+    <string name="h_repair_t">Pairing is needed again</string>
+    <string name="h_repair_d">The phone no longer trusts Call Recorder. Open the setup and pair again.</string>
+    <string name="h_starting_t">Recorder is starting</string>
+    <string name="h_starting_d">Connecting to the phone…</string>
+    <string name="h_down_t">Recorder is not running</string>
+    <string name="h_error_t">Recorder failed to start</string>
+    <string name="h_check_t">Call audio is not available</string>
+    <string name="h_checking_t">Checking call audio</string>
+    <string name="h_checking_d">Running the first check…</string>
+    <string name="h_armed_t">Ready to record</string>
+    <string name="h_armed_d">Every call is recorded automatically.</string>
+
+    <!-- Why the recorder cannot be started -->
+    <string name="l_no_wifi">The phone is not on Wi-Fi. The recorder starts as soon as Wi-Fi is connected.</string>
+    <string name="l_debug_off">Wireless debugging is off. Turn it on to start the recorder.</string>
+    <string name="l_not_started">The recorder did not start. %1$s</string>
+    <string name="l_start_failed">Could not start the recorder: %1$s</string>
+    <string name="l_trust_lost">This phone no longer trusts Call Recorder. Pair again.</string>
+    <string name="l_not_found">Wireless debugging was not found. Check that it is on and that the phone is on Wi-Fi.</string>
+    <string name="l_connect_failed">Could not connect to Wireless debugging: %1$s</string>
+    <string name="l_not_connected">Recorder is not connected</string>
+
+    <!-- Pairing -->
+    <string name="l_code_six">The pairing code is six digits.</string>
+    <string name="l_screen_not_found">The pairing code screen was not found. Keep it open and try again, or type the port that is shown under the code.</string>
+    <string name="l_wrong_code">That code did not match. Type the six digits that are on the screen now.</string>
+    <string name="l_screen_closed">The pairing code screen is closed. Tap “Pair device with pairing code” again.</string>
+    <string name="l_pair_failed">Pairing failed. Open a new code and try again. (%1$s)</string>
+    <string name="n_wait_t">Tap “Pair device with pairing code”</string>
+    <string name="n_wait_d">First tap the words “Wireless debugging”, not the switch. Then a six-digit code appears.</string>
+    <string name="n_enter_t">Enter the pairing code</string>
+    <string name="n_enter_d">Type the six digits that are on the screen now.</string>
+    <string name="n_enter_action">Enter code</string>
+    <string name="n_enter_label">Six digits (they are behind the ?123 key)</string>
+    <string name="n_pairing_t">Pairing…</string>
+    <string name="n_pairing_d">Checking the code with the phone.</string>
+    <string name="n_paired_t">Paired with this phone</string>
+    <string name="n_paired_d">Starting the recorder…</string>
+    <string name="n_connected_t">Recording is on</string>
+    <string name="n_connected_d">One thing is left: a test call. Tap to go back to Call Recorder.</string>
+    <string name="n_paired_fail_t">Paired, but the recorder did not start</string>
+
+    <!-- The setup step to do now, shown while the user is in the phone\'s settings -->
+    <string name="n_dev_t">Tap “Build number” seven times</string>
+    <string name="n_dev_d">Then go back to Call Recorder. On Xiaomi phones tap “OS version” instead.</string>
+    <string name="n_wifi_t">Connect to a Wi-Fi network</string>
+    <string name="n_wifi_d">Then go back to Call Recorder.</string>
+    <string name="n_debug_t">Turn on “Wireless debugging”</string>
+    <string name="n_debug_d">It is right below “USB debugging”. If the phone asks, tick “Always allow on this network” and tap “Allow”.</string>
+    <string name="n_step_done_t">This step is done</string>
+    <string name="n_step_done_d">Go back to Call Recorder: press Back, or tap here.</string>
+
+    <!-- Status notification and warnings -->
+    <string name="g_starting">Starting…</string>
+    <string name="g_ready_t">Ready to record calls</string>
+    <string name="g_ready_d">Every call is recorded automatically</string>
+    <string name="g_not_armed">Not recording</string>
+    <string name="g_not_recording_t">Calls are NOT being recorded</string>
+    <string name="g_alert_wifi">Not recording: no Wi-Fi</string>
+    <string name="g_alert_debugging">Not recording: Wireless debugging is off</string>
+    <string name="g_alert_trust">Not recording: pairing is needed again</string>
+    <string name="g_open_wifi">Open Wi-Fi settings</string>
+    <string name="g_open_app">Open Call Recorder</string>
+    <string name="g_call_not_recorded">This call is NOT being recorded</string>
+    <string name="g_no_audio">No audio is arriving from the call.</string>
+    <string name="g_badge_not_recording">NOT RECORDING</string>
+    <string name="g_recording_t">Recording call · %1$s</string>
+    <string name="g_recording_d">Saved automatically when the call ends</string>
+    <string name="g_saved_t">Call recorded · %1$s</string>
+    <string name="g_saved_both">Both sides captured</string>
+    <string name="g_saved">Saved</string>
+    <string name="g_not_saved_t">Call was NOT recorded</string>
+    <string name="g_no_audio_captured">No audio was captured.</string>
+
+    <!-- Notification categories, as listed in the phone\'s settings -->
+    <string name="ch_status">Recorder status</string>
+    <string name="ch_status_d">Always-visible status of the call recorder</string>
+    <string name="ch_alert">Not recording alerts</string>
+    <string name="ch_alert_d">Loud warning when calls are not being recorded</string>
+    <string name="ch_saved">Call saved</string>
+    <string name="ch_saved_d">Confirmation after each recorded call</string>
+    <string name="ch_pair">Setup</string>
+    <string name="ch_pair_d">Shows the next step of the setup and asks for the pairing code</string>
+</resources>

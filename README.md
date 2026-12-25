@@ -4,71 +4,70 @@ An Android app that records every ordinary phone call automatically, with both v
 
 It runs in the background, shows a status icon so you always know whether the next call will be recorded, and warns you loudly when it will not.
 
-> **Tested on one phone only:** Honor BKQ-N49, Android 17, MagicOS 11. It should work on other Android 12+ phones, but some manufacturers block call audio even for the method used here. Make a test call before you rely on it.
+> **Where it was tested.** Recording was tested on one phone: Honor BKQ-N49, Android 17, MagicOS 11 (with version 1.0). The first-time setup of versions 1.1 and 1.2 and their three languages were tested on an Android 15 emulator only. On the Honor, versions 1.1 and 1.2.0 were installed over an earlier build and kept recording; version 1.2.1, the first built with unused code removed, has not been on a real phone yet. It should work on other Android 12+ phones, but some manufacturers block call audio even for the method used here. Make a test call before you rely on it.
 
 > **Check your local law.** In many places recording a call without the other person's consent is illegal.
 
 ## Download
 
-| What | Where |
-|---|---|
-| **Call Recorder** (this app) | [apk/CallRecorder-1.0.1.apk](apk/CallRecorder-1.0.1.apk) — open the link and press "Download raw file" |
-| **Shizuku** (required helper, free and open source) | [Google Play](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) or [GitHub release v13.6.0](https://github.com/RikkaApps/Shizuku/releases/tag/v13.6.0) |
+[apk/CallRecorder-1.2.1.apk](apk/CallRecorder-1.2.1.apk) (23 MB) — open the link and press "Download raw file".
 
-Requirements: Android 12 or newer, and a Wi-Fi network for the setup.
+No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
+
+Requirements: Android 12 or newer on a phone with a 64-bit ARM processor, and a Wi-Fi network.
+
+The app is in English, Serbian (Latin script) and Russian. It follows the language of the phone, and any other language gets English. You can choose a language yourself in **Settings → Language**, or with the language icon at the top of the Setup page.
 
 ## Install: what goes first
 
-Do the steps in this order. The whole thing takes about ten minutes and no computer is needed.
+The whole thing takes about five minutes and no computer is needed. You do it once per phone.
 
-### 1. Turn on Developer options
+The app itself guides you through steps 2 to 6: its **Setup** page opens by itself on a new phone and shows one step at a time, with the instructions and a button that opens the right page of the phone's settings. Allow notifications when the Setup page asks for it at the top: while you are in the phone's settings, a Call Recorder notification then says what to tap next. The steps below are the same ones, for reference.
 
-1. Open **Settings → About phone**.
-2. Tap **Build number** seven times, until the phone says you are a developer.
-3. Open **Settings → System → Developer options** and turn on **USB debugging**.
+The Setup page also answers "What does this change on my phone?", and **Settings → Undo the setup** says how to take it all back.
 
-### 2. Install and start Shizuku
+### 1. Install Call Recorder
 
-Shizuku is what gives the recorder access to call audio. Without it the app cannot record.
-
-1. Install **Shizuku** from Google Play or from the GitHub link above.
-2. Open Shizuku and allow its notifications.
-3. Connect the phone to Wi-Fi.
-4. In Shizuku, under **Start via Wireless debugging**, tap **Pairing**.
-5. Go to **Developer options → Wireless debugging** (tap the text, not only the switch), turn it on, and tap **Pair device with pairing code**.
-6. A six-digit code appears. Pull down the notification shade and type that code into the Shizuku notification.
-7. Go back to Shizuku and tap **Start**. It should now say **Shizuku is running**.
-
-### 3. Install Call Recorder
-
-1. Download `CallRecorder-1.0.1.apk` from the link above and open it.
+1. Download `CallRecorder-1.2.1.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
-3. Open **Call Recorder**. A Shizuku prompt appears: choose **Allow all the time**.
+3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
+4. Tap **Allow** in the "Allow notifications first" card.
 
-### 4. Grant the app's permissions
+### 2. Turn on Developer options
 
-In Call Recorder, tap the status card at the top to open the **Status** page, then tap **Allow** on every line that is not green:
+1. On the Setup page, tap **Open About phone**.
+2. Tap **Build number** seven times, until the phone says you are a developer. On some phones it is one level deeper, under "Software information"; on Xiaomi phones tap "OS version" instead.
+3. Go back to Call Recorder with the Back button.
 
-| Permission | What it is for |
-|---|---|
-| Notifications | The status icon and the "not recording" warnings |
-| File access | Listing and playing the recordings |
-| Call log | Showing who each call was with |
-| Display over other apps | The REC badge on the call screen |
-| No battery restrictions | Keeping the status and warnings alive in the background |
+### 3. Turn on Wireless debugging
+
+1. Connect the phone to Wi-Fi.
+2. On the Setup page, tap **Open Developer options**. On most phones the list jumps to "Wireless debugging" by itself; otherwise scroll down to it, it is right below "USB debugging".
+3. Turn on **Wireless debugging**. The first time on a Wi-Fi network, a pop-up asks "Allow wireless debugging on this network?". Tick **Always allow on this network** in that pop-up and tap **Allow**. If Wireless debugging was already on, there is no pop-up and nothing to do.
+4. Go back to Call Recorder with the Back button.
+
+### 4. Pair
+
+1. On the Setup page, tap **Start pairing**. The code is typed into a notification, so notifications must be allowed.
+2. Tap **Open Developer options**, then tap the words **Wireless debugging** (the text, not the switch), then **Pair device with pairing code**.
+3. A six-digit code appears. Leave it on the screen.
+4. Pull down the notifications. In the **Call Recorder** notification tap **Enter code**, type the six digits and send. If the keyboard shows letters, the digits are behind its **?123** key.
+5. The notification changes to **Recording is on**. Tap it to go back to Call Recorder.
+
+The app now starts the recorder and gives itself the permissions it needs (file access, call log, the REC badge, no battery restrictions). The Setup page then asks for the last step, a test call (step 6 below), and after it shows how to stop this phone from closing the app. The Status page shows the permissions; if one is still red, tap **Allow** under it.
+
+If the phone shows the code but Call Recorder keeps saying "Waiting for the code screen", open Settings and Call Recorder side by side in split screen, tap **Type the code here instead** and type the code and the port (the number after the colon under the code).
 
 **If a switch is greyed out and the phone says "App was denied access" or "Controlled by restricted setting":** Android blocks some permissions for apps installed from a downloaded file until you unlock them once.
 
 1. Close the message.
-2. Open **Settings → Apps → Call Recorder**.
+2. Open **Settings → Apps → Call Recorder** (the Status page has a button for it).
 3. Tap the **⋮** menu in the top-right corner, choose **Allow restricted settings**, and confirm with your PIN or fingerprint.
 4. Go back to the Status page and tap **Allow** again.
 
-The menu item only appears after you have seen the "denied" message once.
+### 5. Stop the phone from killing the app
 
-### 5. Stop the phone from killing the apps
-
-Phone makers close background apps aggressively. Do this for **both Shizuku and Call Recorder**:
+Phone makers close background apps aggressively. After the setup the app shows the instructions for your phone's maker under "One thing left", until you tap **I have done this**. Do this for **Call Recorder**:
 
 - **Honor / Huawei:** Settings → Apps → App launch → turn off "Manage automatically", then turn on **Auto-launch**, **Secondary launch** and **Run in background**.
 - **Xiaomi:** Settings → Apps → the app → turn on **Autostart**, and set Battery saver to **No restrictions**.
@@ -77,36 +76,39 @@ Phone makers close background apps aggressively. Do this for **both Shizuku and 
 
 ### 6. Make a test call
 
-1. The main screen should say **Ready to record**.
-2. Call any number and talk for 20 seconds.
-3. Within a couple of seconds you feel **one short vibration**: recording has started and audio is arriving.
-4. During the call a small **REC 0:12** badge shows on the call screen (not while the phone is locked).
-5. After you hang up, a "Call recorded" notification appears and the call is listed in the app. Tap it to play, and check that **both** voices are clear.
+This is the last step on the Setup page, which waits for it and ticks it by itself once a call is recorded.
+
+1. Call any number and talk for 20 seconds.
+2. Within a couple of seconds you feel **one short vibration**: recording has started and audio is arriving.
+3. During the call a small **REC 0:12** badge shows on the call screen (not while the phone is locked).
+4. After you hang up, a "Call recorded" notification appears and the call is listed in the app. Tap it to play, and check that **both** voices are clear.
 
 If the other person is silent or faint in the recording, your phone blocks this method and the app will not work on it.
 
+### Coming from version 1.0
+
+Install 1.2 over the old version and do steps 3 and 4. Developer options are already on. After the notification says "Recording is on" you can uninstall Shizuku.
+
 ## After the phone restarts
 
-Shizuku stops every time the phone restarts, and recording is off until it runs again. The app shows a red **"Calls are NOT being recorded"** warning within a minute when this happens.
+Android stops the recorder and switches Wireless debugging off at every restart. Call Recorder switches it back on and starts the recorder again by itself. On the emulator the recorder was back 15 seconds after the restart, with nothing tapped.
 
-To bring it back:
+This needs two things:
 
-1. Connect to Wi-Fi.
-2. Open **Shizuku** and tap **Start**. If it cannot connect, turn **Wireless debugging** on again in Developer options and tap Start once more.
-3. Call Recorder returns to **Ready to record** by itself within a few seconds.
+- The phone has been unlocked once after the restart.
+- The phone is on a Wi-Fi network where you chose "Always allow". On a new Wi-Fi network the phone asks "Allow wireless debugging on this network?" once.
 
-Shizuku can also start by itself after a restart when the phone is on Wi-Fi. That needs one command from a computer with `adb`:
-
-```
-adb shell pm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS
-```
-
-This automatic start has not been tested yet on the test phone, so check the status icon after every restart.
+Until then the app shows a red **"Calls are NOT being recorded"** warning. Once the recorder runs, it keeps running without Wi-Fi.
 
 ## Using the app
 
-- **Main screen:** the status card, then all recordings grouped by day. Tap a recording to play it; the player has a seek bar, 10-second skips and 1× / 1.5× / 2× speed. The menu on each recording has Star, Share and Delete. Search by name or number, or filter to starred recordings.
-- **Status page:** every condition recording depends on, with a fix button for each, and a "Test call audio now" button.
+- **Main screen:** the recordings, grouped by day. Tap a recording to play it; the player has a seek bar, 10-second skips and 1× / 1.5× / 2× speed.
+  - **All / Incoming / Outgoing** above the list chooses which calls are shown. The star next to it shows starred recordings only, and the search icon finds a name or number. They work together.
+  - The menu on each recording has Star, Copy number, Share and Delete.
+  - Press and hold a recording to tick several; the bar at the top then stars, shares or deletes all of them.
+  - The **status icon** at the top, next to search, says whether calls are being recorded: a green shield when everything is ready, a red warning when not. Tap it for the Status page. A large panel appears on the main screen only during a call and when calls would not be recorded; its button does the thing that helps (for example **Open Wi-Fi settings**).
+- **Status page:** the current state at the top, then every condition recording depends on, with a fix button for each, and a "Test call audio now" button.
+- **Setup page:** the setup steps and what to do after them. It stays available under Settings → Setup guide.
 - **Settings:**
   - Record calls on or off
   - Vibrate when recording starts
@@ -115,6 +117,8 @@ This automatic start has not been tested yet on the test phone, so check the sta
   - Separate channels (you in one ear, the other person in the other) or mixed
   - Quality: Small, Standard or High
   - Delete old recordings after 30, 90 or 365 days (starred ones are always kept)
+  - Language: same as the phone, English, Srpski or Русский
+  - Undo the setup: how to switch Wireless debugging and Developer options off again
 
 Recordings are ordinary `.m4a` files in **Internal storage › Recordings › CallRecorder**, named with the date, time and the contact, for example `2026-05-14 10.30.00 Anna Weber.m4a`.
 
@@ -122,19 +126,21 @@ Recordings are ordinary `.m4a` files in **Internal storage › Recordings › Ca
 
 | When | What you see |
 |---|---|
-| Always | Status-bar icon: "Ready to record calls" or "NOT ARMED" with the reason |
-| Recording stops being possible | A loud warning notification |
+| Always | Status-bar icon: "Ready to record calls" or "Not recording" with the reason |
+| In the app | The status icon at the top of the main screen: green shield, or red warning with a panel that says why |
+| Recording stops being possible | A loud warning notification that names the cause and has a button for it, for example "Calls are NOT being recorded: no Wi-Fi" with **Open Wi-Fi settings** |
 | A call starts | One short vibration once real audio is arriving. It works with the screen locked. |
-| During a call | REC badge with a running timer. Android hides it while the phone is locked. |
+| During a call | REC badge with a running timer, in the top corner of the call screen. Android hides it while the phone is locked, and the app hides it while Call Recorder itself is open. |
 | During a call, no audio for 5 seconds | Three long vibrations, a beep in the earpiece, the badge turns red, and a warning notification |
-| After a call | "Call recorded · 3:42" or a loud "Call was NOT recorded" |
+| After a call | "Call recorded · 3:42" (tap it to open that call in the player) or a loud "Call was NOT recorded" |
 
 The "not recording" warnings have not been triggered in a real call yet, because recording has worked in every test.
 
 ## Limits
 
-- Recording is off after a restart until Shizuku is started again, and Shizuku needs Wi-Fi to start.
-- Nothing runs until the phone has been unlocked once after a restart.
+- After a restart, recording is off until the phone has been unlocked once and is on Wi-Fi.
+- Wireless debugging stays switched on while the phone is on Wi-Fi. Only devices you paired with the phone can use it.
+- The automatic start after a restart has not been tested on a real phone yet.
 - Only ordinary phone calls are recorded. WhatsApp, Telegram and other internet calls are not.
 - Whether it survives days in the background on MagicOS has not been tested yet.
 - The APK is signed with a development key. Android may show a warning when installing it, and a later version must be signed with the same key to install over this one.
@@ -143,8 +149,12 @@ The "not recording" warnings have not been triggered in a real call yet, because
 
 | Problem | What to do |
 |---|---|
-| "Shizuku is not running" | Open Shizuku and tap Start (Wi-Fi and Wireless debugging must be on) |
-| "Shizuku access not granted" | Tap Allow on the status card, or open Shizuku → Authorized apps and enable Call Recorder |
+| "Setup is not finished" | Tap Start the setup and do the steps on the Setup page |
+| Allow does nothing for notifications | After two refusals Android stops asking. Allow then opens the app's notification settings; turn notifications on there |
+| "Recorder is not running" | The panel names the cause and its button opens the fix: Wi-Fi settings, Wireless debugging, or pairing again. Otherwise the Setup page shows which step is missing and has a Start again button |
+| "That code did not match" | Type the code that is on the screen now. A new code appears every time you open "Pair device with pairing code" |
+| "Pairing is needed again" | Pair again (step 4). It happens when the paired devices were removed in Wireless debugging |
+| The app is in the wrong language | Settings → Language. On the Setup page, the icon at the top right opens the same list |
 | "Call audio is not available" | Open the Status page and tap "Test call audio now"; if it keeps failing, the phone blocks call audio |
 | The list is empty but calls were recorded | Grant File access on the Status page |
 | Recordings show "Unknown number" | Grant Call log on the Status page; names appear a few seconds after the call |
@@ -154,12 +164,15 @@ The "not recording" warnings have not been triggered in a real call yet, because
 
 ## How it works
 
-Android gives the real call audio only to system apps. The debugging shell (ADB) is also allowed to read it, and Shizuku lets an app run code with those shell rights without root.
+Android gives the real call audio only to system apps. The debugging shell (ADB) is also allowed to read it. Call Recorder contains its own ADB client: it pairs with the phone's Wireless debugging once, and after that it can start a program with shell rights whenever it needs to. No root and no second app.
 
-- **Recording helper** (`app/android/app/src/main/kotlin/local/recorder/callrec/helper/`): a small process started through Shizuku that runs as the shell user, separate from the app. It watches for calls by itself, opens the call audio stream, encodes it to AAC and writes it to disk continuously, so a crash loses seconds and not the call. When the call ends it turns the stream into an `.m4a` file. Because it is a separate process, it keeps recording even if Android kills the app.
+- **Connection** (`Link.kt`, `Adb.kt`, `Mdns.kt`): pairs with Wireless debugging, finds its port, connects, and runs one short script. The script stops an older helper, gives the app its permissions, and starts the recording helper. Then the connection is closed. After a restart the app turns Wireless debugging on by itself and does the same again.
+- **Recording helper** (`app/android/app/src/main/kotlin/local/recorder/callrec/helper/`): a small process that runs as the shell user, separate from the app. It watches for calls by itself, opens the call audio stream, encodes it to AAC and writes it to disk continuously, so a crash loses seconds and not the call. When the call ends it turns the stream into an `.m4a` file. Because it is a separate process, it keeps recording even if Android kills the app.
   The helper also gives the vibration signals and wakes the app when a call starts, because some phones freeze background apps.
-- **Guard service** (`GuardService.kt`): a foreground service in the app. It keeps the helper connected, runs a self-check every ten minutes, shows the status icon and the in-call badge, and raises the warnings.
-- **App screens** (`app/lib/`): Flutter. The recordings list and player, the Status page and Settings.
+- **App and helper** (`Wire.kt`): they talk over a port on the phone's own loopback address. Every request carries a token that only the two of them know. The app's "Internet" permission is used for this and for Wireless debugging on the same phone, and for nothing else.
+- **Guard service** (`GuardService.kt`): a foreground service in the app. It keeps the helper running, runs a self-check every ten minutes, shows the status icon and the in-call badge, and raises the warnings.
+- **App screens** (`app/lib/`): Flutter. The recordings list and player, the Setup page, the Status page and Settings.
+- **Languages**: the texts of the screens are in one table, `app/tool/texts.py`, which writes `app/lib/l10n/app_*.arb` (run `python3 tool/texts.py` in `app/` after a change). The texts of notifications and errors are Android resources in `app/android/app/src/main/res/values*/strings.xml`. `lang.dart` and `Lang.kt` choose the language by the same rule. Tests check that every text exists in all three languages and that every page fits on a narrow screen in each of them.
 
 ## Build from source
 
@@ -167,19 +180,19 @@ Needs Flutter 3.47 or newer, a JDK, and the Android SDK.
 
 ```
 cd app
-flutter build apk --release
+flutter build apk --release --target-platform android-arm64
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Optional: grant everything from a computer instead of tapping through the Status page.
+The release build removes unused code (R8). What must not be removed is listed in `app/android/app/proguard-rules.pro`: the recording helper is started by class name and looks unused to the shrinker. After changing that file, pair and record a call again before sharing the APK.
+
+Tests of the parts that do not need a phone:
 
 ```
-adb shell pm grant local.recorder.callrec android.permission.POST_NOTIFICATIONS
-adb shell pm grant local.recorder.callrec android.permission.READ_CALL_LOG
-adb shell appops set local.recorder.callrec MANAGE_EXTERNAL_STORAGE allow
-adb shell appops set local.recorder.callrec SYSTEM_ALERT_WINDOW allow
-adb shell cmd deviceidle whitelist +local.recorder.callrec
-adb shell cmd deviceidle whitelist +moe.shizuku.privileged.api
+cd app
+flutter test
+cd android
+./gradlew :app:testDebugUnitTest
 ```
 
 ## Repository layout
@@ -188,8 +201,12 @@ adb shell cmd deviceidle whitelist +moe.shizuku.privileged.api
 apk/                 ready-to-install APK
 app/                 Flutter project
   lib/               screens (Dart)
+  lib/l10n/          texts of the screens in English, Russian and Serbian
+  tool/texts.py      the table those texts are written from
+  tool/screenshots.py  takes the screenshots in design/screenshots on an emulator
   android/app/src/main/
-    aidl/            interface between the app and the recording helper
-    kotlin/.../      guard service, helper connection, recordings index
+    kotlin/.../      guard service, ADB connection, recordings index
     kotlin/.../helper/   the recording helper that runs with shell rights
+    res/values/colors.xml   the colours of notifications, the REC badge and the launch screen
+design/              screenshots of every screen in three languages, and before/after pairs
 ```

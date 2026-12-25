@@ -1,9 +1,12 @@
 package local.recorder.callrec
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.Intent
+import android.graphics.Color
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,21 +24,39 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Edge to edge: the app draws behind the phone's two bars, which are then see-through.
+        // Left alone, the bars were black bands, and on the top one the clock and the battery
+        // were drawn in a dark colour that could not be read.
+        window.setDecorFitsSystemWindows(false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        window.isNavigationBarContrastEnforced = false
         HelperClient.init(this)
         GuardService.start(this)
+        take(intent)
     }
 
-    private var askedShizuku = false
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        take(intent)
+    }
 
-    override fun onResume() {
-        super.onResume()
-        // First run: ask for Shizuku access straight away, it is the one thing recording depends on.
-        main.postDelayed({
-            if (!askedShizuku && HelperClient.shizukuRunning() && !HelperClient.hasPermission()) {
-                askedShizuku = true
-                HelperClient.requestPermission()
-            }
-        }, 800)
+    /** The "Call recorded" notification names the call to show. */
+    private fun take(intent: Intent?) {
+        val start = intent?.getLongExtra(EXTRA_OPEN, 0L) ?: 0L
+        if (start > 0) { openStart = start; intent?.removeExtra(EXTRA_OPEN) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        visible = true
+        Link.returned(this)
+    }
+
+    override fun onStop() {
+        visible = false
+        Link.leaving(this)
+        super.onStop()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -63,8 +84,18 @@ class MainActivity : FlutterActivity() {
             GuardService.start(this)
             true
         }
-        "selfCheck" -> (HelperClient.selfCheck(true) ?: JSONObject().put("ok", false).put("detail", "Recorder is not connected")).toString()
+        "selfCheck" -> (HelperClient.selfCheck(true) ?: JSONObject().put("ok", false).put("detail", t(R.string.l_not_connected))).toString()
         "fix" -> { main.post { fix(call.argument<String>("what")!!) }; true }
+        "pairStart" -> {
+            // The code is typed into a notification, so that has to be allowed first.
+            if (!getSystemService(NotificationManager::class.java).areNotificationsEnabled()) main.post { fix("notifications") }
+            Link.pairStart(this); true
+        }
+        "pairStop" -> { Link.pairStop(this); true }
+        "pairSubmit" -> { Link.pairSubmit(this, call.argument<String>("code") ?: "", call.argument<Int>("port") ?: 0); true }
+        "linkStart" -> { Link.startAsync(this); true }
+        "lang" -> Lang.current(this)
+        "opened" -> { openStart = 0L; true }
         else -> throw IllegalArgumentException(call.method)
     }
 
@@ -73,36 +104,96 @@ class MainActivity : FlutterActivity() {
         val h = Health.compute(this)
         val am = getSystemService(AudioManager::class.java)
         return JSONObject()
-            .put("armed", h.armed).put("code", h.code).put("title", h.title).put("detail", h.detail)
+            .put("armed", h.armed).put("code", h.code).put("title", h.title).put("detail", h.detail).put("kind", h.kind)
+            .put("open", openStart).put("sdk", Build.VERSION.SDK_INT)
             .put("helper", h.helper ?: JSONObject.NULL)
             .put("inCall", am.mode == AudioManager.MODE_IN_CALL)
             .put("guard", GuardService.running)
-            .put("shizuku", JSONObject()
-                .put("installed", HelperClient.shizukuInstalled(this))
-                .put("running", HelperClient.shizukuRunning())
-                .put("permission", HelperClient.hasPermission()))
+            .put("link", Link.json(this))
             .put("perms", Health.perms(this))
             .put("prefs", Prefs.json(this))
             .put("dir", Prefs.DIR)
+            .put("lang", Lang.pref(this))
+            .put("langNow", Lang.current(this))
+            .put("maker", Build.MANUFACTURER.orEmpty().lowercase())
+            .put("version", BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")")
             .toString()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // The pairing notification could not be shown before notifications were allowed.
+        if (Link.pairingActive) Link.pairStart(this)
+    }
+
+    /**
+     * A page of the phone's Settings, opened as a task of its own. Opened inside this app's task
+     * it would sit on top of the app: the app's icon and its notifications would then lead to
+     * that Settings page, or to a second copy of the app, and not back to where the user was.
+     * Back from the page returns here.
+     */
+    private fun settingsPage(action: String, data: Uri? = null): Intent =
+        Intent(action, data).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+    private fun openDeveloperOptions() {
+        try {
+            // The extras make the Settings app scroll to the Wireless debugging row and highlight it,
+            // where that is supported. Phones read the row's name from one place or the other.
+            val row = "toggle_adb_wireless"
+            startActivity(
+                settingsPage(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                    .putExtra(":settings:fragment_args_key", row)
+                    .putExtra(":settings:show_fragment_args", Bundle().apply { putString(":settings:fragment_args_key", row) })
+            )
+        } catch (_: Throwable) {
+            startActivity(settingsPage(Settings.ACTION_DEVICE_INFO_SETTINGS))
+        }
+    }
+
+    companion object {
+        const val EXTRA_OPEN = "openStart"
+
+        /** True while the app's own screen is in front. */
+        @Volatile var visible = false
+
+        /** Start time of the call that a notification asked to show, 0 when none. */
+        @Volatile var openStart = 0L
     }
 
     private fun fix(what: String) {
         val pkg = Uri.parse("package:$packageName")
         try {
             when (what) {
-                "notifications" -> requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                "notifications" -> {
+                    // After two refusals Android no longer shows its question, and asking again does
+                    // nothing: then the switch on the app's notification page is the only way.
+                    val sp = Prefs.sp(this)
+                    if (sp.getBoolean("askedNotifications", false) && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                        startActivity(settingsPage(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                    } else {
+                        sp.edit().putBoolean("askedNotifications", true).apply()
+                        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                    }
+                }
                 "callLog" -> requestPermissions(arrayOf(Manifest.permission.READ_CALL_LOG), 2)
-                "overlay" -> startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
-                "allFiles" -> startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkg))
+                "overlay" -> startActivity(settingsPage(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
+                "allFiles" -> startActivity(settingsPage(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkg))
+                // A dialog over this app, not a page: it stays in this task.
                 "battery" -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg))
-                "appSettings" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
-                "shizukuPermission" -> HelperClient.requestPermission()
-                "shizukuOpen" -> packageManager.getLaunchIntentForPackage(HelperClient.SHIZUKU_PKG)?.let { startActivity(it) }
+                "appSettings" -> startActivity(settingsPage(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
+                "aboutPhone" -> { Link.guideArm(this); startActivity(settingsPage(Settings.ACTION_DEVICE_INFO_SETTINGS)) }
+                "wifi" -> { Link.guideArm(this); startActivity(settingsPage(Settings.ACTION_WIFI_SETTINGS)) }
+                "wirelessDebugging" -> {
+                    // After the first connection the app can flip the switch itself.
+                    if (Link.wirelessDebugging(this) == false && Link.enableWirelessDebugging(this)) return
+                    Link.guideArm(this)
+                    openDeveloperOptions()
+                }
+                "developerOptions" -> { Link.guideArm(this); openDeveloperOptions() }
                 "guard" -> GuardService.start(this)
             }
         } catch (_: Throwable) {
-            try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) } catch (_: Throwable) { }
+            try { startActivity(settingsPage(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) } catch (_: Throwable) { }
         }
     }
 }

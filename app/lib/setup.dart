@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'adaptive.dart';
 import 'api.dart';
+import 'l10n/l.dart';
+import 'settings.dart';
 
-/// Checklist of everything recording depends on, each with a one-tap fix.
+/// The one-time setup, one step at a time: the step to do now is open and has its
+/// instructions and its button, the steps before it are ticked, the ones after it wait.
 class SetupPage extends StatefulWidget {
   const SetupPage({super.key, required this.model});
   final AppModel model;
@@ -12,142 +17,432 @@ class SetupPage extends StatefulWidget {
 }
 
 class _SetupPageState extends State<SetupPage> {
-  bool testing = false;
+  final code = TextEditingController();
+  final port = TextEditingController();
+  bool typeHere = false;
 
-  Future<void> test() async {
-    setState(() => testing = true);
-    final r = await Api.selfCheck();
+  /// The answer to "What does this change on my phone?" is shown only when asked for.
+  bool showChanges = false;
+
+  /// The user's word that Wireless debugging is on, for a phone that hides the switch from apps.
+  bool debuggingConfirmed = false;
+
+  final scroll = ScrollController();
+  final currentKey = GlobalKey();
+  SetupStep? shownStep;
+
+  /// When a step is done the page moves to the next one by itself: the step that has just
+  /// opened is brought into view, and the end of the setup is shown from its top.
+  void follow(SetupStep now) {
+    if (shownStep == now) return;
+    final first = shownStep == null;
+    shownStep = now;
+    if (first) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !scroll.hasClients) return;
+      final card = currentKey.currentContext;
+      if (now == SetupStep.done || card == null) {
+        scroll.jumpTo(0);
+      } else {
+        Scrollable.ensureVisible(card, alignment: 0.1, duration: const Duration(milliseconds: 250));
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    scroll.dispose();
+    Api.pairStop();
+    code.dispose();
+    port.dispose();
+    super.dispose();
+  }
+
+  void submit(int foundPort) {
+    final p = int.tryParse(port.text.trim()) ?? 0;
+    Api.pairSubmit(code.text, foundPort > 0 ? 0 : p);
+    FocusScope.of(context).unfocus();
+  }
+
+  Future<void> remember(String key) async {
+    await Api.setPref(key, true);
     await widget.model.refresh();
-    if (!mounted) return;
-    setState(() => testing = false);
-    final ok = r['ok'] == true;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(ok ? 'Call audio is available. The next call will be recorded.' : 'Test failed: ${r['detail']}'),
-    ));
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l = L.of(context);
     return ListenableBuilder(
       listenable: widget.model,
       builder: (context, _) {
         final h = widget.model.health;
         if (h == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-        final sz = h.shizuku;
-        final installed = sz['installed'] == true;
-        final running = sz['running'] == true;
-        final permitted = sz['permission'] == true;
-        final connected = h.helper.isNotEmpty;
-        final checked = h.helper['checkOk'] == true;
-        final p = h.perms;
+        final link = h.link;
+        final debugging = link['wirelessDebugging'];
+        final canToggle = link['canToggle'] == true;
+        final starting = link['starting'] == true;
+        final startError = link['startError'] as String? ?? '';
+        final pairing = h.pairing;
+        final active = pairing['active'] == true;
+        final busy = pairing['busy'] == true;
+        final foundPort = (pairing['port'] as num?)?.toInt() ?? -1;
+        final pairError = pairing['error'] as String? ?? '';
+        // Recordings that are already there prove the same thing as a test call.
+        final tested = h.tested || widget.model.recordings.isNotEmpty;
+        final now = setupStep(h, debuggingConfirmed: debuggingConfirmed, tested: tested);
+        final done = now == SetupStep.done;
+        final keepDone = h.prefs['keepDone'] == true;
+        follow(now);
 
-        return Scaffold(
-          appBar: AppBar(title: const Text('Status')),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              _Section(
-                title: 'Recording',
+        // [doneNote] and [waitNote] are the one line under a step that is not the open one.
+        Widget step(SetupStep s, String title, List<Widget> body, {String? doneNote, String? waitNote}) => _StepCard(
+          key: now == s ? currentKey : null,
+          number: s.index + 1,
+          title: title,
+          state: now.index > s.index ? _StepState.done : (now == s ? _StepState.current : _StepState.waiting),
+          label: now == s ? l.stepOf(s.index + 1) : null,
+          note: now.index > s.index ? doneNote : (now == s ? null : waitNote),
+          children: body,
+        );
+
+        final steps = <Widget>[
+          step(SetupStep.developer, l.s1Title, [
+            _Line(n: '1', text: l.s1a),
+            _Line(n: '2', text: l.s1b),
+            _Line(n: '3', text: l.s1c),
+            _Note(l.s1Hint),
+            const SizedBox(height: 12),
+            FilledButton.icon(onPressed: () => Api.fix('aboutPhone'), icon: const Icon(Icons.open_in_new_rounded, size: 18), label: Text(l.s1Button)),
+          ]),
+          step(SetupStep.wifi, l.s2Title, [
+            Text(l.s2Text, style: tt.bodyMedium),
+            const SizedBox(height: 12),
+            FilledButton.icon(onPressed: () => Api.fix('wifi'), icon: const Icon(Icons.wifi_rounded, size: 18), label: Text(l.s2Button)),
+          ]),
+          step(SetupStep.debugging, l.s3Title, [
+            if (debugging == false && canToggle) ...[
+              // After a first setup the app may flip the switch itself.
+              Text(l.s3CanToggle, style: tt.bodyMedium),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: () => Api.fix('wirelessDebugging'), child: Text(l.turnOn)),
+            ] else ...[
+              _Line(n: '1', text: l.s3a),
+              _Line(n: '2', text: l.s3b),
+              _Line(n: '3', text: l.s3c),
+              _Line(n: '4', text: l.s1c),
+              if (debugging == null) _Note(l.s3Unknown),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  _Item(
-                    ok: installed,
-                    title: 'Shizuku installed',
-                    detail: 'The helper app that gives access to call audio.',
+                  FilledButton.icon(
+                    onPressed: () => Api.fix('wirelessDebugging'),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: Text(l.s3Button),
                   ),
-                  _Item(
-                    ok: running,
-                    title: 'Shizuku running',
-                    detail: running ? 'Stops when the phone restarts.' : 'It stops when the phone restarts. Open Shizuku and start it.',
-                    fix: installed && !running ? 'Open' : null,
-                    onFix: () => Api.fix('shizukuOpen'),
-                  ),
-                  _Item(
-                    ok: permitted,
-                    title: 'Access granted',
-                    detail: 'Call Recorder is allowed to use Shizuku.',
-                    fix: running && !permitted ? 'Allow' : null,
-                    onFix: () => Api.fix('shizukuPermission'),
-                  ),
-                  _Item(
-                    ok: connected,
-                    title: 'Recorder running',
-                    detail: connected ? 'Runs on its own, even if this app is closed.' : 'Starts as soon as Shizuku access is available.',
-                  ),
-                  _Item(
-                    ok: checked,
-                    title: 'Call audio available',
-                    detail: checked
-                        ? 'Checked automatically every few minutes.'
-                        : (h.helper['checkDetail'] as String? ?? '').isEmpty
-                            ? 'Not checked yet.'
-                            : h.helper['checkDetail'] as String,
-                    last: true,
+                  if (debugging == null) OutlinedButton(onPressed: () => setState(() => debuggingConfirmed = true), child: Text(l.s3Confirm)),
+                ],
+              ),
+            ],
+          ]),
+          step(SetupStep.pair, l.s4Title, [
+            if (!active) ...[
+              Text(l.s4Text, style: tt.bodyMedium),
+              if (pairError.isNotEmpty) ...[const SizedBox(height: 10), Text(pairError, style: tt.bodySmall?.copyWith(color: scheme.error))],
+              const SizedBox(height: 12),
+              FilledButton(onPressed: () => Api.pairStart(), child: Text(l.s4Button)),
+            ] else ...[
+              _Line(n: '1', text: l.s4a),
+              _Line(n: '2', text: l.s4b),
+              _Line(n: '3', text: l.s4c),
+              _Line(n: '4', text: l.s4d),
+              _Note(l.namesDiffer),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (busy || foundPort <= 0)
+                    const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  else
+                    Icon(Icons.check_circle_rounded, size: 18, color: scheme.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    // Said aloud by a screen reader when it changes: the user is in another app
+                    // most of this step and comes back to see how far it got.
+                    child: Semantics(liveRegion: true, child: Text(busy ? l.pairBusy : (foundPort > 0 ? l.pairFound : l.pairWaiting), style: tt.labelLarge)),
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-                child: FilledButton.tonalIcon(
-                  onPressed: connected && !testing ? test : null,
-                  icon: testing
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.play_circle_outline_rounded),
-                  label: const Text('Test call audio now'),
+              if (h.perms['notifications'] != true) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(l.notifOff, style: tt.bodySmall?.copyWith(color: scheme.error)),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonal(onPressed: () => Api.fix('notifications'), child: Text(l.allow)),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              _Section(
-                title: 'Permissions',
+              ],
+              if (pairError.isNotEmpty) ...[const SizedBox(height: 10), Text(pairError, style: tt.bodySmall?.copyWith(color: scheme.error))],
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  _Item(
-                    ok: p['notifications'] == true,
-                    title: 'Notifications',
-                    detail: 'Status icon and the warning when a call is not recorded.',
-                    fix: p['notifications'] == true ? null : 'Allow',
-                    onFix: () => Api.fix('notifications'),
+                  FilledButton.icon(
+                    onPressed: () => Api.fix('developerOptions'),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: Text(l.s3Button),
                   ),
-                  _Item(
-                    ok: p['allFiles'] == true,
-                    title: 'File access',
-                    detail: 'Needed to list and play the recordings.',
-                    fix: p['allFiles'] == true ? null : 'Allow',
-                    onFix: () => Api.fix('allFiles'),
-                  ),
-                  _Item(
-                    ok: p['callLog'] == true,
-                    title: 'Call log',
-                    detail: 'Shows who each call was with.',
-                    fix: p['callLog'] == true ? null : 'Allow',
-                    onFix: () => Api.fix('callLog'),
-                  ),
-                  _Item(
-                    ok: p['overlay'] == true,
-                    title: 'Display over other apps',
-                    detail: 'The REC badge on the call screen.',
-                    fix: p['overlay'] == true ? null : 'Allow',
-                    onFix: () => Api.fix('overlay'),
-                  ),
-                  _Item(
-                    ok: p['battery'] == true,
-                    title: 'No battery restrictions',
-                    detail: 'Keeps the status and warnings alive in the background.',
-                    fix: p['battery'] == true ? null : 'Allow',
-                    onFix: () => Api.fix('battery'),
-                    last: true,
-                  ),
+                  TextButton(onPressed: () => setState(() => typeHere = !typeHere), child: Text(typeHere ? l.typeHide : l.typeHere)),
                 ],
               ),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  'After the phone restarts, recording stays off until Shizuku is running again. '
-                  'You get a warning notification whenever calls are not being recorded.',
-                  style: TextStyle(fontSize: 13, height: 1.45, color: scheme.onSurfaceVariant),
+              if (typeHere) ...[
+                const SizedBox(height: 8),
+                Text(l.typeHereHint, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        controller: code,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                        decoration: InputDecoration(labelText: l.pairingCode, border: const OutlineInputBorder()),
+                      ),
+                    ),
+                    if (foundPort <= 0) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        flex: 2,
+                        child: TextField(
+                          controller: port,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
+                          decoration: InputDecoration(
+                            labelText: l.port,
+                            helperText: l.portHelp,
+                            // Two lines: in Russian the hint does not fit the narrow field in one.
+                            helperMaxLines: 2,
+                            border: const OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+                FilledButton.tonal(onPressed: busy ? null : () => submit(foundPort), child: Text(l.pair)),
+              ],
+            ],
+          ], doneNote: l.s4Done),
+          step(
+            SetupStep.start,
+            l.s5Title,
+            [
+              if (starting || startError.isEmpty)
+                Row(
+                  children: [
+                    const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(l.starting, style: tt.bodyMedium)),
+                  ],
+                )
+              else ...[
+                Text(startError, style: tt.bodyMedium?.copyWith(color: scheme.error)),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    // The button that removes the cause comes first; trying again is the second choice.
+                    if (h.kind == 'wifi')
+                      FilledButton.icon(onPressed: () => Api.fix('wifi'), icon: const Icon(Icons.wifi_rounded, size: 18), label: Text(l.s2Button))
+                    else if (h.kind == 'debugging')
+                      FilledButton(onPressed: () => Api.fix('wirelessDebugging'), child: Text(l.actionDebugging)),
+                    if (h.kind == 'wifi' || h.kind == 'debugging')
+                      OutlinedButton(onPressed: () => Api.linkStart(), child: Text(l.s5Button))
+                    else
+                      FilledButton(onPressed: () => Api.linkStart(), child: Text(l.s5Button)),
+                  ],
+                ),
+              ],
+            ],
+            doneNote: l.s5Done,
+            waitNote: l.s5Waits,
+          ),
+          step(
+            SetupStep.test,
+            l.nextTestTitle,
+            [
+              Text(l.nextTestText, style: tt.bodyMedium),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(l.s6Waiting, style: tt.labelLarge)),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
+                  onPressed: () => remember('testSkipped'),
+                  child: Text(l.s6Skip),
                 ),
               ),
             ],
+            doneNote: link['callOk'] == true || widget.model.recordings.isNotEmpty ? l.s6Done : l.s6Skipped,
+            waitNote: l.s6Waits,
+          ),
+        ];
+
+        Widget heading(String text) => Padding(
+          padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
+          child: Text(text, style: tt.titleSmall?.copyWith(color: scheme.primary)),
+        );
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(l.setupTitle),
+            actions: [
+              IconButton(tooltip: l.language, icon: const Icon(Icons.translate_rounded), onPressed: () => showLanguagePicker(context, widget.model)),
+              const SizedBox(width: 4),
+            ],
+          ),
+          body: PageBody(
+            child: ListView(
+              controller: scroll,
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                if (done) ...[
+                  // The end of the hardest thing this app asks for: say that it worked, first and large.
+                  Material(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(28),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.verified_user_rounded, size: 30, color: scheme.onPrimaryContainer),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l.doneTitle,
+                                  style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w600, color: scheme.onPrimaryContainer),
+                                ),
+                                const SizedBox(height: 4),
+                                Text('${l.doneText} ${l.setupIntroDone}', style: tt.bodyMedium?.copyWith(color: scheme.onPrimaryContainer)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (!keepDone) ...[
+                    heading(l.nextTitle),
+                    _Tip(
+                      icon: Icons.battery_saver_rounded,
+                      title: l.nextKeepTitle,
+                      text: switch (h.maker) {
+                        'honor' || 'huawei' => l.keepHonor,
+                        'xiaomi' || 'redmi' || 'poco' => l.keepXiaomi,
+                        'samsung' => l.keepSamsung,
+                        _ => l.keepOther,
+                      },
+                      action: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          // On Honor the switches are not on the app's own page, so the button would mislead.
+                          if (h.maker != 'honor' && h.maker != 'huawei')
+                            FilledButton.tonal(onPressed: () => Api.fix('appSettings'), child: Text(l.openAppSettings)),
+                          OutlinedButton(onPressed: () => remember('keepDone'), child: Text(l.keepDone)),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FilledButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(l.toRecordings)),
+                  ),
+                  heading(l.stepsDone),
+                  ...steps,
+                ] else ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                    child: Text(l.setupIntro, style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => setState(() => showChanges = !showChanges),
+                      icon: Icon(showChanges ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 20),
+                      label: Text(l.whatChanges),
+                    ),
+                  ),
+                  if (showChanges)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                      child: Text(l.whatChangesText, style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                    ),
+                  const SizedBox(height: 6),
+                  // Asked first: with notifications on, the next thing to tap follows the user into the phone's settings.
+                  if (h.perms['notifications'] != true && !active)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Material(
+                        color: scheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(24),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(Icons.notifications_active_outlined, size: 24, color: scheme.onSecondaryContainer),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l.notifTitle,
+                                      style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: scheme.onSecondaryContainer),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(l.notifText, style: tt.bodyMedium?.copyWith(color: scheme.onSecondaryContainer)),
+                                    const SizedBox(height: 10),
+                                    FilledButton(onPressed: () => Api.fix('notifications'), child: Text(l.allow)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ...steps,
+                ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 20, 8, 0),
+                  child: Text(l.legalNote, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -155,70 +450,195 @@ class _SetupPageState extends State<SetupPage> {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
+enum _StepState { done, current, waiting }
+
+class _StepCard extends StatelessWidget {
+  const _StepCard({super.key, required this.number, required this.title, required this.state, required this.children, this.label, this.note});
+  final int number;
   final String title;
+  final _StepState state;
+
+  /// "Step 2 of 5", shown on the step to do now.
+  final String? label;
+
+  /// One line under the title of a step that is not open.
+  final String? note;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-          child: Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: scheme.primary)),
+    final tt = Theme.of(context).textTheme;
+    final current = state == _StepState.current;
+    final waiting = state == _StepState.waiting;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: current ? scheme.surfaceContainerHigh : scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, current ? 16 : 12, 16, current ? 18 : 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  if (state == _StepState.done)
+                    Icon(Icons.check_circle_rounded, size: 28, color: scheme.primary, semanticLabel: L.of(context).semDone)
+                  else
+                    Container(
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: current ? scheme.primary : Colors.transparent,
+                        border: current ? null : Border.all(color: scheme.outlineVariant, width: 1.5),
+                      ),
+                      child: Text(
+                        '$number',
+                        style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: current ? scheme.onPrimary : scheme.onSurfaceVariant),
+                      ),
+                    ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (label != null)
+                          Text(
+                            label!,
+                            style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w600, color: scheme.primary),
+                          ),
+                        Text(
+                          title,
+                          // The open step is told apart by its weight, its label and its open card.
+                          style: tt.titleMedium?.copyWith(
+                            fontWeight: current ? FontWeight.w600 : FontWeight.w500,
+                            color: waiting ? scheme.onSurfaceVariant : scheme.onSurface,
+                          ),
+                        ),
+                        if (note != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(note!, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (current) ...[
+                const SizedBox(height: 14),
+                Padding(
+                  padding: const EdgeInsets.only(left: 2),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+                ),
+              ],
+            ],
+          ),
         ),
-        Material(
-          color: scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(24),
-          clipBehavior: Clip.antiAlias,
-          child: Column(children: children),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _Item extends StatelessWidget {
-  const _Item({required this.ok, required this.title, required this.detail, this.fix, this.onFix, this.last = false});
-  final bool ok, last;
-  final String title, detail;
-  final String? fix;
-  final VoidCallback? onFix;
+/// One numbered instruction.
+class _Line extends StatelessWidget {
+  const _Line({required this.n, required this.text});
+  final String n, text;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 22,
+            child: Text(
+              '$n.',
+              style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: scheme.primary),
+            ),
+          ),
+          Expanded(child: Text(text, style: tt.bodyMedium)),
+        ],
+      ),
+    );
+  }
+}
+
+/// A side remark under the instructions: what differs on some phones.
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 22,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(Icons.info_outline_rounded, size: 15, color: scheme.onSurfaceVariant),
+            ),
+          ),
+          Expanded(
+            child: Text(text, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What to do after the setup.
+class _Tip extends StatelessWidget {
+  const _Tip({required this.icon, required this.title, required this.text, this.action});
+  final IconData icon;
+  final String title, text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
-                color: ok ? scheme.primary : scheme.error,
-                size: 24,
-              ),
+              Icon(icon, size: 24, color: scheme.primary),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-                    const SizedBox(height: 2),
-                    Text(detail, style: TextStyle(fontSize: 13, height: 1.35, color: scheme.onSurfaceVariant)),
+                    Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                    Text(text, style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                    if (action != null) ...[const SizedBox(height: 10), action!],
                   ],
                 ),
               ),
-              if (fix != null) ...[const SizedBox(width: 8), FilledButton.tonal(onPressed: onFix, child: Text(fix!))],
             ],
           ),
         ),
-        if (!last) Divider(height: 1, indent: 54, color: scheme.outlineVariant.withValues(alpha: 0.5)),
-      ],
+      ),
     );
   }
 }

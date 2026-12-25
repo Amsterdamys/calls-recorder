@@ -1,0 +1,689 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'l.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class LRu extends L {
+  LRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get allow => 'Разрешить';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get starting => 'Запуск…';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get language => 'Язык';
+
+  @override
+  String get languageSystem => 'Как в телефоне';
+
+  @override
+  String get openAppSettings => 'Открыть настройки приложения';
+
+  @override
+  String get openFailed => 'Не удалось открыть эту запись';
+
+  @override
+  String get deleteTitle => 'Удалить запись?';
+
+  @override
+  String copied(String number) {
+    return 'Скопировано: $number';
+  }
+
+  @override
+  String get searchHint => 'Имя или номер';
+
+  @override
+  String get filterAll => 'Все';
+
+  @override
+  String get filterIncoming => 'Вход.';
+
+  @override
+  String get filterOutgoing => 'Исход.';
+
+  @override
+  String get showAll => 'Показать все';
+
+  @override
+  String get showStarred => 'Показать только отмеченные';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get emptyIncoming => 'Входящих звонков нет';
+
+  @override
+  String get emptyOutgoing => 'Исходящих звонков нет';
+
+  @override
+  String get emptyNoMatch => 'Ничего не найдено';
+
+  @override
+  String get emptyNone => 'Записей пока нет';
+
+  @override
+  String get emptyDirectionHint =>
+      'Запись, у которой направление неизвестно, показана только во вкладке «Все».';
+
+  @override
+  String get emptyNoMatchHint => 'Попробуйте другое имя или номер.';
+
+  @override
+  String get emptyNoAccessHint =>
+      'Разрешите доступ к файлам на странице «Состояние», чтобы здесь показывались записи.';
+
+  @override
+  String get emptySetupHint =>
+      'Сначала завершите настройку. После этого здесь будет появляться каждый звонок.';
+
+  @override
+  String get emptyHint => 'Звонки появляются здесь после завершения разговора.';
+
+  @override
+  String get unknownNumber => 'Неизвестный номер';
+
+  @override
+  String get menuStar => 'Отметить';
+
+  @override
+  String get menuUnstar => 'Снять отметку';
+
+  @override
+  String get play => 'Воспроизвести';
+
+  @override
+  String get pause => 'Пауза';
+
+  @override
+  String get playbackSpeed => 'Скорость воспроизведения';
+
+  @override
+  String get semDone => 'Выполнено';
+
+  @override
+  String get semOk => 'В порядке';
+
+  @override
+  String get semProblem => 'Проблема';
+
+  @override
+  String get semIncoming => 'Входящий звонок';
+
+  @override
+  String get semOutgoing => 'Исходящий звонок';
+
+  @override
+  String get semStarred => 'Отмечено';
+
+  @override
+  String get menuCopy => 'Скопировать номер';
+
+  @override
+  String get menuShare => 'Поделиться';
+
+  @override
+  String get back10 => 'Назад на 10 секунд';
+
+  @override
+  String get forward10 => 'Вперёд на 10 секунд';
+
+  @override
+  String get today => 'Сегодня';
+
+  @override
+  String get yesterday => 'Вчера';
+
+  @override
+  String get tipReady => 'Готово к записи';
+
+  @override
+  String get tipReadyUnfinished => 'Готово к записи · выданы не все разрешения';
+
+  @override
+  String get tipRecording => 'Идёт запись звонка';
+
+  @override
+  String get tipStarting => 'Запись запускается';
+
+  @override
+  String get tipOff => 'Запись выключена';
+
+  @override
+  String get tipProblem => 'Запись не идёт';
+
+  @override
+  String get cardOffDetail => 'Звонки не записываются.';
+
+  @override
+  String get turnOn => 'Включить';
+
+  @override
+  String cardRecording(String time) {
+    return 'Идёт запись · $time';
+  }
+
+  @override
+  String get cardBothSides => 'Записываются оба собеседника.';
+
+  @override
+  String get cardAudioArriving => 'Звук звонка поступает.';
+
+  @override
+  String get cardStartingTitle => 'Запись начинается…';
+
+  @override
+  String get cardStartingDetail => 'Ожидание звука звонка.';
+
+  @override
+  String get cardCallNotRecorded => 'Этот звонок НЕ записывается';
+
+  @override
+  String get cardNoAudio => 'Звук звонка не поступает.';
+
+  @override
+  String get cardReadyDetail => 'Каждый звонок записывается автоматически.';
+
+  @override
+  String get actionSetUp => 'Начать настройку';
+
+  @override
+  String get actionDetails => 'Посмотреть, что не так';
+
+  @override
+  String permsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Не выдано $n разрешения',
+      many: 'Не выдано $n разрешений',
+      few: 'Не выдано $n разрешения',
+      one: 'Не выдано $n разрешение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusTitle => 'Состояние';
+
+  @override
+  String get testOk => 'Звук звонка доступен. Следующий звонок будет записан.';
+
+  @override
+  String testFailed(String detail) {
+    return 'Проверка не прошла: $detail';
+  }
+
+  @override
+  String get sectionRecording => 'Запись';
+
+  @override
+  String get itemSetup => 'Первая настройка';
+
+  @override
+  String get itemSetupOk => 'Выполнена. Call Recorder сам запускает запись.';
+
+  @override
+  String get itemSetupNo =>
+      'Нужна один раз, чтобы получить доступ к звуку звонка.';
+
+  @override
+  String get itemRecorder => 'Запись запущена';
+
+  @override
+  String get itemRecorderWaits =>
+      'Запустится, как только настройка будет завершена.';
+
+  @override
+  String get itemAudio => 'Звук звонка доступен';
+
+  @override
+  String get itemAudioOk => 'Проверяется автоматически каждые несколько минут.';
+
+  @override
+  String get itemAudioNo => 'Ещё не проверялся.';
+
+  @override
+  String get testButton => 'Проверить звук звонка сейчас';
+
+  @override
+  String get sectionPermissions => 'Разрешения';
+
+  @override
+  String get permNotifications => 'Уведомления';
+
+  @override
+  String get permNotificationsD =>
+      'Значок состояния и предупреждение, когда звонок не записывается.';
+
+  @override
+  String get permFiles => 'Доступ к файлам';
+
+  @override
+  String get permFilesD => 'Нужен, чтобы показывать и воспроизводить записи.';
+
+  @override
+  String get permCallLog => 'Журнал звонков';
+
+  @override
+  String get permCallLogD => 'Показывает, с кем был каждый звонок.';
+
+  @override
+  String get permOverlay => 'Поверх других приложений';
+
+  @override
+  String get permOverlayD => 'Значок REC на экране звонка.';
+
+  @override
+  String get permBattery => 'Без ограничений батареи';
+
+  @override
+  String get permBatteryD =>
+      'Чтобы значок состояния и предупреждения работали в фоне.';
+
+  @override
+  String get restrictedHint =>
+      'Если переключатель серый и телефон пишет «Контролируется настройками с ограниченным доступом»: откройте настройки приложения кнопкой ниже, нажмите ⋮ в правом верхнем углу и выберите «Разрешить доступ к настройкам». Затем снова нажмите здесь «Разрешить».';
+
+  @override
+  String get statusFooter =>
+      'После перезагрузки телефона запись запускается сама, как только телефон разблокирован и подключён к Wi-Fi. Если звонки не записываются, вы получите уведомление с предупреждением.';
+
+  @override
+  String get setupGuide => 'Инструкция по настройке';
+
+  @override
+  String get setupGuideD => 'Шаги настройки и что делать после неё';
+
+  @override
+  String get setupTitle => 'Настройка';
+
+  @override
+  String get setupIntro =>
+      'Android отдаёт звук звонка только своим средствам отладки. Эта настройка подключает к ним Call Recorder. Она делается один раз, занимает около пяти минут, компьютер не нужен. Некоторые производители блокируют этот способ: пробный звонок в конце покажет, работает ли он на вашем телефоне.';
+
+  @override
+  String get setupIntroDone =>
+      'После перезагрузки телефона Call Recorder подключается сам, как только телефон разблокирован и подключён к Wi-Fi.';
+
+  @override
+  String get legalNote =>
+      'Во многих странах нельзя записывать разговор, не предупредив собеседника. Проверьте закон там, где вы живёте.';
+
+  @override
+  String get namesDiffer =>
+      'На разных телефонах названия этих настроек могут немного отличаться.';
+
+  @override
+  String stepOf(int n) {
+    return 'Шаг $n из 6';
+  }
+
+  @override
+  String get s1Title => 'Включите раздел «Для разработчиков»';
+
+  @override
+  String get s1a =>
+      'Нажмите кнопку ниже. Откроется страница «О телефоне» в настройках телефона.';
+
+  @override
+  String get s1b =>
+      'Найдите строку «Номер сборки» и нажмите на неё семь раз, пока телефон не напишет «Вы стали разработчиком!». Телефон может спросить PIN-код.';
+
+  @override
+  String get s1c => 'Вернитесь на эту страницу кнопкой «Назад».';
+
+  @override
+  String get s1Hint =>
+      'На некоторых телефонах «Номер сборки» находится на уровень глубже, в разделе «Сведения о ПО». На телефонах Xiaomi, Redmi и POCO вместо этого нажмите семь раз на «Версия ОС» (или «Версия MIUI»).';
+
+  @override
+  String get s1Button => 'Открыть «О телефоне»';
+
+  @override
+  String get s2Title => 'Подключитесь к Wi-Fi';
+
+  @override
+  String get s2Text =>
+      'Настройка работает, только пока телефон подключён к Wi-Fi. Подойдёт любая сеть Wi-Fi. Мобильного интернета недостаточно.';
+
+  @override
+  String get s2Button => 'Открыть настройки Wi-Fi';
+
+  @override
+  String get s3Title => 'Включите отладку по Wi-Fi';
+
+  @override
+  String get s3a =>
+      'Нажмите кнопку ниже. Откроется раздел «Для разработчиков».';
+
+  @override
+  String get s3b =>
+      'Найдите строку «Отладка по Wi-Fi» и включите переключатель. Если список сам не перешёл к ней, прокрутите вниз: она находится в группе «Отладка», сразу под строкой «Отладка по USB». На некоторых телефонах она называется «Беспроводная отладка».';
+
+  @override
+  String get s3c =>
+      'Если телефон спросит «Разрешить отладку по Wi-Fi в этой сети?», поставьте галочку «Всегда разрешать отладку в этой сети» и нажмите «Разрешить».';
+
+  @override
+  String get s3Button => 'Открыть «Для разработчиков»';
+
+  @override
+  String get s3CanToggle =>
+      'Сейчас она выключена. Call Recorder может включить её сам.';
+
+  @override
+  String get s3Unknown =>
+      'Этот телефон не сообщает приложению, включён ли переключатель. Когда включите его, нажмите «Включено, продолжить».';
+
+  @override
+  String get s3Confirm => 'Включено, продолжить';
+
+  @override
+  String get s4Title => 'Подключите Call Recorder к телефону';
+
+  @override
+  String get s4Done => 'Телефон доверяет Call Recorder.';
+
+  @override
+  String get s4Text =>
+      'Телефон покажет код из шести цифр. Он вводится в уведомлении Call Recorder, потому что код исчезает, если уйти с его экрана.';
+
+  @override
+  String get s4Button => 'Начать подключение';
+
+  @override
+  String get s4a =>
+      'Нажмите кнопку под этим списком. Откроется раздел «Для разработчиков».';
+
+  @override
+  String get s4b =>
+      'Снова найдите строку «Отладка по Wi-Fi» и нажмите на эти слова. Нужно нажать на текст, а не на переключатель.';
+
+  @override
+  String get s4c =>
+      'Нажмите «Подключить устройство с помощью кода подключения». Появится код из шести цифр. Оставайтесь на этом экране.';
+
+  @override
+  String get s4d =>
+      'Потяните шторку уведомлений вниз от верхнего края экрана. В уведомлении Call Recorder нажмите «Ввести код», введите шесть цифр и отправьте. Цифры находятся под клавишей ?123.';
+
+  @override
+  String get pairWaiting => 'Ожидание экрана с кодом…';
+
+  @override
+  String get pairFound => 'Экран с кодом открыт. Введите код в уведомлении.';
+
+  @override
+  String get pairBusy => 'Подключение…';
+
+  @override
+  String get notifOff =>
+      'Уведомления выключены, поэтому уведомление для ввода кода не появится.';
+
+  @override
+  String get typeHere => 'Ввести код здесь';
+
+  @override
+  String get typeHide => 'Скрыть';
+
+  @override
+  String get typeHereHint =>
+      'Код исчезает, если уйти с его экрана, поэтому это работает, только когда «Настройки» и Call Recorder открыты рядом в режиме разделения экрана.';
+
+  @override
+  String get pairingCode => 'Код подключения';
+
+  @override
+  String get port => 'Порт';
+
+  @override
+  String get portHelp => 'Число после двоеточия';
+
+  @override
+  String get pair => 'Подключить';
+
+  @override
+  String get s5Title => 'Запуск записи';
+
+  @override
+  String get s5Done =>
+      'Запись работает сама, даже когда это приложение закрыто.';
+
+  @override
+  String get s5Waits =>
+      'Запускается сама сразу после подключения. Здесь ничего делать не нужно.';
+
+  @override
+  String get s5Button => 'Запустить ещё раз';
+
+  @override
+  String get nextTitle => 'Осталось одно';
+
+  @override
+  String get nextTestTitle => 'Сделайте пробный звонок';
+
+  @override
+  String get nextTestText =>
+      'Позвоните на любой номер и поговорите секунд двадцать. Одна короткая вибрация в начале означает, что запись началась. После завершения звонок появится в списке. Прослушайте его и проверьте, что хорошо слышно обоих собеседников. Если собеседника не слышно или слышно очень тихо, этот телефон блокирует такой способ, и приложение на нём работать не будет.';
+
+  @override
+  String get nextKeepTitle => 'Не дайте телефону закрывать приложение';
+
+  @override
+  String get keepHonor =>
+      'Телефоны Honor и Huawei закрывают приложения, работающие в фоне. Откройте Настройки → Приложения → Запуск приложений, найдите Call Recorder, выключите «Автоматическое управление», затем включите «Автозапуск», «Косвенный запуск» и «Работа в фоновом режиме».';
+
+  @override
+  String get keepXiaomi =>
+      'Телефоны Xiaomi закрывают приложения, работающие в фоне. Нажмите кнопку ниже, включите «Автозапуск», затем откройте «Контроль активности» и выберите «Нет ограничений».';
+
+  @override
+  String get keepSamsung =>
+      'Телефоны Samsung усыпляют приложения, работающие в фоне. Нажмите кнопку ниже, откройте «Батарея» и выберите вариант без ограничений.';
+
+  @override
+  String get keepOther =>
+      'Некоторые телефоны закрывают приложения, работающие в фоне. Нажмите кнопку ниже, откройте настройки батареи для приложения и выберите «Без ограничений». Если в телефоне есть переключатель «Автозапуск» для приложений, включите его для Call Recorder.';
+
+  @override
+  String get toRecordings => 'Перейти к записям';
+
+  @override
+  String get recordCalls => 'Записывать звонки';
+
+  @override
+  String get recordCallsD => 'Каждый звонок, автоматически';
+
+  @override
+  String get secCalls => 'Во время и после звонка';
+
+  @override
+  String get vibrate => 'Вибрация в начале записи';
+
+  @override
+  String get vibrateD =>
+      'Одна короткая вибрация, когда начал поступать звук звонка';
+
+  @override
+  String get badge => 'Значок REC на экране звонка';
+
+  @override
+  String get badgeD => 'Не показывается, пока телефон заблокирован';
+
+  @override
+  String get confirmSaved => 'Подтверждать каждую запись';
+
+  @override
+  String get confirmSavedD => 'Тихое уведомление после завершения звонка';
+
+  @override
+  String get secAudio => 'Звук';
+
+  @override
+  String get stereo => 'Раздельные каналы';
+
+  @override
+  String get stereoD => 'Вы в одном ухе, собеседник в другом';
+
+  @override
+  String get quality => 'Качество';
+
+  @override
+  String get qSmall => 'Низкое';
+
+  @override
+  String get qStandard => 'Обычное';
+
+  @override
+  String get qHigh => 'Высокое';
+
+  @override
+  String mbPerMinute(String mb) {
+    return 'Около $mb МБ в минуту. Применяется со следующего звонка.';
+  }
+
+  @override
+  String get secStorage => 'Хранение';
+
+  @override
+  String get deleteOld => 'Удалять старые записи';
+
+  @override
+  String get deleteOldD => 'Отмеченные записи не удаляются';
+
+  @override
+  String get never => 'Никогда';
+
+  @override
+  String get after30 => 'Через 30 дней';
+
+  @override
+  String get after90 => 'Через 90 дней';
+
+  @override
+  String get afterYear => 'Через год';
+
+  @override
+  String get folder => 'Папка';
+
+  @override
+  String get internalStorage => 'Внутренняя память';
+
+  @override
+  String get secApp => 'Приложение';
+
+  @override
+  String get version => 'Версия';
+
+  @override
+  String get actionDebugging => 'Включить отладку по Wi-Fi';
+
+  @override
+  String get actionPairAgain => 'Подключить заново';
+
+  @override
+  String get actionOpenSetup => 'Открыть настройку';
+
+  @override
+  String get cardSetupTitle => 'Настройте запись';
+
+  @override
+  String get notifTitle => 'Сначала разрешите уведомления';
+
+  @override
+  String get notifText =>
+      'Пока вы в настройках телефона, Call Recorder показывает в уведомлении, что нажать дальше. Код подключения тоже вводится в уведомлении.';
+
+  @override
+  String get whatChanges => 'Что это меняет в телефоне?';
+
+  @override
+  String get whatChangesText =>
+      'Настройка включает две настройки телефона: раздел «Для разработчиков» и в нём «Отладка по Wi-Fi». Call Recorder подключается к ним изнутри телефона, чтобы запустить запись. Больше ничего не меняется. Чтобы всё вернуть, удалите Call Recorder, выключите раздел «Для разработчиков» в настройках телефона и перезагрузите телефон.';
+
+  @override
+  String get s6Waiting => 'Ожидание первого звонка…';
+
+  @override
+  String get s6Done => 'Первый звонок записан.';
+
+  @override
+  String get s6Skipped => 'Пропущено.';
+
+  @override
+  String get s6Skip => 'Пропустить пробный звонок';
+
+  @override
+  String get s6Waits =>
+      'Последний шаг: один звонок покажет, работает ли запись на этом телефоне.';
+
+  @override
+  String get doneTitle => 'Запись включена';
+
+  @override
+  String get doneText =>
+      'С этого момента каждый звонок записывается автоматически.';
+
+  @override
+  String get keepDone => 'Это сделано';
+
+  @override
+  String get stepsDone => 'Настройка по шагам';
+
+  @override
+  String selectedCount(int n) {
+    return 'Выбрано: $n';
+  }
+
+  @override
+  String deleteManyTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Удалить $n записи?',
+      many: 'Удалить $n записей?',
+      few: 'Удалить $n записи?',
+      one: 'Удалить $n запись?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get permsAllOk => 'Все пять разрешений выданы';
+
+  @override
+  String get permsAllOkD =>
+      'Уведомления, доступ к файлам, журнал звонков, поверх других приложений, батарея.';
+
+  @override
+  String get permsShow => 'Показать';
+
+  @override
+  String get undoSetup => 'Отменить настройку';
+
+  @override
+  String get undoSetupD => 'Как всё выключить обратно';
+
+  @override
+  String get undoText =>
+      'Чтобы отменить настройку, удалите Call Recorder, выключите раздел «Для разработчиков» в настройках телефона и перезагрузите телефон. Чтобы только приостановить запись, выключите «Записывать звонки» вверху этой страницы.';
+}

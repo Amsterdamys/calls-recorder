@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The colours the Android side draws with. The screens are Flutter and take theirs from the
+         Material scheme seeded with "brand" in lib/main.dart; keep the two in step. -->
+    <color name="brand">#2F7D6D</color>
+    <!-- Notifications and the badge when a call is not being recorded. -->
+    <color name="alert">#C62828</color>
+    <!-- The page colour of the scheme, shown in the moment before the first screen is drawn. -->
+    <color name="surface">#F5FBF7</color>
+    <!-- The REC badge over the call screen: always dark, whatever is under it. -->
+    <color name="badge">#1C1B1F</color>
+    <color name="badge_text">#FFFFFF</color>
+    <color name="badge_dot">#FF5449</color>
+</resources>

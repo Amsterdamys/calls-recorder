@@ -1,0 +1,6 @@
+# The texts are edited in tool/texts.py, which writes the .arb files.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: l.dart
+output-class: L
+nullable-getter: false

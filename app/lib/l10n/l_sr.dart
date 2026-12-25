@@ -1,0 +1,686 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'l.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Serbian (`sr`).
+class LSr extends L {
+  LSr([String locale = 'sr']) : super(locale);
+
+  @override
+  String get cancel => 'Otkaži';
+
+  @override
+  String get delete => 'Izbriši';
+
+  @override
+  String get allow => 'Dozvoli';
+
+  @override
+  String get close => 'Zatvori';
+
+  @override
+  String get starting => 'Pokretanje…';
+
+  @override
+  String get settings => 'Podešavanja';
+
+  @override
+  String get language => 'Jezik';
+
+  @override
+  String get languageSystem => 'Kao na telefonu';
+
+  @override
+  String get openAppSettings => 'Otvori podešavanja aplikacije';
+
+  @override
+  String get openFailed => 'Otvaranje snimka nije uspelo';
+
+  @override
+  String get deleteTitle => 'Izbrisati snimak?';
+
+  @override
+  String copied(String number) {
+    return 'Kopirano: $number';
+  }
+
+  @override
+  String get searchHint => 'Ime ili broj';
+
+  @override
+  String get filterAll => 'Svi';
+
+  @override
+  String get filterIncoming => 'Dolazni';
+
+  @override
+  String get filterOutgoing => 'Odlazni';
+
+  @override
+  String get showAll => 'Prikaži sve';
+
+  @override
+  String get showStarred => 'Prikaži samo označene';
+
+  @override
+  String get search => 'Pretraga';
+
+  @override
+  String get emptyIncoming => 'Nema dolaznih poziva';
+
+  @override
+  String get emptyOutgoing => 'Nema odlaznih poziva';
+
+  @override
+  String get emptyNoMatch => 'Nema rezultata';
+
+  @override
+  String get emptyNone => 'Još nema snimaka';
+
+  @override
+  String get emptyDirectionHint =>
+      'Snimak čiji smer nije poznat prikazan je samo pod „Svi“.';
+
+  @override
+  String get emptyNoMatchHint => 'Probajte drugo ime ili broj.';
+
+  @override
+  String get emptyNoAccessHint =>
+      'Dozvolite pristup datotekama na stranici „Stanje“ da bi se snimci ovde prikazivali.';
+
+  @override
+  String get emptySetupHint =>
+      'Prvo završite podešavanje. Posle toga se svaki poziv pojavljuje ovde.';
+
+  @override
+  String get emptyHint => 'Pozivi se pojavljuju ovde kada prekinete vezu.';
+
+  @override
+  String get unknownNumber => 'Nepoznat broj';
+
+  @override
+  String get menuStar => 'Označi';
+
+  @override
+  String get menuUnstar => 'Ukloni oznaku';
+
+  @override
+  String get play => 'Pusti';
+
+  @override
+  String get pause => 'Pauza';
+
+  @override
+  String get playbackSpeed => 'Brzina reprodukcije';
+
+  @override
+  String get semDone => 'Urađeno';
+
+  @override
+  String get semOk => 'U redu';
+
+  @override
+  String get semProblem => 'Problem';
+
+  @override
+  String get semIncoming => 'Dolazni poziv';
+
+  @override
+  String get semOutgoing => 'Odlazni poziv';
+
+  @override
+  String get semStarred => 'Označeno';
+
+  @override
+  String get menuCopy => 'Kopiraj broj';
+
+  @override
+  String get menuShare => 'Podeli';
+
+  @override
+  String get back10 => 'Nazad 10 sekundi';
+
+  @override
+  String get forward10 => 'Napred 10 sekundi';
+
+  @override
+  String get today => 'Danas';
+
+  @override
+  String get yesterday => 'Juče';
+
+  @override
+  String get tipReady => 'Spremno za snimanje';
+
+  @override
+  String get tipReadyUnfinished => 'Spremno za snimanje · nedostaju dozvole';
+
+  @override
+  String get tipRecording => 'Ovaj poziv se snima';
+
+  @override
+  String get tipStarting => 'Snimanje se pokreće';
+
+  @override
+  String get tipOff => 'Snimanje je isključeno';
+
+  @override
+  String get tipProblem => 'Ne snima se';
+
+  @override
+  String get cardOffDetail => 'Pozivi se ne snimaju.';
+
+  @override
+  String get turnOn => 'Uključi';
+
+  @override
+  String cardRecording(String time) {
+    return 'Snimanje · $time';
+  }
+
+  @override
+  String get cardBothSides => 'Snimaju se oba sagovornika.';
+
+  @override
+  String get cardAudioArriving => 'Zvuk poziva stiže.';
+
+  @override
+  String get cardStartingTitle => 'Snimanje počinje…';
+
+  @override
+  String get cardStartingDetail => 'Čeka se zvuk poziva.';
+
+  @override
+  String get cardCallNotRecorded => 'Ovaj poziv se NE snima';
+
+  @override
+  String get cardNoAudio => 'Zvuk poziva ne stiže.';
+
+  @override
+  String get cardReadyDetail => 'Svaki poziv se snima automatski.';
+
+  @override
+  String get actionSetUp => 'Započni podešavanje';
+
+  @override
+  String get actionDetails => 'Pogledaj šta nije u redu';
+
+  @override
+  String permsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Nedostaje $n dozvola',
+      few: 'Nedostaju $n dozvole',
+      one: 'Nedostaje $n dozvola',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusTitle => 'Stanje';
+
+  @override
+  String get testOk =>
+      'Zvuk poziva je dostupan. Sledeći poziv će biti snimljen.';
+
+  @override
+  String testFailed(String detail) {
+    return 'Provera nije uspela: $detail';
+  }
+
+  @override
+  String get sectionRecording => 'Snimanje';
+
+  @override
+  String get itemSetup => 'Početno podešavanje';
+
+  @override
+  String get itemSetupOk => 'Završeno. Call Recorder sam pokreće snimanje.';
+
+  @override
+  String get itemSetupNo =>
+      'Potrebno jednom, da bi se dobio pristup zvuku poziva.';
+
+  @override
+  String get itemRecorder => 'Snimanje je pokrenuto';
+
+  @override
+  String get itemRecorderWaits => 'Pokreće se čim se podešavanje završi.';
+
+  @override
+  String get itemAudio => 'Zvuk poziva je dostupan';
+
+  @override
+  String get itemAudioOk => 'Proverava se automatski svakih nekoliko minuta.';
+
+  @override
+  String get itemAudioNo => 'Još nije provereno.';
+
+  @override
+  String get testButton => 'Proveri zvuk poziva sada';
+
+  @override
+  String get sectionPermissions => 'Dozvole';
+
+  @override
+  String get permNotifications => 'Obaveštenja';
+
+  @override
+  String get permNotificationsD =>
+      'Ikona stanja i upozorenje kada se poziv ne snima.';
+
+  @override
+  String get permFiles => 'Pristup datotekama';
+
+  @override
+  String get permFilesD => 'Potreban za prikaz i puštanje snimaka.';
+
+  @override
+  String get permCallLog => 'Evidencija poziva';
+
+  @override
+  String get permCallLogD => 'Prikazuje sa kim je bio svaki poziv.';
+
+  @override
+  String get permOverlay => 'Prikaz preko drugih aplikacija';
+
+  @override
+  String get permOverlayD => 'Oznaka REC na ekranu poziva.';
+
+  @override
+  String get permBattery => 'Bez ograničenja baterije';
+
+  @override
+  String get permBatteryD => 'Da bi stanje i upozorenja radili u pozadini.';
+
+  @override
+  String get restrictedHint =>
+      'Ako je prekidač siv i telefon javlja „Kontrolišu ograničena podešavanja“: otvorite podešavanja aplikacije dugmetom ispod, dodirnite ⋮ u gornjem desnom uglu i izaberite „Dozvolite ograničena podešavanja“. Zatim ovde ponovo dodirnite „Dozvoli“.';
+
+  @override
+  String get statusFooter =>
+      'Posle restartovanja telefona snimanje se samo pokreće čim se telefon otključa i poveže na Wi-Fi. Kada se pozivi ne snimaju, dobijate obaveštenje sa upozorenjem.';
+
+  @override
+  String get setupGuide => 'Uputstvo za podešavanje';
+
+  @override
+  String get setupGuideD => 'Koraci podešavanja i šta uraditi posle';
+
+  @override
+  String get setupTitle => 'Podešavanje';
+
+  @override
+  String get setupIntro =>
+      'Android daje zvuk poziva samo svojim alatima za otklanjanje grešaka. Ovo podešavanje povezuje Call Recorder sa njima. Radi se jednom, traje oko pet minuta i nije potreban računar. Neki proizvođači blokiraju ovaj način: probni poziv na kraju pokazuje da li radi na vašem telefonu.';
+
+  @override
+  String get setupIntroDone =>
+      'Posle restartovanja telefona Call Recorder se sam povezuje čim se telefon otključa i poveže na Wi-Fi.';
+
+  @override
+  String get legalNote =>
+      'U mnogim zemljama je zabranjeno snimati razgovor bez znanja sagovornika. Proverite zakon tamo gde živite.';
+
+  @override
+  String get namesDiffer =>
+      'Nazivi ovih podešavanja mogu se malo razlikovati od telefona do telefona.';
+
+  @override
+  String stepOf(int n) {
+    return 'Korak $n od 6';
+  }
+
+  @override
+  String get s1Title => 'Uključite opcije za programere';
+
+  @override
+  String get s1a =>
+      'Dodirnite dugme ispod. Otvoriće se stranica „O telefonu“ u podešavanjima telefona.';
+
+  @override
+  String get s1b =>
+      'Pronađite „Broj verzije“ i dodirnite ga sedam puta, dok telefon ne napiše „Postali ste programer!“. Telefon može da zatraži PIN.';
+
+  @override
+  String get s1c => 'Vratite se na ovu stranicu dugmetom „Nazad“.';
+
+  @override
+  String get s1Hint =>
+      'Na nekim telefonima „Broj verzije“ je jedan nivo dublje, u odeljku „Informacije o softveru“. Na telefonima Xiaomi, Redmi i POCO umesto toga dodirnite sedam puta „OS verzija“ (ili „MIUI verzija“).';
+
+  @override
+  String get s1Button => 'Otvori „O telefonu“';
+
+  @override
+  String get s2Title => 'Povežite se na Wi-Fi';
+
+  @override
+  String get s2Text =>
+      'Podešavanje radi samo dok je telefon povezan na Wi-Fi. Može bilo koja Wi-Fi mreža. Mobilni internet nije dovoljan.';
+
+  @override
+  String get s2Button => 'Otvori Wi-Fi podešavanja';
+
+  @override
+  String get s3Title => 'Uključite bežično otklanjanje grešaka';
+
+  @override
+  String get s3a =>
+      'Dodirnite dugme ispod. Otvoriće se „Opcije za programere“.';
+
+  @override
+  String get s3b =>
+      'Pronađite stavku „Bežično otklanjanje grešaka“ i uključite prekidač. Ako lista sama ne pređe na nju, pomerite je nadole: stavka je u delu „Otklanjanje grešaka“, odmah ispod stavke „Otklanjanje USB grešaka“.';
+
+  @override
+  String get s3c =>
+      'Ako telefon pita „Želite da dozvolite bežično otklanjanje grešaka na ovoj mreži?“, označite „Uvek dozvoli na ovoj mreži“ i dodirnite „Dozvoli“.';
+
+  @override
+  String get s3Button => 'Otvori „Opcije za programere“';
+
+  @override
+  String get s3CanToggle =>
+      'Trenutno je isključeno. Call Recorder može sam da ga uključi.';
+
+  @override
+  String get s3Unknown =>
+      'Ovaj telefon ne javlja aplikaciji da li je prekidač uključen. Kada ga uključite, dodirnite „Uključeno je, nastavi“.';
+
+  @override
+  String get s3Confirm => 'Uključeno je, nastavi';
+
+  @override
+  String get s4Title => 'Uparite Call Recorder sa telefonom';
+
+  @override
+  String get s4Done => 'Telefon veruje aplikaciji Call Recorder.';
+
+  @override
+  String get s4Text =>
+      'Telefon će prikazati šestocifreni kôd. Unosi se u obaveštenje aplikacije Call Recorder, jer kôd nestaje kada napustite njegov ekran.';
+
+  @override
+  String get s4Button => 'Započni uparivanje';
+
+  @override
+  String get s4a =>
+      'Dodirnite dugme ispod ove liste. Otvoriće se „Opcije za programere“.';
+
+  @override
+  String get s4b =>
+      'Ponovo pronađite stavku „Bežično otklanjanje grešaka“ i dodirnite te reči. Treba dodirnuti tekst, a ne prekidač.';
+
+  @override
+  String get s4c =>
+      'Dodirnite „Uparite uređaj pomoću koda za uparivanje“. Pojaviće se šestocifreni kôd. Ostanite na tom ekranu.';
+
+  @override
+  String get s4d =>
+      'Povucite obaveštenja nadole sa vrha ekrana. U obaveštenju aplikacije Call Recorder dodirnite „Unesi kôd“, unesite šest cifara i pošaljite. Cifre se nalaze pod tasterom ?123.';
+
+  @override
+  String get pairWaiting => 'Čeka se ekran sa kodom…';
+
+  @override
+  String get pairFound =>
+      'Ekran sa kodom je otvoren. Unesite kôd u obaveštenje.';
+
+  @override
+  String get pairBusy => 'Uparivanje…';
+
+  @override
+  String get notifOff =>
+      'Obaveštenja su isključena, pa obaveštenje za unos koda ne može da se pojavi.';
+
+  @override
+  String get typeHere => 'Unesi kôd ovde';
+
+  @override
+  String get typeHide => 'Sakrij';
+
+  @override
+  String get typeHereHint =>
+      'Kôd nestaje kada napustite njegov ekran, pa ovo radi samo kada su Podešavanja i Call Recorder otvoreni jedno pored drugog na podeljenom ekranu.';
+
+  @override
+  String get pairingCode => 'Kôd za uparivanje';
+
+  @override
+  String get port => 'Port';
+
+  @override
+  String get portHelp => 'Broj posle dve tačke';
+
+  @override
+  String get pair => 'Upari';
+
+  @override
+  String get s5Title => 'Pokretanje snimanja';
+
+  @override
+  String get s5Done =>
+      'Snimanje radi samo, čak i kada je ova aplikacija zatvorena.';
+
+  @override
+  String get s5Waits =>
+      'Pokreće se samo odmah posle uparivanja. Ovde ne treba ništa raditi.';
+
+  @override
+  String get s5Button => 'Pokreni ponovo';
+
+  @override
+  String get nextTitle => 'Ostala je još jedna stvar';
+
+  @override
+  String get nextTestTitle => 'Obavite probni poziv';
+
+  @override
+  String get nextTestText =>
+      'Pozovite bilo koji broj i razgovarajte oko 20 sekundi. Jedna kratka vibracija na početku znači da je snimanje počelo. Kada prekinete vezu, poziv se pojavljuje na listi. Pustite ga i proverite da li se oba glasa jasno čuju. Ako se sagovornik ne čuje ili se čuje veoma tiho, ovaj telefon blokira ovaj način i aplikacija na njemu neće raditi.';
+
+  @override
+  String get nextKeepTitle => 'Sprečite telefon da zatvara aplikaciju';
+
+  @override
+  String get keepHonor =>
+      'Telefoni Honor i Huawei zatvaraju aplikacije koje rade u pozadini. Otvorite Podešavanja → Aplikacije → Pokretanje aplikacija, pronađite Call Recorder, isključite automatsko upravljanje, zatim uključite automatsko pokretanje, sekundarno pokretanje i rad u pozadini.';
+
+  @override
+  String get keepXiaomi =>
+      'Telefoni Xiaomi zatvaraju aplikacije koje rade u pozadini. Dodirnite dugme ispod, uključite „Automatsko pokretanje“, zatim otvorite „Ušteda baterije“ i izaberite „Nema ograničenja“.';
+
+  @override
+  String get keepSamsung =>
+      'Telefoni Samsung uspavljuju aplikacije koje rade u pozadini. Dodirnite dugme ispod, otvorite „Baterija“ i izaberite opciju bez ograničenja.';
+
+  @override
+  String get keepOther =>
+      'Neki telefoni zatvaraju aplikacije koje rade u pozadini. Dodirnite dugme ispod, otvorite podešavanja baterije za aplikaciju i izaberite „Neograničeno“. Ako telefon ima prekidač za automatsko pokretanje aplikacija, uključite ga za Call Recorder.';
+
+  @override
+  String get toRecordings => 'Idi na snimke';
+
+  @override
+  String get recordCalls => 'Snimaj pozive';
+
+  @override
+  String get recordCallsD => 'Svaki poziv, automatski';
+
+  @override
+  String get secCalls => 'Tokom i posle poziva';
+
+  @override
+  String get vibrate => 'Vibracija kada snimanje počne';
+
+  @override
+  String get vibrateD =>
+      'Jedna kratka vibracija kada zvuk poziva počne da stiže';
+
+  @override
+  String get badge => 'Oznaka REC na ekranu poziva';
+
+  @override
+  String get badgeD => 'Ne prikazuje se dok je telefon zaključan';
+
+  @override
+  String get confirmSaved => 'Potvrdi svaki sačuvani poziv';
+
+  @override
+  String get confirmSavedD => 'Tiho obaveštenje kada prekinete vezu';
+
+  @override
+  String get secAudio => 'Zvuk';
+
+  @override
+  String get stereo => 'Odvojeni kanali';
+
+  @override
+  String get stereoD => 'Vi u jednom uhu, sagovornik u drugom';
+
+  @override
+  String get quality => 'Kvalitet';
+
+  @override
+  String get qSmall => 'Nizak';
+
+  @override
+  String get qStandard => 'Standardan';
+
+  @override
+  String get qHigh => 'Visok';
+
+  @override
+  String mbPerMinute(String mb) {
+    return 'Oko $mb MB po minutu. Važi od sledećeg poziva.';
+  }
+
+  @override
+  String get secStorage => 'Čuvanje';
+
+  @override
+  String get deleteOld => 'Briši stare snimke';
+
+  @override
+  String get deleteOldD => 'Označeni snimci se uvek čuvaju';
+
+  @override
+  String get never => 'Nikad';
+
+  @override
+  String get after30 => 'Posle 30 dana';
+
+  @override
+  String get after90 => 'Posle 90 dana';
+
+  @override
+  String get afterYear => 'Posle godinu dana';
+
+  @override
+  String get folder => 'Folder';
+
+  @override
+  String get internalStorage => 'Interna memorija';
+
+  @override
+  String get secApp => 'Aplikacija';
+
+  @override
+  String get version => 'Verzija';
+
+  @override
+  String get actionDebugging => 'Uključi bežično otklanjanje grešaka';
+
+  @override
+  String get actionPairAgain => 'Upari ponovo';
+
+  @override
+  String get actionOpenSetup => 'Otvori podešavanje';
+
+  @override
+  String get cardSetupTitle => 'Podesite snimanje';
+
+  @override
+  String get notifTitle => 'Prvo dozvolite obaveštenja';
+
+  @override
+  String get notifText =>
+      'Dok ste u podešavanjima telefona, Call Recorder u obaveštenju prikazuje šta treba dodirnuti. I kôd za uparivanje se unosi u obaveštenje.';
+
+  @override
+  String get whatChanges => 'Šta ovo menja na telefonu?';
+
+  @override
+  String get whatChangesText =>
+      'Podešavanje uključuje dva podešavanja telefona: „Opcije za programere“ i u njima „Bežično otklanjanje grešaka“. Call Recorder se povezuje sa njima iz samog telefona da bi pokrenuo snimanje. Ništa drugo se ne menja. Da sve vratite, deinstalirajte Call Recorder, isključite „Opcije za programere“ u podešavanjima telefona i restartujte telefon.';
+
+  @override
+  String get s6Waiting => 'Čeka se prvi poziv…';
+
+  @override
+  String get s6Done => 'Prvi poziv je snimljen.';
+
+  @override
+  String get s6Skipped => 'Preskočeno.';
+
+  @override
+  String get s6Skip => 'Preskoči probni poziv';
+
+  @override
+  String get s6Waits =>
+      'Poslednji korak: jedan poziv pokazuje da li snimanje radi na ovom telefonu.';
+
+  @override
+  String get doneTitle => 'Snimanje je uključeno';
+
+  @override
+  String get doneText => 'Od sada se svaki poziv snima automatski.';
+
+  @override
+  String get keepDone => 'Ovo je urađeno';
+
+  @override
+  String get stepsDone => 'Podešavanje po koracima';
+
+  @override
+  String selectedCount(int n) {
+    return 'Izabrano: $n';
+  }
+
+  @override
+  String deleteManyTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Izbrisati $n snimaka?',
+      few: 'Izbrisati $n snimka?',
+      one: 'Izbrisati $n snimak?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get permsAllOk => 'Svih pet dozvola je odobreno';
+
+  @override
+  String get permsAllOkD =>
+      'Obaveštenja, pristup datotekama, evidencija poziva, prikaz preko drugih aplikacija, baterija.';
+
+  @override
+  String get permsShow => 'Prikaži';
+
+  @override
+  String get undoSetup => 'Poništi podešavanje';
+
+  @override
+  String get undoSetupD => 'Kako sve ponovo isključiti';
+
+  @override
+  String get undoText =>
+      'Da poništite podešavanje, deinstalirajte Call Recorder, isključite „Opcije za programere“ u podešavanjima telefona i restartujte telefon. Da samo pauzirate snimanje, isključite „Snimaj pozive“ na vrhu ove stranice.';
+}

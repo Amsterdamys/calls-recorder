@@ -30,6 +30,8 @@ object Prefs {
     fun json(c: Context): JSONObject = JSONObject()
         .put("enabled", enabled(c)).put("stereo", stereo(c)).put("quality", quality(c))
         .put("badge", badge(c)).put("confirmVibe", confirmVibe(c)).put("savedNotice", savedNotice(c)).put("autoDeleteDays", autoDeleteDays(c))
+        // What the user said on the Setup page: the test call was skipped, the phone was told not to close the app.
+        .put("testSkipped", sp(c).getBoolean("testSkipped", false)).put("keepDone", sp(c).getBoolean("keepDone", false))
 
     fun helperConfig(c: Context): String = JSONObject()
         .put("enabled", enabled(c)).put("stereo", stereo(c))

@@ -1,0 +1,260 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "allow": "Allow",
+  "close": "Close",
+  "starting": "Starting…",
+  "settings": "Settings",
+  "language": "Language",
+  "languageSystem": "Same as the phone",
+  "openAppSettings": "Open the app settings",
+  "openFailed": "Could not open this recording",
+  "deleteTitle": "Delete recording?",
+  "copied": "Copied {number}",
+  "@copied": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint": "Name or number",
+  "filterAll": "All",
+  "filterIncoming": "Incoming",
+  "filterOutgoing": "Outgoing",
+  "showAll": "Show all",
+  "showStarred": "Show starred only",
+  "search": "Search",
+  "emptyIncoming": "No incoming calls here",
+  "emptyOutgoing": "No outgoing calls here",
+  "emptyNoMatch": "Nothing matches",
+  "emptyNone": "No recordings yet",
+  "emptyDirectionHint": "A recording whose direction is not known is only under All.",
+  "emptyNoMatchHint": "Try a different name or number.",
+  "emptyNoAccessHint": "Allow file access on the Status page so that the recordings can be shown here.",
+  "emptySetupHint": "Finish the setup first. After that every call appears here.",
+  "emptyHint": "Your calls appear here after you hang up.",
+  "unknownNumber": "Unknown number",
+  "menuStar": "Star",
+  "menuUnstar": "Remove star",
+  "play": "Play",
+  "pause": "Pause",
+  "playbackSpeed": "Playback speed",
+  "semDone": "Done",
+  "semOk": "In order",
+  "semProblem": "Problem",
+  "semIncoming": "Incoming call",
+  "semOutgoing": "Outgoing call",
+  "semStarred": "Starred",
+  "menuCopy": "Copy number",
+  "menuShare": "Share",
+  "back10": "Back 10 seconds",
+  "forward10": "Forward 10 seconds",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "tipReady": "Ready to record",
+  "tipReadyUnfinished": "Ready to record · permissions are missing",
+  "tipRecording": "Recording this call",
+  "tipStarting": "Recorder is starting",
+  "tipOff": "Recording is off",
+  "tipProblem": "Not recording",
+  "cardOffDetail": "Calls are not being recorded.",
+  "turnOn": "Turn on",
+  "cardRecording": "Recording · {time}",
+  "@cardRecording": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cardBothSides": "Both sides are being captured.",
+  "cardAudioArriving": "Audio is arriving from the call.",
+  "cardStartingTitle": "Starting to record…",
+  "cardStartingDetail": "Waiting for audio from the call.",
+  "cardCallNotRecorded": "This call is NOT being recorded",
+  "cardNoAudio": "No audio is arriving from the call.",
+  "cardReadyDetail": "Every call is recorded automatically.",
+  "actionSetUp": "Start the setup",
+  "actionDetails": "See what is wrong",
+  "permsLeft": "{n, plural, =1{1 permission is still missing} other{{n} permissions are still missing}}",
+  "@permsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statusTitle": "Status",
+  "testOk": "Call audio is available. The next call will be recorded.",
+  "testFailed": "The test failed: {detail}",
+  "@testFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionRecording": "Recording",
+  "itemSetup": "One-time setup",
+  "itemSetupOk": "Done. Call Recorder starts the recorder by itself.",
+  "itemSetupNo": "Needed once, to get access to call audio.",
+  "itemRecorder": "Recorder running",
+  "itemRecorderWaits": "Starts as soon as the setup is done.",
+  "itemAudio": "Call audio available",
+  "itemAudioOk": "Checked automatically every few minutes.",
+  "itemAudioNo": "Not checked yet.",
+  "testButton": "Test call audio now",
+  "sectionPermissions": "Permissions",
+  "permNotifications": "Notifications",
+  "permNotificationsD": "The status icon and the warning when a call is not recorded.",
+  "permFiles": "File access",
+  "permFilesD": "Needed to list and play the recordings.",
+  "permCallLog": "Call log",
+  "permCallLogD": "Shows who each call was with.",
+  "permOverlay": "Display over other apps",
+  "permOverlayD": "The REC badge on the call screen.",
+  "permBattery": "No battery restrictions",
+  "permBatteryD": "Keeps the status and the warnings alive in the background.",
+  "restrictedHint": "If a switch is greyed out and the phone says “Controlled by Restricted Setting”: open the app settings with the button below, tap ⋮ in the top-right corner and choose “Allow restricted settings”. Then tap “Allow” here again.",
+  "statusFooter": "After the phone restarts, the recorder starts again by itself as soon as the phone is unlocked and on Wi-Fi. You get a warning notification whenever calls are not being recorded.",
+  "setupGuide": "Setup guide",
+  "setupGuideD": "The steps of the setup and what to do after it",
+  "setupTitle": "Setup",
+  "setupIntro": "Android gives call audio only to its own debugging tools. This setup connects Call Recorder to them. You do it once, it takes about five minutes, and you do not need a computer. Some phone makers block this method: the test call at the end shows whether it works on your phone.",
+  "setupIntroDone": "After a restart of the phone Call Recorder reconnects by itself, once the phone is unlocked and on Wi-Fi.",
+  "legalNote": "In many places it is illegal to record a call without telling the other person. Check the law where you live.",
+  "namesDiffer": "The names of these settings can differ a little from phone to phone.",
+  "stepOf": "Step {n} of 6",
+  "@stepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "s1Title": "Turn on Developer options",
+  "s1a": "Tap the button below. The “About phone” page of the phone settings opens.",
+  "s1b": "Find “Build number” and tap it seven times, until the phone says “You are now a developer!”. The phone may ask for your PIN.",
+  "s1c": "Come back to this page with the Back button.",
+  "s1Hint": "On some phones “Build number” is one level deeper, under “Software information”. On Xiaomi, Redmi and POCO phones tap “OS version” (or “MIUI version”) seven times instead.",
+  "s1Button": "Open About phone",
+  "s2Title": "Connect to Wi-Fi",
+  "s2Text": "The setup works only while the phone is on Wi-Fi. Any Wi-Fi network will do. Mobile data is not enough.",
+  "s2Button": "Open Wi-Fi settings",
+  "s3Title": "Turn on Wireless debugging",
+  "s3a": "Tap the button below. “Developer options” opens.",
+  "s3b": "Find “Wireless debugging” and turn its switch on. If the list does not jump to it by itself, scroll down: it is in the “Debugging” part, right below “USB debugging”.",
+  "s3c": "If the phone asks “Allow wireless debugging on this network?”, tick “Always allow on this network” and then tap “Allow”.",
+  "s3Button": "Open Developer options",
+  "s3CanToggle": "It is off now. Call Recorder can turn it on by itself.",
+  "s3Unknown": "This phone does not tell Call Recorder whether the switch is on. When you have turned it on, tap “It is on, continue”.",
+  "s3Confirm": "It is on, continue",
+  "s4Title": "Pair Call Recorder with the phone",
+  "s4Done": "The phone trusts Call Recorder.",
+  "s4Text": "The phone will show a six-digit code. You type it into a Call Recorder notification, because the code disappears when you leave its screen.",
+  "s4Button": "Start pairing",
+  "s4a": "Tap the button under this list. “Developer options” opens.",
+  "s4b": "Find “Wireless debugging” again and tap these words. Tap the text, not the switch.",
+  "s4c": "Tap “Pair device with pairing code”. A six-digit code appears. Stay on that screen.",
+  "s4d": "Pull the notifications down from the top of the screen. In the Call Recorder notification tap “Enter code”, type the six digits and send. The digits are behind the ?123 key of the keyboard.",
+  "pairWaiting": "Waiting for the code screen…",
+  "pairFound": "The code screen is open. Type the code into the notification.",
+  "pairBusy": "Pairing…",
+  "notifOff": "Notifications are off, so the notification for the code cannot appear.",
+  "typeHere": "Type the code here instead",
+  "typeHide": "Hide",
+  "typeHereHint": "The code disappears when you leave its screen, so this works only with Settings and Call Recorder side by side in split screen.",
+  "pairingCode": "Pairing code",
+  "port": "Port",
+  "portHelp": "The number after the colon",
+  "pair": "Pair",
+  "s5Title": "The recorder starts",
+  "s5Done": "It runs on its own, even when this app is closed.",
+  "s5Waits": "It starts by itself right after pairing. There is nothing to do here.",
+  "s5Button": "Start again",
+  "nextTitle": "One thing left",
+  "nextTestTitle": "Make a test call",
+  "nextTestText": "Call any number and talk for about 20 seconds. One short vibration at the start means that the recording has begun. After you hang up, the call appears in the list. Play it and check that both voices are clear. If the other person is silent or very faint, this phone blocks the method and the app will not work on it.",
+  "nextKeepTitle": "Stop the phone from closing the app",
+  "keepHonor": "Honor and Huawei phones close apps that run in the background. Open Settings → Apps → App launch, find Call Recorder, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and “Run in background”.",
+  "keepXiaomi": "Xiaomi phones close apps that run in the background. Tap the button below, turn on “Autostart”, then open “Battery saver” and choose “No restrictions”.",
+  "keepSamsung": "Samsung phones put apps that run in the background to sleep. Tap the button below, open “Battery” and choose “Unrestricted”.",
+  "keepOther": "Some phones close apps that run in the background. Tap the button below, open the battery settings of the app and choose “Unrestricted”. If the phone has an “Autostart” switch for apps, turn it on for Call Recorder.",
+  "toRecordings": "Go to the recordings",
+  "recordCalls": "Record calls",
+  "recordCallsD": "Every call, automatically",
+  "secCalls": "During and after calls",
+  "vibrate": "Vibrate when recording starts",
+  "vibrateD": "One short buzz once call audio is arriving",
+  "badge": "REC badge on the call screen",
+  "badgeD": "Not shown while the phone is locked",
+  "confirmSaved": "Confirm each saved call",
+  "confirmSavedD": "A quiet notification after you hang up",
+  "secAudio": "Audio",
+  "stereo": "Separate channels",
+  "stereoD": "You in one ear, the other person in the other",
+  "quality": "Quality",
+  "qSmall": "Small",
+  "qStandard": "Standard",
+  "qHigh": "High",
+  "mbPerMinute": "About {mb} MB per minute. Applies from the next call.",
+  "@mbPerMinute": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "secStorage": "Storage",
+  "deleteOld": "Delete old recordings",
+  "deleteOldD": "Starred recordings are always kept",
+  "never": "Never",
+  "after30": "After 30 days",
+  "after90": "After 90 days",
+  "afterYear": "After a year",
+  "folder": "Folder",
+  "internalStorage": "Internal storage",
+  "secApp": "App",
+  "version": "Version",
+  "actionDebugging": "Turn on Wireless debugging",
+  "actionPairAgain": "Pair again",
+  "actionOpenSetup": "Open the setup",
+  "cardSetupTitle": "Set up recording",
+  "notifTitle": "Allow notifications first",
+  "notifText": "While you are in the phone settings, Call Recorder shows the next thing to tap as a notification. The pairing code is typed into a notification too.",
+  "whatChanges": "What does this change on my phone?",
+  "whatChangesText": "The setup turns on two settings of the phone: “Developer options” and, inside them, “Wireless debugging”. Call Recorder connects to them from inside the phone to start its recorder. Nothing else is changed. To undo it, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart the phone.",
+  "s6Waiting": "Waiting for your first call…",
+  "s6Done": "The first call was recorded.",
+  "s6Skipped": "Skipped.",
+  "s6Skip": "Skip the test call",
+  "s6Waits": "The last step: one call shows whether recording works on this phone.",
+  "doneTitle": "Recording is on",
+  "doneText": "Every call is recorded automatically from now on.",
+  "keepDone": "I have done this",
+  "stepsDone": "The setup, step by step",
+  "selectedCount": "{n} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteManyTitle": "{n, plural, =1{Delete 1 recording?} other{Delete {n} recordings?}}",
+  "@deleteManyTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "permsAllOk": "All five permissions are granted",
+  "permsAllOkD": "Notifications, file access, call log, display over other apps, battery.",
+  "permsShow": "Show",
+  "undoSetup": "Undo the setup",
+  "undoSetupD": "How to turn everything off again",
+  "undoText": "To undo the setup, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart the phone. To only pause recording, turn off “Record calls” at the top of this page."
+}

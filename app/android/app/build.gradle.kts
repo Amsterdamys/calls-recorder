@@ -10,7 +10,6 @@ android {
     ndkVersion = flutter.ndkVersion
 
     buildFeatures {
-        aidl = true
         buildConfig = true
     }
 
@@ -40,9 +39,20 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
+            // Unused code is removed (most of it is in the cryptography and player libraries),
+            // names are left as they are. What must stay is listed in proguard-rules.pro.
+            isMinifyEnabled = true
             isShrinkResources = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+}
+
+// The release APK is built for 64-bit ARM phones only. The TLS library brings native code for
+// three other processors, which would ride along unused.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.excludes.addAll("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**")
     }
 }
 
@@ -57,6 +67,10 @@ flutter {
 }
 
 dependencies {
-    implementation("dev.rikka.shizuku:api:13.1.5")
-    implementation("dev.rikka.shizuku:provider:13.1.5")
+    // The app's own ADB client: pairs with Wireless debugging and starts the recording helper.
+    implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+    implementation("org.conscrypt:conscrypt-android:2.5.3")
+    implementation("org.bouncycastle:bcprov-jdk15to18:1.87")
+    implementation("org.bouncycastle:bcpkix-jdk15to18:1.87")
+    testImplementation("junit:junit:4.13.2")
 }

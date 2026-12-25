@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Serbian, Latin script. The names of Android settings are written as a phone in Serbian shows
+     them: "Bežično otklanjanje grešaka", "Uparite uređaj pomoću koda za uparivanje". -->
+<resources>
+    <string name="h_off_t">Snimanje je isključeno</string>
+    <string name="h_off_d">Uključite ga da bi se pozivi snimali.</string>
+    <string name="h_setup_t">Podešavanje nije završeno</string>
+    <string name="h_setup_d">Pozivi se još ne snimaju. Podešavanje se radi jednom i traje oko pet minuta.</string>
+    <string name="h_repair_t">Potrebno je ponovno uparivanje</string>
+    <string name="h_repair_d">Telefon više ne veruje aplikaciji Call Recorder. Otvorite podešavanje i uparite ponovo.</string>
+    <string name="h_starting_t">Snimanje se pokreće</string>
+    <string name="h_starting_d">Povezivanje sa telefonom…</string>
+    <string name="h_down_t">Snimanje ne radi</string>
+    <string name="h_error_t">Pokretanje snimanja nije uspelo</string>
+    <string name="h_check_t">Zvuk poziva nije dostupan</string>
+    <string name="h_checking_t">Provera zvuka poziva</string>
+    <string name="h_checking_d">U toku je prva provera…</string>
+    <string name="h_armed_t">Spremno za snimanje</string>
+    <string name="h_armed_d">Svaki poziv se snima automatski.</string>
+
+    <string name="l_no_wifi">Telefon nije povezan na Wi-Fi. Snimanje se pokreće čim se telefon poveže na Wi-Fi.</string>
+    <string name="l_debug_off">Bežično otklanjanje grešaka je isključeno. Uključite ga da bi se snimanje pokrenulo.</string>
+    <string name="l_not_started">Snimanje se nije pokrenulo. %1$s</string>
+    <string name="l_start_failed">Pokretanje snimanja nije uspelo: %1$s</string>
+    <string name="l_trust_lost">Telefon više ne veruje aplikaciji Call Recorder. Uparite ponovo.</string>
+    <string name="l_not_found">Bežično otklanjanje grešaka nije pronađeno. Proverite da li je uključeno i da li je telefon povezan na Wi-Fi.</string>
+    <string name="l_connect_failed">Povezivanje sa bežičnim otklanjanjem grešaka nije uspelo: %1$s</string>
+    <string name="l_not_connected">Snimanje nije povezano</string>
+
+    <string name="l_code_six">Kôd za uparivanje ima šest cifara.</string>
+    <string name="l_screen_not_found">Ekran sa kodom za uparivanje nije pronađen. Ostavite ga otvorenim i pokušajte ponovo, ili unesite port koji je prikazan ispod koda.</string>
+    <string name="l_wrong_code">Kôd nije odgovarajući. Unesite šest cifara koje su sada na ekranu.</string>
+    <string name="l_screen_closed">Ekran sa kodom za uparivanje je zatvoren. Ponovo dodirnite „Uparite uređaj pomoću koda za uparivanje“.</string>
+    <string name="l_pair_failed">Uparivanje nije uspelo. Otvorite novi kôd i pokušajte ponovo. (%1$s)</string>
+    <string name="n_wait_t">Dodirnite „Uparite uređaj pomoću koda za uparivanje“</string>
+    <string name="n_wait_d">Prvo dodirnite reči „Bežično otklanjanje grešaka“, a ne prekidač. Zatim se pojavljuje šestocifreni kôd.</string>
+    <string name="n_enter_t">Unesite kôd za uparivanje</string>
+    <string name="n_enter_d">Unesite šest cifara koje su sada na ekranu.</string>
+    <string name="n_enter_action">Unesi kôd</string>
+    <string name="n_enter_label">Šest cifara (nalaze se pod tasterom ?123)</string>
+    <string name="n_pairing_t">Uparivanje…</string>
+    <string name="n_pairing_d">Telefon proverava kôd.</string>
+    <string name="n_paired_t">Telefon je uparen</string>
+    <string name="n_paired_d">Snimanje se pokreće…</string>
+    <string name="n_connected_t">Snimanje je uključeno</string>
+    <string name="n_connected_d">Ostao je još jedan korak: probni poziv. Dodirnite da se vratite u Call Recorder.</string>
+    <string name="n_paired_fail_t">Telefon je uparen, ali se snimanje nije pokrenulo</string>
+
+    <!-- The setup step to do now, shown while the user is in the phone\'s settings -->
+    <string name="n_dev_t">Dodirnite „Broj verzije“ sedam puta</string>
+    <string name="n_dev_d">Zatim se vratite u Call Recorder. Na Xiaomi telefonima dodirnite „OS verzija“.</string>
+    <string name="n_wifi_t">Povežite se na Wi-Fi mrežu</string>
+    <string name="n_wifi_d">Zatim se vratite u Call Recorder.</string>
+    <string name="n_debug_t">Uključite „Bežično otklanjanje grešaka“</string>
+    <string name="n_debug_d">Nalazi se odmah ispod stavke „Otklanjanje USB grešaka“. Ako telefon pita, označite „Uvek dozvoli na ovoj mreži“ i dodirnite „Dozvoli“.</string>
+    <string name="n_step_done_t">Ovaj korak je završen</string>
+    <string name="n_step_done_d">Vratite se u Call Recorder: pritisnite „Nazad“ ili dodirnite ovde.</string>
+
+    <string name="g_starting">Pokretanje…</string>
+    <string name="g_ready_t">Spremno za snimanje poziva</string>
+    <string name="g_ready_d">Svaki poziv se snima automatski</string>
+    <string name="g_not_armed">Ne snima se</string>
+    <string name="g_not_recording_t">Pozivi se NE snimaju</string>
+    <string name="g_alert_wifi">Ne snima se: nema Wi-Fi</string>
+    <string name="g_alert_debugging">Ne snima se: bežično otklanjanje grešaka je isključeno</string>
+    <string name="g_alert_trust">Ne snima se: potrebno je ponovno uparivanje</string>
+    <string name="g_open_wifi">Otvori Wi-Fi podešavanja</string>
+    <string name="g_open_app">Otvori Call Recorder</string>
+    <string name="g_call_not_recorded">Ovaj poziv se NE snima</string>
+    <string name="g_no_audio">Zvuk poziva ne stiže.</string>
+    <string name="g_badge_not_recording">NE SNIMA SE</string>
+    <string name="g_recording_t">Snimanje poziva · %1$s</string>
+    <string name="g_recording_d">Čuva se automatski kada se poziv završi</string>
+    <string name="g_saved_t">Poziv je snimljen · %1$s</string>
+    <string name="g_saved_both">Snimljena su oba sagovornika</string>
+    <string name="g_saved">Sačuvano</string>
+    <string name="g_not_saved_t">Poziv NIJE snimljen</string>
+    <string name="g_no_audio_captured">Zvuk nije snimljen.</string>
+
+    <string name="ch_status">Stanje snimanja</string>
+    <string name="ch_status_d">Stalna ikona koja pokazuje da li je aplikacija spremna da snima pozive</string>
+    <string name="ch_alert">Upozorenja: nema snimanja</string>
+    <string name="ch_alert_d">Glasno upozorenje kada se pozivi ne snimaju</string>
+    <string name="ch_saved">Poziv je sačuvan</string>
+    <string name="ch_saved_d">Potvrda posle svakog snimljenog poziva</string>
+    <string name="ch_pair">Podešavanje</string>
+    <string name="ch_pair_d">Prikazuje sledeći korak podešavanja i traži kôd za uparivanje</string>
+</resources>

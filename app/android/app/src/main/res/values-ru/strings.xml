@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian. The names of Android settings are written as a phone in Russian shows them:
+     "Отладка по Wi-Fi", "Подключить устройство с помощью кода подключения". -->
+<resources>
+    <string name="h_off_t">Запись выключена</string>
+    <string name="h_off_d">Включите её, чтобы записывать звонки.</string>
+    <string name="h_setup_t">Настройка не завершена</string>
+    <string name="h_setup_d">Звонки пока не записываются. Настройка делается один раз и занимает около пяти минут.</string>
+    <string name="h_repair_t">Нужно подключиться заново</string>
+    <string name="h_repair_d">Телефон больше не доверяет Call Recorder. Откройте настройку и подключитесь заново.</string>
+    <string name="h_starting_t">Запись запускается</string>
+    <string name="h_starting_d">Подключение к телефону…</string>
+    <string name="h_down_t">Запись не работает</string>
+    <string name="h_error_t">Не удалось запустить запись</string>
+    <string name="h_check_t">Звук звонка недоступен</string>
+    <string name="h_checking_t">Проверка звука звонка</string>
+    <string name="h_checking_d">Идёт первая проверка…</string>
+    <string name="h_armed_t">Готово к записи</string>
+    <string name="h_armed_d">Каждый звонок записывается автоматически.</string>
+
+    <string name="l_no_wifi">Телефон не подключён к Wi-Fi. Запись запустится, как только появится Wi-Fi.</string>
+    <string name="l_debug_off">Отладка по Wi-Fi выключена. Включите её, чтобы запустить запись.</string>
+    <string name="l_not_started">Запись не запустилась. %1$s</string>
+    <string name="l_start_failed">Не удалось запустить запись: %1$s</string>
+    <string name="l_trust_lost">Телефон больше не доверяет Call Recorder. Подключитесь заново.</string>
+    <string name="l_not_found">Отладка по Wi-Fi не найдена. Проверьте, что она включена и что телефон подключён к Wi-Fi.</string>
+    <string name="l_connect_failed">Не удалось подключиться к отладке по Wi-Fi: %1$s</string>
+    <string name="l_not_connected">Запись не подключена</string>
+
+    <string name="l_code_six">Код подключения состоит из шести цифр.</string>
+    <string name="l_screen_not_found">Экран с кодом подключения не найден. Не закрывайте его и попробуйте ещё раз или введите порт, который показан под кодом.</string>
+    <string name="l_wrong_code">Код не подошёл. Введите шесть цифр, которые сейчас на экране.</string>
+    <string name="l_screen_closed">Экран с кодом подключения закрыт. Нажмите «Подключить устройство с помощью кода подключения» ещё раз.</string>
+    <string name="l_pair_failed">Подключиться не удалось. Откройте новый код и попробуйте ещё раз. (%1$s)</string>
+    <string name="n_wait_t">Нажмите «Подключить устройство с помощью кода подключения»</string>
+    <string name="n_wait_d">Сначала нажмите на слова «Отладка по Wi-Fi», а не на переключатель. Затем появится код из шести цифр.</string>
+    <string name="n_enter_t">Введите код подключения</string>
+    <string name="n_enter_d">Введите шесть цифр, которые сейчас на экране.</string>
+    <string name="n_enter_action">Ввести код</string>
+    <string name="n_enter_label">Шесть цифр (они под клавишей ?123)</string>
+    <string name="n_pairing_t">Подключение…</string>
+    <string name="n_pairing_d">Телефон проверяет код.</string>
+    <string name="n_paired_t">Телефон подключён</string>
+    <string name="n_paired_d">Запись запускается…</string>
+    <string name="n_connected_t">Запись включена</string>
+    <string name="n_connected_d">Остался один шаг: пробный звонок. Нажмите, чтобы вернуться в Call Recorder.</string>
+    <string name="n_paired_fail_t">Телефон подключён, но запись не запустилась</string>
+
+    <!-- The setup step to do now, shown while the user is in the phone\'s settings -->
+    <string name="n_dev_t">Нажмите семь раз на «Номер сборки»</string>
+    <string name="n_dev_d">Затем вернитесь в Call Recorder. На телефонах Xiaomi нажимайте на «Версия ОС».</string>
+    <string name="n_wifi_t">Подключитесь к сети Wi-Fi</string>
+    <string name="n_wifi_d">Затем вернитесь в Call Recorder.</string>
+    <string name="n_debug_t">Включите «Отладка по Wi-Fi»</string>
+    <string name="n_debug_d">Она сразу под строкой «Отладка по USB». Если телефон спросит, поставьте галочку «Всегда разрешать отладку в этой сети» и нажмите «Разрешить».</string>
+    <string name="n_step_done_t">Этот шаг выполнен</string>
+    <string name="n_step_done_d">Вернитесь в Call Recorder: нажмите «Назад» или сюда.</string>
+
+    <string name="g_starting">Запуск…</string>
+    <string name="g_ready_t">Готово к записи звонков</string>
+    <string name="g_ready_d">Каждый звонок записывается автоматически</string>
+    <string name="g_not_armed">Запись не идёт</string>
+    <string name="g_not_recording_t">Звонки НЕ записываются</string>
+    <string name="g_alert_wifi">Запись не идёт: нет Wi-Fi</string>
+    <string name="g_alert_debugging">Запись не идёт: отладка по Wi-Fi выключена</string>
+    <string name="g_alert_trust">Запись не идёт: нужно подключиться заново</string>
+    <string name="g_open_wifi">Открыть настройки Wi-Fi</string>
+    <string name="g_open_app">Открыть Call Recorder</string>
+    <string name="g_call_not_recorded">Этот звонок НЕ записывается</string>
+    <string name="g_no_audio">Звук звонка не поступает.</string>
+    <string name="g_badge_not_recording">НЕТ ЗАПИСИ</string>
+    <string name="g_recording_t">Идёт запись · %1$s</string>
+    <string name="g_recording_d">Сохранится автоматически, когда звонок закончится</string>
+    <string name="g_saved_t">Звонок записан · %1$s</string>
+    <string name="g_saved_both">Записаны оба собеседника</string>
+    <string name="g_saved">Сохранено</string>
+    <string name="g_not_saved_t">Звонок НЕ записан</string>
+    <string name="g_no_audio_captured">Звук не был записан.</string>
+
+    <string name="ch_status">Состояние записи</string>
+    <string name="ch_status_d">Постоянный значок: готово ли приложение записывать звонки</string>
+    <string name="ch_alert">Предупреждения: нет записи</string>
+    <string name="ch_alert_d">Громкое предупреждение, когда звонки не записываются</string>
+    <string name="ch_saved">Звонок сохранён</string>
+    <string name="ch_saved_d">Подтверждение после каждого записанного звонка</string>
+    <string name="ch_pair">Настройка</string>
+    <string name="ch_pair_d">Показывает следующий шаг настройки и запрашивает код подключения</string>
+</resources>

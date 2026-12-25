@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""The texts of the screens, in one table: key -> (English, Russian, Serbian).
+
+Run `python3 tool/texts.py` in app/ after a change; it writes lib/l10n/app_*.arb.
+The names of Android settings are written the way a phone in that language shows them
+(checked against Android 15: "Отладка по Wi-Fi", "Bežično otklanjanje grešaka", ...).
+Serbian is in Latin script. "Call Recorder" is the app's name and is not translated.
+"""
+import json
+import os
+
+T = {
+    # ---- shared ----
+    'cancel': ('Cancel', 'Отмена', 'Otkaži'),
+    'delete': ('Delete', 'Удалить', 'Izbriši'),
+    'allow': ('Allow', 'Разрешить', 'Dozvoli'),
+    'close': ('Close', 'Закрыть', 'Zatvori'),
+    'starting': ('Starting…', 'Запуск…', 'Pokretanje…'),
+    'settings': ('Settings', 'Настройки', 'Podešavanja'),
+    'language': ('Language', 'Язык', 'Jezik'),
+    'languageSystem': ('Same as the phone', 'Как в телефоне', 'Kao na telefonu'),
+    'openAppSettings': ('Open the app settings', 'Открыть настройки приложения', 'Otvori podešavanja aplikacije'),
+
+    # ---- the list of recordings ----
+    'openFailed': ('Could not open this recording', 'Не удалось открыть эту запись', 'Otvaranje snimka nije uspelo'),
+    'deleteTitle': ('Delete recording?', 'Удалить запись?', 'Izbrisati snimak?'),
+    'copied': ('Copied {number}', 'Скопировано: {number}', 'Kopirano: {number}'),
+    'searchHint': ('Name or number', 'Имя или номер', 'Ime ili broj'),
+    'filterAll': ('All', 'Все', 'Svi'),
+    # Three buttons share one row, so these are short: the full Russian words do not fit a narrow phone.
+    'filterIncoming': ('Incoming', 'Вход.', 'Dolazni'),
+    'filterOutgoing': ('Outgoing', 'Исход.', 'Odlazni'),
+    'showAll': ('Show all', 'Показать все', 'Prikaži sve'),
+    'showStarred': ('Show starred only', 'Показать только отмеченные', 'Prikaži samo označene'),
+    'search': ('Search', 'Поиск', 'Pretraga'),
+    'emptyIncoming': ('No incoming calls here', 'Входящих звонков нет', 'Nema dolaznih poziva'),
+    'emptyOutgoing': ('No outgoing calls here', 'Исходящих звонков нет', 'Nema odlaznih poziva'),
+    'emptyNoMatch': ('Nothing matches', 'Ничего не найдено', 'Nema rezultata'),
+    'emptyNone': ('No recordings yet', 'Записей пока нет', 'Još nema snimaka'),
+    'emptyDirectionHint': (
+        'A recording whose direction is not known is only under All.',
+        'Запись, у которой направление неизвестно, показана только во вкладке «Все».',
+        'Snimak čiji smer nije poznat prikazan je samo pod „Svi“.'),
+    'emptyNoMatchHint': ('Try a different name or number.', 'Попробуйте другое имя или номер.', 'Probajte drugo ime ili broj.'),
+    'emptyNoAccessHint': (
+        'Allow file access on the Status page so that the recordings can be shown here.',
+        'Разрешите доступ к файлам на странице «Состояние», чтобы здесь показывались записи.',
+        'Dozvolite pristup datotekama na stranici „Stanje“ da bi se snimci ovde prikazivali.'),
+    'emptySetupHint': (
+        'Finish the setup first. After that every call appears here.',
+        'Сначала завершите настройку. После этого здесь будет появляться каждый звонок.',
+        'Prvo završite podešavanje. Posle toga se svaki poziv pojavljuje ovde.'),
+    'emptyHint': (
+        'Your calls appear here after you hang up.',
+        'Звонки появляются здесь после завершения разговора.',
+        'Pozivi se pojavljuju ovde kada prekinete vezu.'),
+    'unknownNumber': ('Unknown number', 'Неизвестный номер', 'Nepoznat broj'),
+    'menuStar': ('Star', 'Отметить', 'Označi'),
+    'menuUnstar': ('Remove star', 'Снять отметку', 'Ukloni oznaku'),
+    # What a screen reader says for things that are shown as an icon only.
+    'play': ('Play', 'Воспроизвести', 'Pusti'),
+    'pause': ('Pause', 'Пауза', 'Pauza'),
+    'playbackSpeed': ('Playback speed', 'Скорость воспроизведения', 'Brzina reprodukcije'),
+    'semDone': ('Done', 'Выполнено', 'Urađeno'),
+    'semOk': ('In order', 'В порядке', 'U redu'),
+    'semProblem': ('Problem', 'Проблема', 'Problem'),
+    'semIncoming': ('Incoming call', 'Входящий звонок', 'Dolazni poziv'),
+    'semOutgoing': ('Outgoing call', 'Исходящий звонок', 'Odlazni poziv'),
+    'semStarred': ('Starred', 'Отмечено', 'Označeno'),
+    'menuCopy': ('Copy number', 'Скопировать номер', 'Kopiraj broj'),
+    'menuShare': ('Share', 'Поделиться', 'Podeli'),
+    'back10': ('Back 10 seconds', 'Назад на 10 секунд', 'Nazad 10 sekundi'),
+    'forward10': ('Forward 10 seconds', 'Вперёд на 10 секунд', 'Napred 10 sekundi'),
+    'today': ('Today', 'Сегодня', 'Danas'),
+    'yesterday': ('Yesterday', 'Вчера', 'Juče'),
+
+    # ---- the status icon and panel ----
+    'tipReady': ('Ready to record', 'Готово к записи', 'Spremno za snimanje'),
+    'tipReadyUnfinished': (
+        'Ready to record · permissions are missing',
+        'Готово к записи · выданы не все разрешения',
+        'Spremno za snimanje · nedostaju dozvole'),
+    'tipRecording': ('Recording this call', 'Идёт запись звонка', 'Ovaj poziv se snima'),
+    'tipStarting': ('Recorder is starting', 'Запись запускается', 'Snimanje se pokreće'),
+    'tipOff': ('Recording is off', 'Запись выключена', 'Snimanje je isključeno'),
+    'tipProblem': ('Not recording', 'Запись не идёт', 'Ne snima se'),
+    'cardOffDetail': ('Calls are not being recorded.', 'Звонки не записываются.', 'Pozivi se ne snimaju.'),
+    'turnOn': ('Turn on', 'Включить', 'Uključi'),
+    'cardRecording': ('Recording · {time}', 'Идёт запись · {time}', 'Snimanje · {time}'),
+    'cardBothSides': ('Both sides are being captured.', 'Записываются оба собеседника.', 'Snimaju se oba sagovornika.'),
+    'cardAudioArriving': ('Audio is arriving from the call.', 'Звук звонка поступает.', 'Zvuk poziva stiže.'),
+    'cardStartingTitle': ('Starting to record…', 'Запись начинается…', 'Snimanje počinje…'),
+    'cardStartingDetail': ('Waiting for audio from the call.', 'Ожидание звука звонка.', 'Čeka se zvuk poziva.'),
+    'cardCallNotRecorded': ('This call is NOT being recorded', 'Этот звонок НЕ записывается', 'Ovaj poziv se NE snima'),
+    'cardNoAudio': ('No audio is arriving from the call.', 'Звук звонка не поступает.', 'Zvuk poziva ne stiže.'),
+    'cardReadyDetail': ('Every call is recorded automatically.', 'Каждый звонок записывается автоматически.', 'Svaki poziv se snima automatski.'),
+    'actionSetUp': ('Start the setup', 'Начать настройку', 'Započni podešavanje'),
+    'actionDetails': ('See what is wrong', 'Посмотреть, что не так', 'Pogledaj šta nije u redu'),
+    'permsLeft': (
+        '{n, plural, =1{1 permission is still missing} other{{n} permissions are still missing}}',
+        '{n, plural, one{Не выдано {n} разрешение} few{Не выдано {n} разрешения} many{Не выдано {n} разрешений} other{Не выдано {n} разрешения}}',
+        '{n, plural, one{Nedostaje {n} dozvola} few{Nedostaju {n} dozvole} other{Nedostaje {n} dozvola}}'),
+
+    # ---- the Status page ----
+    'statusTitle': ('Status', 'Состояние', 'Stanje'),
+    'testOk': (
+        'Call audio is available. The next call will be recorded.',
+        'Звук звонка доступен. Следующий звонок будет записан.',
+        'Zvuk poziva je dostupan. Sledeći poziv će biti snimljen.'),
+    'testFailed': ('The test failed: {detail}', 'Проверка не прошла: {detail}', 'Provera nije uspela: {detail}'),
+    'sectionRecording': ('Recording', 'Запись', 'Snimanje'),
+    'itemSetup': ('One-time setup', 'Первая настройка', 'Početno podešavanje'),
+    'itemSetupOk': (
+        'Done. Call Recorder starts the recorder by itself.',
+        'Выполнена. Call Recorder сам запускает запись.',
+        'Završeno. Call Recorder sam pokreće snimanje.'),
+    'itemSetupNo': (
+        'Needed once, to get access to call audio.',
+        'Нужна один раз, чтобы получить доступ к звуку звонка.',
+        'Potrebno jednom, da bi se dobio pristup zvuku poziva.'),
+    'itemRecorder': ('Recorder running', 'Запись запущена', 'Snimanje je pokrenuto'),
+    'itemRecorderWaits': (
+        'Starts as soon as the setup is done.',
+        'Запустится, как только настройка будет завершена.',
+        'Pokreće se čim se podešavanje završi.'),
+    'itemAudio': ('Call audio available', 'Звук звонка доступен', 'Zvuk poziva je dostupan'),
+    'itemAudioOk': (
+        'Checked automatically every few minutes.',
+        'Проверяется автоматически каждые несколько минут.',
+        'Proverava se automatski svakih nekoliko minuta.'),
+    'itemAudioNo': ('Not checked yet.', 'Ещё не проверялся.', 'Još nije provereno.'),
+    'testButton': ('Test call audio now', 'Проверить звук звонка сейчас', 'Proveri zvuk poziva sada'),
+    'sectionPermissions': ('Permissions', 'Разрешения', 'Dozvole'),
+    'permNotifications': ('Notifications', 'Уведомления', 'Obaveštenja'),
+    'permNotificationsD': (
+        'The status icon and the warning when a call is not recorded.',
+        'Значок состояния и предупреждение, когда звонок не записывается.',
+        'Ikona stanja i upozorenje kada se poziv ne snima.'),
+    'permFiles': ('File access', 'Доступ к файлам', 'Pristup datotekama'),
+    'permFilesD': (
+        'Needed to list and play the recordings.',
+        'Нужен, чтобы показывать и воспроизводить записи.',
+        'Potreban za prikaz i puštanje snimaka.'),
+    'permCallLog': ('Call log', 'Журнал звонков', 'Evidencija poziva'),
+    'permCallLogD': ('Shows who each call was with.', 'Показывает, с кем был каждый звонок.', 'Prikazuje sa kim je bio svaki poziv.'),
+    'permOverlay': ('Display over other apps', 'Поверх других приложений', 'Prikaz preko drugih aplikacija'),
+    'permOverlayD': ('The REC badge on the call screen.', 'Значок REC на экране звонка.', 'Oznaka REC na ekranu poziva.'),
+    'permBattery': ('No battery restrictions', 'Без ограничений батареи', 'Bez ograničenja baterije'),
+    'permBatteryD': (
+        'Keeps the status and the warnings alive in the background.',
+        'Чтобы значок состояния и предупреждения работали в фоне.',
+        'Da bi stanje i upozorenja radili u pozadini.'),
+    'restrictedHint': (
+        'If a switch is greyed out and the phone says “Controlled by Restricted Setting”: open the app settings with the '
+        'button below, tap ⋮ in the top-right corner and choose “Allow restricted settings”. Then tap “Allow” here again.',
+        'Если переключатель серый и телефон пишет «Контролируется настройками с ограниченным доступом»: откройте настройки '
+        'приложения кнопкой ниже, нажмите ⋮ в правом верхнем углу и выберите «Разрешить доступ к настройкам». '
+        'Затем снова нажмите здесь «Разрешить».',
+        'Ako je prekidač siv i telefon javlja „Kontrolišu ograničena podešavanja“: otvorite podešavanja aplikacije dugmetom '
+        'ispod, dodirnite ⋮ u gornjem desnom uglu i izaberite „Dozvolite ograničena podešavanja“. '
+        'Zatim ovde ponovo dodirnite „Dozvoli“.'),
+    'statusFooter': (
+        'After the phone restarts, the recorder starts again by itself as soon as the phone is unlocked and on Wi-Fi. '
+        'You get a warning notification whenever calls are not being recorded.',
+        'После перезагрузки телефона запись запускается сама, как только телефон разблокирован и подключён к Wi-Fi. '
+        'Если звонки не записываются, вы получите уведомление с предупреждением.',
+        'Posle restartovanja telefona snimanje se samo pokreće čim se telefon otključa i poveže na Wi-Fi. '
+        'Kada se pozivi ne snimaju, dobijate obaveštenje sa upozorenjem.'),
+    'setupGuide': ('Setup guide', 'Инструкция по настройке', 'Uputstvo za podešavanje'),
+    'setupGuideD': (
+        'The steps of the setup and what to do after it',
+        'Шаги настройки и что делать после неё',
+        'Koraci podešavanja i šta uraditi posle'),
+
+    # ---- the Setup page ----
+    'setupTitle': ('Setup', 'Настройка', 'Podešavanje'),
+    'setupIntro': (
+        'Android gives call audio only to its own debugging tools. This setup connects Call Recorder to them. You do it once, it takes about five minutes, and you do not need a computer. Some phone makers block this method: the test call at the end shows whether it works on your phone.',
+        'Android отдаёт звук звонка только своим средствам отладки. Эта настройка подключает к ним Call Recorder. Она делается один раз, занимает около пяти минут, компьютер не нужен. Некоторые производители блокируют этот способ: пробный звонок в конце покажет, работает ли он на вашем телефоне.',
+        'Android daje zvuk poziva samo svojim alatima za otklanjanje grešaka. Ovo podešavanje povezuje Call Recorder sa njima. Radi se jednom, traje oko pet minuta i nije potreban računar. Neki proizvođači blokiraju ovaj način: probni poziv na kraju pokazuje da li radi na vašem telefonu.'),
+    'setupIntroDone': (
+        'After a restart of the phone Call Recorder reconnects by itself, once the phone is unlocked and on Wi-Fi.',
+        'После перезагрузки телефона Call Recorder подключается сам, как только телефон разблокирован и подключён к Wi-Fi.',
+        'Posle restartovanja telefona Call Recorder se sam povezuje čim se telefon otključa i poveže na Wi-Fi.'),
+    'legalNote': (
+        'In many places it is illegal to record a call without telling the other person. Check the law where you live.',
+        'Во многих странах нельзя записывать разговор, не предупредив собеседника. Проверьте закон там, где вы живёте.',
+        'U mnogim zemljama je zabranjeno snimati razgovor bez znanja sagovornika. Proverite zakon tamo gde živite.'),
+    'namesDiffer': (
+        'The names of these settings can differ a little from phone to phone.',
+        'На разных телефонах названия этих настроек могут немного отличаться.',
+        'Nazivi ovih podešavanja mogu se malo razlikovati od telefona do telefona.'),
+    'stepOf': ('Step {n} of 6', 'Шаг {n} из 6', 'Korak {n} od 6'),
+
+    's1Title': ('Turn on Developer options', 'Включите раздел «Для разработчиков»', 'Uključite opcije za programere'),
+    's1a': (
+        'Tap the button below. The “About phone” page of the phone settings opens.',
+        'Нажмите кнопку ниже. Откроется страница «О телефоне» в настройках телефона.',
+        'Dodirnite dugme ispod. Otvoriće se stranica „O telefonu“ u podešavanjima telefona.'),
+    's1b': (
+        'Find “Build number” and tap it seven times, until the phone says “You are now a developer!”. '
+        'The phone may ask for your PIN.',
+        'Найдите строку «Номер сборки» и нажмите на неё семь раз, пока телефон не напишет «Вы стали разработчиком!». '
+        'Телефон может спросить PIN-код.',
+        'Pronađite „Broj verzije“ i dodirnite ga sedam puta, dok telefon ne napiše „Postali ste programer!“. '
+        'Telefon može da zatraži PIN.'),
+    's1c': (
+        'Come back to this page with the Back button.',
+        'Вернитесь на эту страницу кнопкой «Назад».',
+        'Vratite se na ovu stranicu dugmetom „Nazad“.'),
+    's1Hint': (
+        'On some phones “Build number” is one level deeper, under “Software information”. '
+        'On Xiaomi, Redmi and POCO phones tap “OS version” (or “MIUI version”) seven times instead.',
+        'На некоторых телефонах «Номер сборки» находится на уровень глубже, в разделе «Сведения о ПО». '
+        'На телефонах Xiaomi, Redmi и POCO вместо этого нажмите семь раз на «Версия ОС» (или «Версия MIUI»).',
+        'Na nekim telefonima „Broj verzije“ je jedan nivo dublje, u odeljku „Informacije o softveru“. '
+        'Na telefonima Xiaomi, Redmi i POCO umesto toga dodirnite sedam puta „OS verzija“ (ili „MIUI verzija“).'),
+    's1Button': ('Open About phone', 'Открыть «О телефоне»', 'Otvori „O telefonu“'),
+
+    's2Title': ('Connect to Wi-Fi', 'Подключитесь к Wi-Fi', 'Povežite se na Wi-Fi'),
+    's2Text': (
+        'The setup works only while the phone is on Wi-Fi. Any Wi-Fi network will do. Mobile data is not enough.',
+        'Настройка работает, только пока телефон подключён к Wi-Fi. Подойдёт любая сеть Wi-Fi. '
+        'Мобильного интернета недостаточно.',
+        'Podešavanje radi samo dok je telefon povezan na Wi-Fi. Može bilo koja Wi-Fi mreža. Mobilni internet nije dovoljan.'),
+    's2Button': ('Open Wi-Fi settings', 'Открыть настройки Wi-Fi', 'Otvori Wi-Fi podešavanja'),
+
+    's3Title': ('Turn on Wireless debugging', 'Включите отладку по Wi-Fi', 'Uključite bežično otklanjanje grešaka'),
+    's3a': (
+        'Tap the button below. “Developer options” opens.',
+        'Нажмите кнопку ниже. Откроется раздел «Для разработчиков».',
+        'Dodirnite dugme ispod. Otvoriće se „Opcije za programere“.'),
+    's3b': (
+        'Find “Wireless debugging” and turn its switch on. If the list does not jump to it by itself, scroll down: '
+        'it is in the “Debugging” part, right below “USB debugging”.',
+        'Найдите строку «Отладка по Wi-Fi» и включите переключатель. Если список сам не перешёл к ней, прокрутите '
+        'вниз: она находится в группе «Отладка», сразу под строкой «Отладка по USB». На некоторых телефонах она '
+        'называется «Беспроводная отладка».',
+        'Pronađite stavku „Bežično otklanjanje grešaka“ i uključite prekidač. Ako lista sama ne pređe na nju, '
+        'pomerite je nadole: stavka je u delu „Otklanjanje grešaka“, odmah ispod stavke „Otklanjanje USB grešaka“.'),
+    's3c': (
+        'If the phone asks “Allow wireless debugging on this network?”, tick “Always allow on this network” '
+        'and then tap “Allow”.',
+        'Если телефон спросит «Разрешить отладку по Wi-Fi в этой сети?», поставьте галочку «Всегда разрешать '
+        'отладку в этой сети» и нажмите «Разрешить».',
+        'Ako telefon pita „Želite da dozvolite bežično otklanjanje grešaka na ovoj mreži?“, označite „Uvek dozvoli '
+        'na ovoj mreži“ i dodirnite „Dozvoli“.'),
+    's3Button': ('Open Developer options', 'Открыть «Для разработчиков»', 'Otvori „Opcije za programere“'),
+    's3CanToggle': (
+        'It is off now. Call Recorder can turn it on by itself.',
+        'Сейчас она выключена. Call Recorder может включить её сам.',
+        'Trenutno je isključeno. Call Recorder može sam da ga uključi.'),
+    's3Unknown': (
+        'This phone does not tell Call Recorder whether the switch is on. When you have turned it on, '
+        'tap “It is on, continue”.',
+        'Этот телефон не сообщает приложению, включён ли переключатель. Когда включите его, '
+        'нажмите «Включено, продолжить».',
+        'Ovaj telefon ne javlja aplikaciji da li je prekidač uključen. Kada ga uključite, '
+        'dodirnite „Uključeno je, nastavi“.'),
+    's3Confirm': ('It is on, continue', 'Включено, продолжить', 'Uključeno je, nastavi'),
+
+    's4Title': ('Pair Call Recorder with the phone', 'Подключите Call Recorder к телефону', 'Uparite Call Recorder sa telefonom'),
+    's4Done': ('The phone trusts Call Recorder.', 'Телефон доверяет Call Recorder.', 'Telefon veruje aplikaciji Call Recorder.'),
+    's4Text': (
+        'The phone will show a six-digit code. You type it into a Call Recorder notification, because the code disappears when you leave its screen.',
+        'Телефон покажет код из шести цифр. Он вводится в уведомлении Call Recorder, потому что код исчезает, если уйти с его экрана.',
+        'Telefon će prikazati šestocifreni kôd. Unosi se u obaveštenje aplikacije Call Recorder, jer kôd nestaje kada napustite njegov ekran.'),
+    's4Button': ('Start pairing', 'Начать подключение', 'Započni uparivanje'),
+    's4a': (
+        'Tap the button under this list. “Developer options” opens.',
+        'Нажмите кнопку под этим списком. Откроется раздел «Для разработчиков».',
+        'Dodirnite dugme ispod ove liste. Otvoriće se „Opcije za programere“.'),
+    's4b': (
+        'Find “Wireless debugging” again and tap these words. Tap the text, not the switch.',
+        'Снова найдите строку «Отладка по Wi-Fi» и нажмите на эти слова. Нужно нажать на текст, '
+        'а не на переключатель.',
+        'Ponovo pronađite stavku „Bežično otklanjanje grešaka“ i dodirnite te reči. Treba dodirnuti tekst, '
+        'a ne prekidač.'),
+    's4c': (
+        'Tap “Pair device with pairing code”. A six-digit code appears. Stay on that screen.',
+        'Нажмите «Подключить устройство с помощью кода подключения». Появится код из шести цифр. '
+        'Оставайтесь на этом экране.',
+        'Dodirnite „Uparite uređaj pomoću koda za uparivanje“. Pojaviće se šestocifreni kôd. Ostanite na tom ekranu.'),
+    's4d': (
+        'Pull the notifications down from the top of the screen. In the Call Recorder notification tap “Enter code”, type the six digits and send. The digits are behind the ?123 key of the keyboard.',
+        'Потяните шторку уведомлений вниз от верхнего края экрана. В уведомлении Call Recorder нажмите «Ввести код», введите шесть цифр и отправьте. Цифры находятся под клавишей ?123.',
+        'Povucite obaveštenja nadole sa vrha ekrana. U obaveštenju aplikacije Call Recorder dodirnite „Unesi kôd“, unesite šest cifara i pošaljite. Cifre se nalaze pod tasterom ?123.'),
+    'pairWaiting': ('Waiting for the code screen…', 'Ожидание экрана с кодом…', 'Čeka se ekran sa kodom…'),
+    'pairFound': (
+        'The code screen is open. Type the code into the notification.',
+        'Экран с кодом открыт. Введите код в уведомлении.',
+        'Ekran sa kodom je otvoren. Unesite kôd u obaveštenje.'),
+    'pairBusy': ('Pairing…', 'Подключение…', 'Uparivanje…'),
+    'notifOff': (
+        'Notifications are off, so the notification for the code cannot appear.',
+        'Уведомления выключены, поэтому уведомление для ввода кода не появится.',
+        'Obaveštenja su isključena, pa obaveštenje za unos koda ne može da se pojavi.'),
+    'typeHere': ('Type the code here instead', 'Ввести код здесь', 'Unesi kôd ovde'),
+    'typeHide': ('Hide', 'Скрыть', 'Sakrij'),
+    'typeHereHint': (
+        'The code disappears when you leave its screen, so this works only with Settings and Call Recorder '
+        'side by side in split screen.',
+        'Код исчезает, если уйти с его экрана, поэтому это работает, только когда «Настройки» и Call Recorder '
+        'открыты рядом в режиме разделения экрана.',
+        'Kôd nestaje kada napustite njegov ekran, pa ovo radi samo kada su Podešavanja i Call Recorder otvoreni '
+        'jedno pored drugog na podeljenom ekranu.'),
+    'pairingCode': ('Pairing code', 'Код подключения', 'Kôd za uparivanje'),
+    'port': ('Port', 'Порт', 'Port'),
+    'portHelp': ('The number after the colon', 'Число после двоеточия', 'Broj posle dve tačke'),
+    'pair': ('Pair', 'Подключить', 'Upari'),
+
+    's5Title': ('The recorder starts', 'Запуск записи', 'Pokretanje snimanja'),
+    's5Done': (
+        'It runs on its own, even when this app is closed.',
+        'Запись работает сама, даже когда это приложение закрыто.',
+        'Snimanje radi samo, čak i kada je ova aplikacija zatvorena.'),
+    's5Waits': (
+        'It starts by itself right after pairing. There is nothing to do here.',
+        'Запускается сама сразу после подключения. Здесь ничего делать не нужно.',
+        'Pokreće se samo odmah posle uparivanja. Ovde ne treba ništa raditi.'),
+    's5Button': ('Start again', 'Запустить ещё раз', 'Pokreni ponovo'),
+
+    'nextTitle': ('One thing left', 'Осталось одно', 'Ostala je još jedna stvar'),
+    'nextTestTitle': ('Make a test call', 'Сделайте пробный звонок', 'Obavite probni poziv'),
+    'nextTestText': (
+        'Call any number and talk for about 20 seconds. One short vibration at the start means that the recording '
+        'has begun. After you hang up, the call appears in the list. Play it and check that both voices are clear. '
+        'If the other person is silent or very faint, this phone blocks the method and the app will not work on it.',
+        'Позвоните на любой номер и поговорите секунд двадцать. Одна короткая вибрация в начале означает, что запись '
+        'началась. После завершения звонок появится в списке. Прослушайте его и проверьте, что хорошо слышно обоих '
+        'собеседников. Если собеседника не слышно или слышно очень тихо, этот телефон блокирует такой способ, '
+        'и приложение на нём работать не будет.',
+        'Pozovite bilo koji broj i razgovarajte oko 20 sekundi. Jedna kratka vibracija na početku znači da je snimanje '
+        'počelo. Kada prekinete vezu, poziv se pojavljuje na listi. Pustite ga i proverite da li se oba glasa jasno '
+        'čuju. Ako se sagovornik ne čuje ili se čuje veoma tiho, ovaj telefon blokira ovaj način i aplikacija na '
+        'njemu neće raditi.'),
+    'nextKeepTitle': (
+        'Stop the phone from closing the app',
+        'Не дайте телефону закрывать приложение',
+        'Sprečite telefon da zatvara aplikaciju'),
+    'keepHonor': (
+        'Honor and Huawei phones close apps that run in the background. Open Settings → Apps → App launch, find '
+        'Call Recorder, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and '
+        '“Run in background”.',
+        'Телефоны Honor и Huawei закрывают приложения, работающие в фоне. Откройте Настройки → Приложения → '
+        'Запуск приложений, найдите Call Recorder, выключите «Автоматическое управление», затем включите '
+        '«Автозапуск», «Косвенный запуск» и «Работа в фоновом режиме».',
+        'Telefoni Honor i Huawei zatvaraju aplikacije koje rade u pozadini. Otvorite Podešavanja → Aplikacije → '
+        'Pokretanje aplikacija, pronađite Call Recorder, isključite automatsko upravljanje, zatim uključite '
+        'automatsko pokretanje, sekundarno pokretanje i rad u pozadini.'),
+    'keepXiaomi': (
+        'Xiaomi phones close apps that run in the background. Tap the button below, turn on “Autostart”, '
+        'then open “Battery saver” and choose “No restrictions”.',
+        'Телефоны Xiaomi закрывают приложения, работающие в фоне. Нажмите кнопку ниже, включите «Автозапуск», '
+        'затем откройте «Контроль активности» и выберите «Нет ограничений».',
+        'Telefoni Xiaomi zatvaraju aplikacije koje rade u pozadini. Dodirnite dugme ispod, uključite „Automatsko '
+        'pokretanje“, zatim otvorite „Ušteda baterije“ i izaberite „Nema ograničenja“.'),
+    'keepSamsung': (
+        'Samsung phones put apps that run in the background to sleep. Tap the button below, open “Battery” '
+        'and choose “Unrestricted”.',
+        'Телефоны Samsung усыпляют приложения, работающие в фоне. Нажмите кнопку ниже, откройте «Батарея» '
+        'и выберите вариант без ограничений.',
+        'Telefoni Samsung uspavljuju aplikacije koje rade u pozadini. Dodirnite dugme ispod, otvorite „Baterija“ '
+        'i izaberite opciju bez ograničenja.'),
+    'keepOther': (
+        'Some phones close apps that run in the background. Tap the button below, open the battery settings of '
+        'the app and choose “Unrestricted”. If the phone has an “Autostart” switch for apps, turn it on for '
+        'Call Recorder.',
+        'Некоторые телефоны закрывают приложения, работающие в фоне. Нажмите кнопку ниже, откройте настройки '
+        'батареи для приложения и выберите «Без ограничений». Если в телефоне есть переключатель «Автозапуск» '
+        'для приложений, включите его для Call Recorder.',
+        'Neki telefoni zatvaraju aplikacije koje rade u pozadini. Dodirnite dugme ispod, otvorite podešavanja '
+        'baterije za aplikaciju i izaberite „Neograničeno“. Ako telefon ima prekidač za automatsko pokretanje '
+        'aplikacija, uključite ga za Call Recorder.'),
+    'toRecordings': ('Go to the recordings', 'Перейти к записям', 'Idi na snimke'),
+
+    # ---- Settings ----
+    'recordCalls': ('Record calls', 'Записывать звонки', 'Snimaj pozive'),
+    'recordCallsD': ('Every call, automatically', 'Каждый звонок, автоматически', 'Svaki poziv, automatski'),
+    'secCalls': ('During and after calls', 'Во время и после звонка', 'Tokom i posle poziva'),
+    'vibrate': ('Vibrate when recording starts', 'Вибрация в начале записи', 'Vibracija kada snimanje počne'),
+    'vibrateD': (
+        'One short buzz once call audio is arriving',
+        'Одна короткая вибрация, когда начал поступать звук звонка',
+        'Jedna kratka vibracija kada zvuk poziva počne da stiže'),
+    'badge': ('REC badge on the call screen', 'Значок REC на экране звонка', 'Oznaka REC na ekranu poziva'),
+    'badgeD': ('Not shown while the phone is locked', 'Не показывается, пока телефон заблокирован', 'Ne prikazuje se dok je telefon zaključan'),
+    'confirmSaved': ('Confirm each saved call', 'Подтверждать каждую запись', 'Potvrdi svaki sačuvani poziv'),
+    'confirmSavedD': (
+        'A quiet notification after you hang up',
+        'Тихое уведомление после завершения звонка',
+        'Tiho obaveštenje kada prekinete vezu'),
+    'secAudio': ('Audio', 'Звук', 'Zvuk'),
+    'stereo': ('Separate channels', 'Раздельные каналы', 'Odvojeni kanali'),
+    'stereoD': (
+        'You in one ear, the other person in the other',
+        'Вы в одном ухе, собеседник в другом',
+        'Vi u jednom uhu, sagovornik u drugom'),
+    'quality': ('Quality', 'Качество', 'Kvalitet'),
+    'qSmall': ('Small', 'Низкое', 'Nizak'),
+    'qStandard': ('Standard', 'Обычное', 'Standardan'),
+    'qHigh': ('High', 'Высокое', 'Visok'),
+    'mbPerMinute': (
+        'About {mb} MB per minute. Applies from the next call.',
+        'Около {mb} МБ в минуту. Применяется со следующего звонка.',
+        'Oko {mb} MB po minutu. Važi od sledećeg poziva.'),
+    'secStorage': ('Storage', 'Хранение', 'Čuvanje'),
+    'deleteOld': ('Delete old recordings', 'Удалять старые записи', 'Briši stare snimke'),
+    'deleteOldD': ('Starred recordings are always kept', 'Отмеченные записи не удаляются', 'Označeni snimci se uvek čuvaju'),
+    'never': ('Never', 'Никогда', 'Nikad'),
+    'after30': ('After 30 days', 'Через 30 дней', 'Posle 30 dana'),
+    'after90': ('After 90 days', 'Через 90 дней', 'Posle 90 dana'),
+    'afterYear': ('After a year', 'Через год', 'Posle godinu dana'),
+    'folder': ('Folder', 'Папка', 'Folder'),
+    'internalStorage': ('Internal storage', 'Внутренняя память', 'Interna memorija'),
+    'secApp': ('App', 'Приложение', 'Aplikacija'),
+    'version': ('Version', 'Версия', 'Verzija'),
+
+    # ---- what fixes a recorder that is down: the button is named after the action ----
+    'actionDebugging': ('Turn on Wireless debugging', 'Включить отладку по Wi-Fi', 'Uključi bežično otklanjanje grešaka'),
+    'actionPairAgain': ('Pair again', 'Подключить заново', 'Upari ponovo'),
+    'actionOpenSetup': ('Open the setup', 'Открыть настройку', 'Otvori podešavanje'),
+
+    # ---- before the setup ----
+    'cardSetupTitle': ('Set up recording', 'Настройте запись', 'Podesite snimanje'),
+    'notifTitle': ('Allow notifications first', 'Сначала разрешите уведомления', 'Prvo dozvolite obaveštenja'),
+    'notifText': (
+        'While you are in the phone settings, Call Recorder shows the next thing to tap as a notification. '
+        'The pairing code is typed into a notification too.',
+        'Пока вы в настройках телефона, Call Recorder показывает в уведомлении, что нажать дальше. '
+        'Код подключения тоже вводится в уведомлении.',
+        'Dok ste u podešavanjima telefona, Call Recorder u obaveštenju prikazuje šta treba dodirnuti. '
+        'I kôd za uparivanje se unosi u obaveštenje.'),
+    'whatChanges': ('What does this change on my phone?', 'Что это меняет в телефоне?', 'Šta ovo menja na telefonu?'),
+    'whatChangesText': (
+        'The setup turns on two settings of the phone: “Developer options” and, inside them, “Wireless debugging”. '
+        'Call Recorder connects to them from inside the phone to start its recorder. Nothing else is changed. '
+        'To undo it, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart the phone.',
+        'Настройка включает две настройки телефона: раздел «Для разработчиков» и в нём «Отладка по Wi-Fi». '
+        'Call Recorder подключается к ним изнутри телефона, чтобы запустить запись. Больше ничего не меняется. '
+        'Чтобы всё вернуть, удалите Call Recorder, выключите раздел «Для разработчиков» в настройках телефона '
+        'и перезагрузите телефон.',
+        'Podešavanje uključuje dva podešavanja telefona: „Opcije za programere“ i u njima „Bežično otklanjanje grešaka“. '
+        'Call Recorder se povezuje sa njima iz samog telefona da bi pokrenuo snimanje. Ništa drugo se ne menja. '
+        'Da sve vratite, deinstalirajte Call Recorder, isključite „Opcije za programere“ u podešavanjima telefona '
+        'i restartujte telefon.'),
+
+    # ---- step 6 and the end of the setup ----
+    's6Waiting': ('Waiting for your first call…', 'Ожидание первого звонка…', 'Čeka se prvi poziv…'),
+    's6Done': ('The first call was recorded.', 'Первый звонок записан.', 'Prvi poziv je snimljen.'),
+    's6Skipped': ('Skipped.', 'Пропущено.', 'Preskočeno.'),
+    's6Skip': ('Skip the test call', 'Пропустить пробный звонок', 'Preskoči probni poziv'),
+    's6Waits': (
+        'The last step: one call shows whether recording works on this phone.',
+        'Последний шаг: один звонок покажет, работает ли запись на этом телефоне.',
+        'Poslednji korak: jedan poziv pokazuje da li snimanje radi na ovom telefonu.'),
+    'doneTitle': ('Recording is on', 'Запись включена', 'Snimanje je uključeno'),
+    'doneText': (
+        'Every call is recorded automatically from now on.',
+        'С этого момента каждый звонок записывается автоматически.',
+        'Od sada se svaki poziv snima automatski.'),
+    'keepDone': ('I have done this', 'Это сделано', 'Ovo je urađeno'),
+    'stepsDone': ('The setup, step by step', 'Настройка по шагам', 'Podešavanje po koracima'),
+
+    # ---- several recordings at once ----
+    'selectedCount': ('{n} selected', 'Выбрано: {n}', 'Izabrano: {n}'),
+    'deleteManyTitle': (
+        '{n, plural, =1{Delete 1 recording?} other{Delete {n} recordings?}}',
+        '{n, plural, one{Удалить {n} запись?} few{Удалить {n} записи?} many{Удалить {n} записей?} other{Удалить {n} записи?}}',
+        '{n, plural, one{Izbrisati {n} snimak?} few{Izbrisati {n} snimka?} other{Izbrisati {n} snimaka?}}'),
+
+    # ---- permissions that are all granted, and undoing the setup ----
+    'permsAllOk': ('All five permissions are granted', 'Все пять разрешений выданы', 'Svih pet dozvola je odobreno'),
+    'permsAllOkD': (
+        'Notifications, file access, call log, display over other apps, battery.',
+        'Уведомления, доступ к файлам, журнал звонков, поверх других приложений, батарея.',
+        'Obaveštenja, pristup datotekama, evidencija poziva, prikaz preko drugih aplikacija, baterija.'),
+    'permsShow': ('Show', 'Показать', 'Prikaži'),
+    'undoSetup': ('Undo the setup', 'Отменить настройку', 'Poništi podešavanje'),
+    'undoSetupD': ('How to turn everything off again', 'Как всё выключить обратно', 'Kako sve ponovo isključiti'),
+    'undoText': (
+        'To undo the setup, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart '
+        'the phone. To only pause recording, turn off “Record calls” at the top of this page.',
+        'Чтобы отменить настройку, удалите Call Recorder, выключите раздел «Для разработчиков» в настройках телефона '
+        'и перезагрузите телефон. Чтобы только приостановить запись, выключите «Записывать звонки» вверху этой страницы.',
+        'Da poništite podešavanje, deinstalirajte Call Recorder, isključite „Opcije za programere“ u podešavanjima '
+        'telefona i restartujte telefon. Da samo pauzirate snimanje, isključite „Snimaj pozive“ na vrhu ove stranice.'),
+}
+
+# Placeholders that are not plain text.
+META = {
+    'permsLeft': {'placeholders': {'n': {'type': 'int'}}},
+    'stepOf': {'placeholders': {'n': {'type': 'int'}}},
+    'selectedCount': {'placeholders': {'n': {'type': 'int'}}},
+    'deleteManyTitle': {'placeholders': {'n': {'type': 'int'}}},
+    'copied': {'placeholders': {'number': {'type': 'String'}}},
+    'cardRecording': {'placeholders': {'time': {'type': 'String'}}},
+    'testFailed': {'placeholders': {'detail': {'type': 'String'}}},
+    'mbPerMinute': {'placeholders': {'mb': {'type': 'String'}}},
+}
+
+here = os.path.dirname(os.path.abspath(__file__))
+out = os.path.join(here, '..', 'lib', 'l10n')
+for i, lang in enumerate(['en', 'ru', 'sr']):
+    arb = {'@@locale': lang}
+    for key, texts in T.items():
+        arb[key] = texts[i]
+        if lang == 'en' and key in META:
+            arb['@' + key] = META[key]
+    with open(os.path.join(out, f'app_{lang}.arb'), 'w', encoding='utf-8') as f:
+        json.dump(arb, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+print(len(T), 'texts written for en, ru, sr')

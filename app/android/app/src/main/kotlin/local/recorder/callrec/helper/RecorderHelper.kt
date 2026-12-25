@@ -12,7 +12,7 @@ import android.media.MediaMuxer
 import android.os.SystemClock
 import android.telephony.TelephonyManager
 import android.util.Log
-import local.recorder.callrec.IRecorder
+import local.recorder.callrec.BuildConfig
 import org.json.JSONObject
 import java.io.BufferedOutputStream
 import java.io.File
@@ -27,15 +27,11 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /**
- * Runs as the shell user (started through Shizuku), independent of the app process.
- * It watches for calls by itself and records them, so a killed app does not stop recording.
+ * Runs as the shell user (started by the app over its own ADB connection, see [HelperMain]),
+ * independent of the app process. It watches for calls by itself and records them, so a
+ * killed app does not stop recording.
  */
-class RecorderHelper : IRecorder.Stub {
-
-    constructor() : super() { boot() }
-
-    @Suppress("UNUSED_PARAMETER")
-    constructor(context: Context) : super() { boot() }
+class RecorderHelper {
 
     private val lock = Any()
     private val startedAt = System.currentTimeMillis()
@@ -84,7 +80,8 @@ class RecorderHelper : IRecorder.Stub {
     @Volatile private var checkDetail = ""
     @Volatile private var checkAt = 0L
 
-    private fun boot() {
+    /** Call once, right after construction. */
+    fun boot() {
         try {
             ctx = FakeContext.create()
             audioManager = try {
@@ -457,15 +454,16 @@ class RecorderHelper : IRecorder.Stub {
         }
     }
 
-    // ---- binder -------------------------------------------------------------------------------
+    // ---- requests from the app -------------------------------------------------------------------------------
 
-    override fun destroy() { exitProcess(0) }
+    fun destroy() { exitProcess(0) }
 
-    override fun status(): String {
+    fun status(): String {
         val s = session
         return JSONObject().apply {
             put("pid", android.os.Process.myPid())
             put("uid", android.os.Process.myUid())
+            put("build", BuildConfig.BUILD_TIME)
             put("helperStartedAt", startedAt)
             put("now", System.currentTimeMillis())
             put("enabled", enabled)
@@ -483,7 +481,7 @@ class RecorderHelper : IRecorder.Stub {
         }.toString()
     }
 
-    override fun configure(json: String) {
+    fun configure(json: String) {
         try {
             val o = JSONObject(json)
             enabled = o.optBoolean("enabled", enabled)
@@ -498,7 +496,7 @@ class RecorderHelper : IRecorder.Stub {
     }
 
     /** Proves the call stream can be opened. full=true also starts it for a moment. */
-    override fun selfCheck(full: Boolean): String {
+    fun selfCheck(full: Boolean): String {
         var ok = false
         var detail = ""
         synchronized(lock) {

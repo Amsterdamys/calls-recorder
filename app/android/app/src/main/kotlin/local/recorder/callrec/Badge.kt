@@ -1,7 +1,6 @@
 package local.recorder.callrec
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -10,6 +9,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.TextView
 
@@ -17,9 +17,16 @@ import android.widget.TextView
 class Badge(private val c: Context) {
     private val wm = c.getSystemService(WindowManager::class.java)
     private var view: TextView? = null
+    private var params: WindowManager.LayoutParams? = null
     private val bg = GradientDrawable()
 
     private fun dp(v: Int) = (v * c.resources.displayMetrics.density).toInt()
+
+    /** The height of the status bar, with the camera cutout when there is one. */
+    private fun topInset(): Int = try {
+        wm.currentWindowMetrics.windowInsets
+            .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()).top
+    } catch (_: Throwable) { dp(28) }
 
     fun show(text: String, bad: Boolean) {
         if (!Settings.canDrawOverlays(c)) return
@@ -28,7 +35,7 @@ class Badge(private val c: Context) {
             if (v == null) {
                 v = TextView(c).apply {
                     textSize = 13f
-                    setTextColor(Color.WHITE)
+                    setTextColor(c.getColor(R.color.badge_text))
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     setPadding(dp(12), dp(6), dp(14), dp(6))
                     background = bg
@@ -41,15 +48,27 @@ class Badge(private val c: Context) {
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT
                 )
-                p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                p.y = dp(46)
+                // In the top corner, right under the status bar: the middle of a call screen holds
+                // the photo and the name of the other person.
+                p.gravity = Gravity.TOP or Gravity.END
+                p.x = dp(12)
+                p.y = topInset() + dp(6)
                 p.alpha = 0.8f // above this Android blocks touches to the app underneath
                 wm.addView(v, p)
                 view = v
+                params = p
+            } else {
+                // The phone was turned during the call: the status bar has another height there.
+                val p = params
+                val y = topInset() + dp(6)
+                if (p != null && p.y != y) {
+                    p.y = y
+                    wm.updateViewLayout(v, p)
+                }
             }
-            bg.setColor(if (bad) 0xFFC62828.toInt() else 0xFF1C1B1F.toInt())
+            bg.setColor(c.getColor(if (bad) R.color.alert else R.color.badge))
             val s = SpannableString("●  $text")
-            s.setSpan(ForegroundColorSpan(if (bad) Color.WHITE else 0xFFFF5449.toInt()), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            s.setSpan(ForegroundColorSpan(c.getColor(if (bad) R.color.badge_text else R.color.badge_dot)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             v.text = s
         } catch (_: Throwable) { }
     }
@@ -57,6 +76,7 @@ class Badge(private val c: Context) {
     fun hide() {
         val v = view ?: return
         view = null
+        params = null
         try { wm.removeView(v) } catch (_: Throwable) { }
     }
 }
