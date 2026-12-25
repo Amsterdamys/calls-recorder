@@ -54,6 +54,18 @@ T = {
         'Запись, у которой направление неизвестно, показана только во вкладке «Все».',
         'Snimak čiji smer nije poznat prikazan je samo pod „Svi“.'),
     'emptyNoMatchHint': ('Try a different name or number.', 'Попробуйте другое имя или номер.', 'Probajte drugo ime ili broj.'),
+    'emptyNoMatchHintText': (
+        'Try another name, number or word from the call.',
+        'Попробуйте другое имя, номер или слово из разговора.',
+        'Probajte drugo ime, broj ili reč iz razgovora.'),
+    'emptyStarred': (
+        'No starred recordings',
+        'Отмеченных записей нет',
+        'Nema označenih snimaka'),
+    'emptyStarredHint': (
+        'Star a recording in its ⋮ menu and you find it here.',
+        'Отметьте запись в её меню ⋮, и она появится здесь.',
+        'Označite snimak u njegovom meniju ⋮ i naći ćete ga ovde.'),
     'emptyNoAccessHint': (
         'Allow file access on the Status page so that the recordings can be shown here.',
         'Разрешите доступ к файлам на странице «Состояние», чтобы здесь показывались записи.',

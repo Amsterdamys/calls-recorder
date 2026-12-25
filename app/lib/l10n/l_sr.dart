@@ -98,6 +98,17 @@ class LSr extends L {
   String get emptyNoMatchHint => 'Probajte drugo ime ili broj.';
 
   @override
+  String get emptyNoMatchHintText =>
+      'Probajte drugo ime, broj ili reč iz razgovora.';
+
+  @override
+  String get emptyStarred => 'Nema označenih snimaka';
+
+  @override
+  String get emptyStarredHint =>
+      'Označite snimak u njegovom meniju ⋮ i naći ćete ga ovde.';
+
+  @override
   String get emptyNoAccessHint =>
       'Dozvolite pristup datotekama na stranici „Stanje“ da bi se snimci ovde prikazivali.';
 

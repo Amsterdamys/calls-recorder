@@ -98,6 +98,17 @@ class LEn extends L {
   String get emptyNoMatchHint => 'Try a different name or number.';
 
   @override
+  String get emptyNoMatchHintText =>
+      'Try another name, number or word from the call.';
+
+  @override
+  String get emptyStarred => 'No starred recordings';
+
+  @override
+  String get emptyStarredHint =>
+      'Star a recording in its ⋮ menu and you find it here.';
+
+  @override
   String get emptyNoAccessHint =>
       'Allow file access on the Status page so that the recordings can be shown here.';
 

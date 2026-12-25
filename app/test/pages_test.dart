@@ -498,6 +498,21 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('an empty list says why and leads back to the whole list', (t) async {
+    final one = [recordings[1]];
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m), recs: one);
+    await t.tap(find.byTooltip('Show starred only'));
+    await t.pump();
+    expect(find.text('No starred recordings'), findsOneWidget);
+    await t.tap(find.text('Outgoing'));
+    await t.pump();
+    expect(find.text('Nothing matches'), findsOneWidget);
+    await t.tap(find.text('Show all'));
+    await t.pump();
+    expect(find.text('Unknown number'), findsOneWidget);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

@@ -98,6 +98,17 @@ class LRu extends L {
   String get emptyNoMatchHint => 'Попробуйте другое имя или номер.';
 
   @override
+  String get emptyNoMatchHintText =>
+      'Попробуйте другое имя, номер или слово из разговора.';
+
+  @override
+  String get emptyStarred => 'Отмеченных записей нет';
+
+  @override
+  String get emptyStarredHint =>
+      'Отметьте запись в её меню ⋮, и она появится здесь.';
+
+  @override
   String get emptyNoAccessHint =>
       'Разрешите доступ к файлам на странице «Состояние», чтобы здесь показывались записи.';
 

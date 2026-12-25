@@ -267,6 +267,24 @@ abstract class L {
   /// **'Try a different name or number.'**
   String get emptyNoMatchHint;
 
+  /// No description provided for @emptyNoMatchHintText.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name, number or word from the call.'**
+  String get emptyNoMatchHintText;
+
+  /// No description provided for @emptyStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'No starred recordings'**
+  String get emptyStarred;
+
+  /// No description provided for @emptyStarredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Star a recording in its ⋮ menu and you find it here.'**
+  String get emptyStarredHint;
+
   /// No description provided for @emptyNoAccessHint.
   ///
   /// In en, this message translates to:

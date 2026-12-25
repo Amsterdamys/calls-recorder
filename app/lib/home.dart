@@ -252,6 +252,16 @@ class _HomePageState extends State<HomePage> {
     await player.stop();
   }
 
+  /// Back to the whole list, from a filter or a search that left nothing.
+  void showAll() => setState(() {
+    direction = Direction.all;
+    starredOnly = false;
+    searching = false;
+    query = '';
+    hits = const {};
+    searchCtl.clear();
+  });
+
   void closeSearch() => setState(() {
     searching = false;
     query = '';
@@ -361,11 +371,23 @@ class _HomePageState extends State<HomePage> {
         if (!model.loaded) {
           slivers.add(const SliverFillRemaining(hasScrollBody: false, child: Center(child: CircularProgressIndicator())));
         } else if (items.isEmpty) {
-          final onlyDirection = model.recordings.isNotEmpty && !starredOnly && query.trim().isEmpty && direction != Direction.all;
+          final words = query.trim().isNotEmpty;
           slivers.add(
             SliverFillRemaining(
               hasScrollBody: false,
-              child: _Empty(filtered: model.recordings.isNotEmpty, direction: onlyDirection ? direction : null, health: h),
+              child: _Empty(
+                why: model.recordings.isEmpty
+                    ? Why.none
+                    : words || (starredOnly && direction != Direction.all)
+                    ? Why.noMatch
+                    : starredOnly
+                    ? Why.noStars
+                    : Why.noDirection,
+                direction: direction,
+                words: model.texts.containsValue('ok'),
+                health: h,
+                onShowAll: showAll,
+              ),
             ),
           );
         } else {
@@ -607,50 +629,60 @@ class _Chip extends StatelessWidget {
   }
 }
 
-class _Empty extends StatelessWidget {
-  const _Empty({required this.filtered, required this.direction, required this.health});
-  final bool filtered;
+/// Why the list is empty: there is nothing yet, or what is there does not fit what is asked for.
+enum Why { none, noMatch, noStars, noDirection }
 
-  /// Set when the list is empty only because of the Incoming / Outgoing choice.
-  final Direction? direction;
+class _Empty extends StatelessWidget {
+  const _Empty({required this.why, required this.direction, required this.words, required this.health, required this.onShowAll});
+  final Why why;
+  final Direction direction;
+
+  /// Words from the calls can be searched too.
+  final bool words;
   final Health? health;
+
+  /// Takes the filters and the search away.
+  final VoidCallback onShowAll;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l = L.of(context);
-    final noAccess = health != null && health!.perms['allFiles'] != true;
     // Before the setup nothing can be recorded, and file access is granted by the setup itself.
     final notSetUp = health != null && !health!.helperUp && !health!.paired;
+    final noAccess = !notSetUp && health != null && health!.perms['allFiles'] != true;
+    final (IconData icon, String title, String hint) = switch (why) {
+      Why.none => (Icons.graphic_eq_rounded, l.emptyNone, notSetUp ? l.emptySetupHint : (noAccess ? l.emptyNoAccessHint : l.emptyHint)),
+      Why.noMatch => (Icons.search_off_rounded, l.emptyNoMatch, words ? l.emptyNoMatchHintText : l.emptyNoMatchHint),
+      Why.noStars => (Icons.star_outline_rounded, l.emptyStarred, l.emptyStarredHint),
+      Why.noDirection => (
+        direction == Direction.incoming ? Icons.call_received_rounded : Icons.call_made_rounded,
+        direction == Direction.incoming ? l.emptyIncoming : l.emptyOutgoing,
+        l.emptyDirectionHint,
+      ),
+    };
     return Padding(
-      padding: const EdgeInsets.all(40),
+      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(filtered ? Icons.search_off_rounded : Icons.graphic_eq_rounded, size: 56, color: scheme.outline),
+          Icon(icon, size: 56, color: scheme.outline),
           const SizedBox(height: 16),
-          Text(
-            direction != null
-                ? (direction == Direction.incoming ? l.emptyIncoming : l.emptyOutgoing)
-                : filtered
-                ? l.emptyNoMatch
-                : l.emptyNone,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
           Text(
-            direction != null
-                ? l.emptyDirectionHint
-                : filtered
-                ? l.emptyNoMatchHint
-                : notSetUp
-                ? l.emptySetupHint
-                : noAccess
-                ? l.emptyNoAccessHint
-                : l.emptyHint,
+            hint,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
+          // The way out of an empty list is right under the reason for it.
+          if (why != Why.none) ...[
+            const SizedBox(height: 16),
+            OutlinedButton(onPressed: onShowAll, child: Text(l.showAll)),
+          ] else if (noAccess) ...[
+            const SizedBox(height: 16),
+            FilledButton(onPressed: () => Api.fix('allFiles'), child: Text(l.allow)),
+          ],
         ],
       ),
     );
