@@ -477,7 +477,15 @@ class _SetupPageState extends State<SetupPage> {
                 ] else ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                    child: Text(l.setupIntro, style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // First what the user gets and what it takes, then the reason for it.
+                        Text(l.setupLead, style: tt.titleMedium),
+                        const SizedBox(height: 6),
+                        Text(l.setupIntro, style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      ],
+                    ),
                   ),
                   Align(
                     alignment: Alignment.centerLeft,

@@ -741,10 +741,16 @@ abstract class L {
   /// **'Setup'**
   String get setupTitle;
 
+  /// No description provided for @setupLead.
+  ///
+  /// In en, this message translates to:
+  /// **'One setup, about five minutes, no computer. After it every call is recorded by itself.'**
+  String get setupLead;
+
   /// No description provided for @setupIntro.
   ///
   /// In en, this message translates to:
-  /// **'Android gives call audio only to its own debugging tools. This setup connects Call Recorder to them. You do it once, it takes about five minutes, and you do not need a computer. Some phone makers block this method: the test call at the end shows whether it works on your phone.'**
+  /// **'Android gives call audio only to its own debugging tools, and the setup connects Call Recorder to them. Some phone makers block this: the test call at the end shows whether it works on your phone.'**
   String get setupIntro;
 
   /// No description provided for @setupIntroDone.

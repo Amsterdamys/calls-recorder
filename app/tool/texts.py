@@ -223,10 +223,14 @@ T = {
 
     # ---- the Setup page ----
     'setupTitle': ('Setup', 'Настройка', 'Podešavanje'),
+    'setupLead': (
+        'One setup, about five minutes, no computer. After it every call is recorded by itself.',
+        'Одна настройка, около пяти минут, без компьютера. После неё каждый звонок записывается сам.',
+        'Jedno podešavanje, oko pet minuta, bez računara. Posle njega se svaki poziv snima sam.'),
     'setupIntro': (
-        'Android gives call audio only to its own debugging tools. This setup connects Call Recorder to them. You do it once, it takes about five minutes, and you do not need a computer. Some phone makers block this method: the test call at the end shows whether it works on your phone.',
-        'Android отдаёт звук звонка только своим средствам отладки. Эта настройка подключает к ним Call Recorder. Она делается один раз, занимает около пяти минут, компьютер не нужен. Некоторые производители блокируют этот способ: пробный звонок в конце покажет, работает ли он на вашем телефоне.',
-        'Android daje zvuk poziva samo svojim alatima za otklanjanje grešaka. Ovo podešavanje povezuje Call Recorder sa njima. Radi se jednom, traje oko pet minuta i nije potreban računar. Neki proizvođači blokiraju ovaj način: probni poziv na kraju pokazuje da li radi na vašem telefonu.'),
+        'Android gives call audio only to its own debugging tools, and the setup connects Call Recorder to them. Some phone makers block this: the test call at the end shows whether it works on your phone.',
+        'Android отдаёт звук звонка только своим средствам отладки, и настройка подключает к ним Call Recorder. Некоторые производители блокируют этот способ: пробный звонок в конце покажет, работает ли он на вашем телефоне.',
+        'Android daje zvuk poziva samo svojim alatima za otklanjanje grešaka, a podešavanje povezuje Call Recorder sa njima. Neki proizvođači blokiraju ovaj način: probni poziv na kraju pokazuje da li radi na vašem telefonu.'),
     'setupIntroDone': (
         'After a restart of the phone Call Recorder reconnects by itself, once the phone is unlocked and on Wi-Fi.',
         'После перезагрузки телефона Call Recorder подключается сам, как только телефон разблокирован и подключён к Wi-Fi.',

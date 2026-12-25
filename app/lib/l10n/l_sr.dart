@@ -356,8 +356,12 @@ class LSr extends L {
   String get setupTitle => 'Podešavanje';
 
   @override
+  String get setupLead =>
+      'Jedno podešavanje, oko pet minuta, bez računara. Posle njega se svaki poziv snima sam.';
+
+  @override
   String get setupIntro =>
-      'Android daje zvuk poziva samo svojim alatima za otklanjanje grešaka. Ovo podešavanje povezuje Call Recorder sa njima. Radi se jednom, traje oko pet minuta i nije potreban računar. Neki proizvođači blokiraju ovaj način: probni poziv na kraju pokazuje da li radi na vašem telefonu.';
+      'Android daje zvuk poziva samo svojim alatima za otklanjanje grešaka, a podešavanje povezuje Call Recorder sa njima. Neki proizvođači blokiraju ovaj način: probni poziv na kraju pokazuje da li radi na vašem telefonu.';
 
   @override
   String get setupIntroDone =>
