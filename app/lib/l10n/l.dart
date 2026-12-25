@@ -1689,6 +1689,18 @@ abstract class L {
   /// **'Transcribe again'**
   String get textAgain;
 
+  /// No description provided for @textAgainAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe this call again?'**
+  String get textAgainAsk;
+
+  /// No description provided for @textAgainWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The transcript and the notes of this call are deleted and written anew. This takes about a minute.'**
+  String get textAgainWarning;
+
   /// No description provided for @textYou.
   ///
   /// In en, this message translates to:

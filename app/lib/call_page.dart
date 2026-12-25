@@ -83,6 +83,12 @@ class _CallPageState extends State<CallPage> {
     await widget.model.refresh();
   }
 
+  /// The old text goes before the new one is there, so this is asked first.
+  Future<void> askAgain() async {
+    final l = L.of(context);
+    if (await confirm(context, l.textAgainAsk, l.textAgainWarning, l.textAgain, deletes: true) && mounted) await ask();
+  }
+
   Future<void> askNotes() async {
     setState(() {
       askedNotes = true;
@@ -273,7 +279,7 @@ class _CallPageState extends State<CallPage> {
                             IconButton(
                               tooltip: l.textAgain,
                               icon: Icon(Icons.refresh_rounded, color: scheme.onSurfaceVariant),
-                              onPressed: ask,
+                              onPressed: askAgain,
                             ),
                         ],
                       ),

@@ -428,6 +428,8 @@
   "textQueued": "Waiting for its turn…",
   "textOff": "Transcripts are not set up yet. They are written on this phone by a speech model that is downloaded once.",
   "textAgain": "Transcribe again",
+  "textAgainAsk": "Transcribe this call again?",
+  "textAgainWarning": "The transcript and the notes of this call are deleted and written anew. This takes about a minute.",
   "textYou": "You",
   "textOther": "Other person",
   "textSetUp": "Set up transcripts",

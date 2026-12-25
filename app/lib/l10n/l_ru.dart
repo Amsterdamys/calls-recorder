@@ -926,6 +926,13 @@ class LRu extends L {
   String get textAgain => 'Расшифровать заново';
 
   @override
+  String get textAgainAsk => 'Расшифровать этот звонок заново?';
+
+  @override
+  String get textAgainWarning =>
+      'Расшифровка и заметки этого звонка удалятся и будут написаны заново. Это займёт около минуты.';
+
+  @override
   String get textYou => 'Вы';
 
   @override

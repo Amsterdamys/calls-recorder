@@ -1087,6 +1087,12 @@ void main() {
       // The other person goes by the name or number of the call: in the player and over the line.
       expect(find.text('+7 912 345-67-89'), findsNWidgets(2));
       await t.tap(find.byTooltip(l.textAgain));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(l.textAgainWarning), findsOneWidget);
+      expect(sent.where((c) => c.method == 'transcribe'), isEmpty);
+      await t.tap(find.text(l.textAgain));
+      await t.pump();
       await t.pump(const Duration(milliseconds: 100));
       expect(sent.singleWhere((c) => c.method == 'transcribe').arguments, {'key': 'c'});
       expect(t.takeException(), isNull);

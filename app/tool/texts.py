@@ -699,6 +699,14 @@ T = {
         'Расшифровки ещё не настроены. Их делает на этом телефоне модель речи, которая скачивается один раз.',
         'Transkripti još nisu podešeni. Pravi ih na ovom telefonu model govora koji se preuzima jednom.'),
     'textAgain': ('Transcribe again', 'Расшифровать заново', 'Transkribuj ponovo'),
+    'textAgainAsk': (
+        'Transcribe this call again?',
+        'Расшифровать этот звонок заново?',
+        'Transkribovati ovaj poziv ponovo?'),
+    'textAgainWarning': (
+        'The transcript and the notes of this call are deleted and written anew. This takes about a minute.',
+        'Расшифровка и заметки этого звонка удалятся и будут написаны заново. Это займёт около минуты.',
+        'Transkript i beleške ovog poziva se brišu i pišu ponovo. To traje oko jedan minut.'),
     'textYou': ('You', 'Вы', 'Vi'),
     'textOther': ('Other person', 'Собеседник', 'Sagovornik'),
     'textSetUp': ('Set up transcripts', 'Настроить расшифровки', 'Podesi transkripte'),

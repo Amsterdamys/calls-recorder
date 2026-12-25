@@ -265,6 +265,8 @@
   "textQueued": "Čeka na red…",
   "textOff": "Transkripti još nisu podešeni. Pravi ih na ovom telefonu model govora koji se preuzima jednom.",
   "textAgain": "Transkribuj ponovo",
+  "textAgainAsk": "Transkribovati ovaj poziv ponovo?",
+  "textAgainWarning": "Transkript i beleške ovog poziva se brišu i pišu ponovo. To traje oko jedan minut.",
   "textYou": "Vi",
   "textOther": "Sagovornik",
   "textSetUp": "Podesi transkripte",

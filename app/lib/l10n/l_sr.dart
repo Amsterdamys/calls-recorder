@@ -925,6 +925,13 @@ class LSr extends L {
   String get textAgain => 'Transkribuj ponovo';
 
   @override
+  String get textAgainAsk => 'Transkribovati ovaj poziv ponovo?';
+
+  @override
+  String get textAgainWarning =>
+      'Transkript i beleške ovog poziva se brišu i pišu ponovo. To traje oko jedan minut.';
+
+  @override
   String get textYou => 'Vi';
 
   @override

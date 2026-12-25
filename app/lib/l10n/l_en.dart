@@ -921,6 +921,13 @@ class LEn extends L {
   String get textAgain => 'Transcribe again';
 
   @override
+  String get textAgainAsk => 'Transcribe this call again?';
+
+  @override
+  String get textAgainWarning =>
+      'The transcript and the notes of this call are deleted and written anew. This takes about a minute.';
+
+  @override
   String get textYou => 'You';
 
   @override
