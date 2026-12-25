@@ -165,7 +165,6 @@ class SettingsPage extends StatelessWidget {
                       title: Text(l.stereo),
                       subtitle: Text(l.stereoD),
                       onTap: () => set('stereo', p['stereo'] != true),
-                      contentPadding: const EdgeInsets.only(left: 16, right: 24),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
