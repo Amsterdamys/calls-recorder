@@ -117,6 +117,7 @@
   "itemAudioOk": "Checked automatically every few minutes.",
   "itemAudioNo": "Not checked yet.",
   "testButton": "Test call audio now",
+  "testWaits": "Possible as soon as the recorder is running.",
   "sectionPermissions": "Permissions",
   "permNotifications": "Notifications",
   "permNotificationsD": "The status icon and the warning when a call is not recorded.",

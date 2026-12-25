@@ -171,6 +171,10 @@ T = {
         'Proverava se automatski svakih nekoliko minuta.'),
     'itemAudioNo': ('Not checked yet.', 'Ещё не проверялся.', 'Još nije provereno.'),
     'testButton': ('Test call audio now', 'Проверить звук звонка сейчас', 'Proveri zvuk poziva sada'),
+    'testWaits': (
+        'Possible as soon as the recorder is running.',
+        'Можно будет, когда запись запустится.',
+        'Moguće čim se snimanje pokrene.'),
     'sectionPermissions': ('Permissions', 'Разрешения', 'Dozvole'),
     'permNotifications': ('Notifications', 'Уведомления', 'Obaveštenja'),
     'permNotificationsD': (

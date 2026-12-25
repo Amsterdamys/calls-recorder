@@ -89,6 +89,7 @@
   "itemAudioOk": "Proverava se automatski svakih nekoliko minuta.",
   "itemAudioNo": "Još nije provereno.",
   "testButton": "Proveri zvuk poziva sada",
+  "testWaits": "Moguće čim se snimanje pokrene.",
   "sectionPermissions": "Dozvole",
   "permNotifications": "Obaveštenja",
   "permNotificationsD": "Ikona stanja i upozorenje kada se poziv ne snima.",

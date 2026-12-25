@@ -633,6 +633,12 @@ abstract class L {
   /// **'Test call audio now'**
   String get testButton;
 
+  /// No description provided for @testWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible as soon as the recorder is running.'**
+  String get testWaits;
+
   /// No description provided for @sectionPermissions.
   ///
   /// In en, this message translates to:

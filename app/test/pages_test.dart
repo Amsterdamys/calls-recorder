@@ -573,6 +573,15 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('a test that cannot run says when it can', (t) async {
+    var model = await show(t, 'en', state(paired: true, startError: longError, kind: 'wifi'), (m) => StatusPage(model: m));
+    expect(find.text('Possible as soon as the recorder is running.'), findsOneWidget);
+    await close(t, model);
+    model = await show(t, 'en', state(paired: true, up: true), (m) => StatusPage(model: m));
+    expect(find.text('Possible as soon as the recorder is running.'), findsNothing);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

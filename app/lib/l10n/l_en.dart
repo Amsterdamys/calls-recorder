@@ -299,6 +299,9 @@ class LEn extends L {
   String get testButton => 'Test call audio now';
 
   @override
+  String get testWaits => 'Possible as soon as the recorder is running.';
+
+  @override
   String get sectionPermissions => 'Permissions';
 
   @override

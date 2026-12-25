@@ -301,6 +301,9 @@ class LSr extends L {
   String get testButton => 'Proveri zvuk poziva sada';
 
   @override
+  String get testWaits => 'Moguće čim se snimanje pokrene.';
+
+  @override
   String get sectionPermissions => 'Dozvole';
 
   @override

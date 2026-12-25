@@ -114,6 +114,11 @@ class _StatusPageState extends State<StatusPage> {
                     label: Text(l.testButton),
                   ),
                 ),
+                if (!connected)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                    child: Text(l.testWaits, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  ),
                 const SizedBox(height: 12),
                 if (allGranted && !showPermissions)
                   Section(

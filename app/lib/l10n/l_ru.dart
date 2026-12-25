@@ -302,6 +302,9 @@ class LRu extends L {
   String get testButton => 'Проверить звук звонка сейчас';
 
   @override
+  String get testWaits => 'Можно будет, когда запись запустится.';
+
+  @override
   String get sectionPermissions => 'Разрешения';
 
   @override
