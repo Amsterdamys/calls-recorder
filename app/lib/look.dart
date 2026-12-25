@@ -175,6 +175,9 @@ ThemeData appTheme(Brightness b) {
         statusBarIconBrightness: b == Brightness.dark ? Brightness.light : Brightness.dark,
         statusBarBrightness: b,
         systemNavigationBarColor: Colors.transparent,
+        // Three buttons at the bottom get a veil of the phone's own, so that they and the text
+        // under them stay apart. With gestures there is only the thin line, and no veil.
+        systemNavigationBarContrastEnforced: true,
         systemNavigationBarIconBrightness: b == Brightness.dark ? Brightness.light : Brightness.dark,
       ),
       surfaceTintColor: Colors.transparent,
