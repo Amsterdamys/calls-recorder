@@ -43,6 +43,22 @@ SAMPLES = [
 ]
 STARRED = ['Marko', 'Мария']
 
+# Where the pictures go; OUT puts them somewhere else than design/screenshots.
+OUT = os.environ.get('OUT', os.path.join(ROOT, 'design', 'screenshots'))
+
+# The notes of the same call, as the language model would have written them.
+NOTES = {
+    'en': {'topic': 'Delivery to the flat on Saturday', 'summary': 'Marko needs somebody at the flat on Saturday morning for the delivery.',
+           'facts': ['The delivery comes between ten and twelve.', 'The code for the gate is 4417, then the bell.'],
+           'todo': ['Be at the flat on Saturday morning.', 'Bring the invoice to be signed.'], 'open': []},
+    'sr': {'topic': 'Dostava u stan u subotu', 'summary': 'Marku treba neko u stanu u subotu ujutru zbog dostave.',
+           'facts': ['Dostava stiže između deset i dvanaest.', 'Šifra za kapiju je 4417, pa zvono.'],
+           'todo': ['Biti u stanu u subotu ujutru.', 'Poneti račun na potpis.'], 'open': []},
+    'ru': {'topic': 'Доставка в квартиру в субботу', 'summary': 'Марко нужно, чтобы кто-то был в квартире в субботу утром во время доставки.',
+           'facts': ['Доставка будет с десяти до двенадцати.', 'Код от калитки 4417, потом звонок.'],
+           'todo': ['Быть в квартире в субботу утром.', 'Взять счёт на подпись.'], 'open': []},
+}
+
 # What was said in the sample call with Marko, as the phone would have written it down:
 # milliseconds from the start, and the sentence. Shown on the call's page and found by the search.
 TALK = {
@@ -194,7 +210,7 @@ def launch():
 
 def shot(name, pause=0.7):
     time.sleep(pause)
-    out = os.path.join(ROOT, 'design', 'screenshots', lang)
+    out = os.path.join(OUT, lang)
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, name + '.png')
     data = screencap()
@@ -329,9 +345,14 @@ def samples():
     marko = [stamp for (_, stamp), sample in zip(files, SAMPLES) if sample[5] == 'Marko'][0]
     text = os.path.join(tmp, 'talk.json')
     with open(text, 'w', encoding='utf-8') as out:
-        json.dump({'v': 1, 'model': 'parakeet-v3', 'lines': [{'t': at, 'd': 4000, 'text': said} for at, said in TALK[lang]]}, out, ensure_ascii=False)
+        json.dump({'v': 1, 'model': 'parakeet-v3', 'lines': [{'t': at, 'd': 4000, 'text': said, 'who': 2 - i % 2} for i, (at, said) in enumerate(TALK[lang])]}, out, ensure_ascii=False)
     sh('mkdir -p %s/.transcripts' % DIR)
     adb('push', text, '%s/.transcripts/%s.json' % (DIR, marko))
+    notes = os.path.join(tmp, 'notes.json')
+    with open(notes, 'w', encoding='utf-8') as out:
+        json.dump({**NOTES[lang], 'v': 1, 'model': 'gemma-4-e2b'}, out, ensure_ascii=False)
+    sh('mkdir -p %s/.notes' % DIR)
+    adb('push', notes, '%s/.notes/%s.json' % (DIR, marko))
     print(sh('ls %s %s/.transcripts' % (DIR, DIR)))
 
 
@@ -347,7 +368,7 @@ def fresh():
     sh('pkill -f "^callrec_helper"')
     sh('settings put global adb_wifi_enabled 0; settings put global development_settings_enabled 0; svc wifi enable')
     sh('cmd statusbar collapse; input keyevent 3')
-    sh('rm -f %s/*.m4a %s/*.aac %s/.transcripts/*.json' % (DIR, DIR, DIR))
+    sh('rm -f %s/*.m4a %s/*.aac %s/.transcripts/*.json %s/.notes/*.json' % (DIR, DIR, DIR, DIR))
     contact(CALLER_NAME, CALLER)
     print(adb('install', apk(), timeout=300).strip())
     sh('settings put global development_settings_enabled 0')
@@ -592,6 +613,11 @@ def status_button():
 
 @phase
 def screens():
+    # The list with nothing in it, as it is right after the setup.
+    sh('rm -f %s/*.m4a %s/*.aac' % (DIR, DIR))
+    home()
+    wait(t('emptyNone'), 40)
+    shot('47-home-empty')
     samples()
     home()
     wait('Anna Weber', 40)
@@ -625,9 +651,11 @@ def screens():
     nodes = ui()
     mark = min((n for n in nodes if n.label == t('textTitle')), key=lambda n: abs(n.y - row.y))
     tap_at(mark.x, mark.y)
-    wait(t('textNote'))
+    wait(t('notesTitle'))
+    shot('45-call-notes')
+    dark('45-call-notes')
+    swipe(-1100)
     shot('45-call-transcript')
-    dark('45-call-transcript')
     back()
     tap(t('close'))
     tap(t('filterIncoming'))
@@ -640,19 +668,19 @@ def screens():
     time.sleep(1)
     sh('input text Mar')
     shot('27-home-search', pause=1.2)
-    tap(t('search'))
+    tap(t('searchClose'))
     tap(t('search'))
     time.sleep(1)
     sh('input text zzz')
     shot('28-home-search-nothing', pause=1.2)
-    tap(t('search'))
+    tap(t('searchClose'))
     # A word that only the transcript has.
     tap(t('search'))
     time.sleep(1)
     sh('input text 4417')
     wait('0:36', 15)
     shot('46-home-search-what-was-said', pause=1.2)
-    tap(t('search'))
+    tap(t('searchClose'))
     long_press(wait('Dental clinic'))
     tap('Marko')
     wait(t('selectedCount', n=2))
@@ -692,6 +720,38 @@ def screens():
     shot('36-settings-undo-the-setup')
     back()
     back()
+
+
+@phase
+def extra():
+    """The same screens with large text and with the phone on its side."""
+    home()
+    sh('settings put system font_scale 1.3')
+    try:
+        time.sleep(3)
+        shot('60-home-large-text')
+        tap(t('settings'))
+        scroll_to(t('stereo'))
+        shot('61-settings-large-text')
+    finally:
+        sh('settings put system font_scale 1.0')
+    time.sleep(3)
+    home()
+    sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1')
+    try:
+        time.sleep(3)
+        shot('62-home-landscape')
+        nodes = ui()
+        row = find('Marko', nodes=nodes)
+        if row:
+            mark = min((n for n in nodes if n.label == t('textTitle')), key=lambda n: abs(n.y - row.y))
+            tap_at(mark.x, mark.y)
+            wait(t('notesTitle'))
+            shot('63-call-landscape')
+            back()
+    finally:
+        sh('settings put system user_rotation 0')
+    time.sleep(2)
 
 
 @phase
