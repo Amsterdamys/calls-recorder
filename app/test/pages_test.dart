@@ -642,6 +642,25 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('the filters move only when animations are allowed', (t) async {
+    for (final removed in [false, true]) {
+      t.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: removed);
+      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+      await t.pump(const Duration(seconds: 1));
+      Color ink() => DefaultTextStyle.of(t.element(find.text('Outgoing'))).style.color!;
+      final before = ink();
+      await t.tap(find.text('Outgoing'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 40));
+      final soon = ink();
+      await t.pump(const Duration(seconds: 1));
+      expect(soon == ink(), removed);
+      expect(ink(), isNot(before));
+      await close(t, model);
+    }
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

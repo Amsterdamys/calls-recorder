@@ -11,6 +11,7 @@ import 'api.dart';
 import 'call_page.dart';
 import 'l10n/l.dart';
 import 'look.dart';
+import 'motion.dart';
 import 'one_line.dart';
 import 'settings.dart';
 import 'setup.dart';
@@ -513,7 +514,9 @@ class _HomePageState extends State<HomePage> {
             ),
             bottomNavigationBar: current == null
                 ? null
-                : PlayerBar(player: player, recording: current!, onClose: closePlayer, onOpen: () => openCall(current!)),
+                : RiseIn(
+                    child: PlayerBar(player: player, recording: current!, onClose: closePlayer, onOpen: () => openCall(current!)),
+                  ),
           ),
         );
       },
@@ -613,7 +616,8 @@ class _Chip extends StatelessWidget {
           height: 48,
           child: Center(
             widthFactor: 1,
-            child: Container(
+            child: AnimatedContainer(
+              duration: moving(context, 150),
               height: 40,
               constraints: const BoxConstraints(minWidth: 48),
               padding: const EdgeInsets.symmetric(horizontal: DirectionChips._side),
@@ -635,8 +639,9 @@ class _Chip extends StatelessWidget {
                   ],
                   SizedBox(
                     width: width,
-                    child: DefaultTextStyle.merge(
-                      style: tt.labelLarge?.copyWith(color: selected ? scheme.onPrimary : scheme.onSurface),
+                    child: AnimatedDefaultTextStyle(
+                      duration: moving(context, 150),
+                      style: tt.labelLarge!.copyWith(color: selected ? scheme.onPrimary : scheme.onSurface),
                       child: OneLine(label),
                     ),
                   ),
@@ -903,29 +908,37 @@ class _Tile extends StatelessWidget {
                             ),
                         ],
                       ),
-                      if (topic.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(_textAt, 1, 14, 2),
-                          child: Text(
-                            topic,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: tt.bodyMedium?.copyWith(color: scheme.onSurface),
-                          ),
+                      // The topic takes the place of the progress when a call has been written down.
+                      Grow(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (topic.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(_textAt, 1, 14, 2),
+                                child: Text(
+                                  topic,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tt.bodyMedium?.copyWith(color: scheme.onSurface),
+                                ),
+                              ),
+                            if (busy != null)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(_textAt, 4, 14, 4),
+                                // The bar goes under the words: beside them it cut off the number.
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(busy!.text, style: soft),
+                                    const SizedBox(height: 5),
+                                    ThinProgress(value: busy!.part, color: tone.strong),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
-                      if (busy != null)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(_textAt, 4, 14, 4),
-                          // The bar goes under the words: beside them it cut off the number.
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(busy!.text, style: soft),
-                              const SizedBox(height: 5),
-                              ThinProgress(value: busy!.part, color: tone.strong),
-                            ],
-                          ),
-                        ),
+                      ),
                     ],
                   ),
                 ),
