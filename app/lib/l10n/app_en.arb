@@ -73,14 +73,7 @@
   "tipProblem": "Not recording",
   "cardOffDetail": "Calls are not being recorded.",
   "turnOn": "Turn on",
-  "cardRecording": "Recording · {time}",
-  "@cardRecording": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "cardRecording": "Recording",
   "cardBothSides": "Both sides are being captured.",
   "cardAudioArriving": "Audio is arriving from the call.",
   "cardStartingTitle": "Starting to record…",

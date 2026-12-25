@@ -217,9 +217,7 @@ class LSr extends L {
   String get turnOn => 'Uključi';
 
   @override
-  String cardRecording(String time) {
-    return 'Snimanje · $time';
-  }
+  String get cardRecording => 'Snimanje';
 
   @override
   String get cardBothSides => 'Snimaju se oba sagovornika.';

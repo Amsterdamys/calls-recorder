@@ -81,6 +81,7 @@ class StatusCard extends StatelessWidget {
     late ({Color bg, Color fg}) kind;
     late IconData icon;
     late String title, detail;
+    String time = '';
     ({String label, VoidCallback? run})? action;
     bool pulse = false;
 
@@ -107,7 +108,8 @@ class StatusCard extends StatelessWidget {
       kind = good;
       icon = Icons.fiber_manual_record_rounded;
       pulse = true;
-      title = l.cardRecording(clock(h.recorded));
+      title = l.cardRecording;
+      time = clock(h.recorded);
       detail = h.session['bothSides'] == true ? l.cardBothSides : l.cardAudioArriving;
     } else if (h.recordingStarting) {
       kind = plain;
@@ -177,9 +179,16 @@ class StatusCard extends StatelessWidget {
                           // recording: there the title is a clock that changes every second.
                           Semantics(
                             liveRegion: !pulse,
-                            child: Text(
-                              title,
-                              style: tt.headlineSmall?.copyWith(color: fg, fontFeatures: const [FontFeature.tabularFigures()]),
+                            // Where the clock does not fit beside the words it goes under them, whole.
+                            child: Wrap(
+                              spacing: 10,
+                              children: [
+                                for (final part in [title, if (time.isNotEmpty) time])
+                                  Text(
+                                    part,
+                                    style: tt.headlineSmall?.copyWith(color: fg, fontFeatures: const [FontFeature.tabularFigures()]),
+                                  ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 6),

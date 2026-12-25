@@ -498,8 +498,8 @@ abstract class L {
   /// No description provided for @cardRecording.
   ///
   /// In en, this message translates to:
-  /// **'Recording · {time}'**
-  String cardRecording(String time);
+  /// **'Recording'**
+  String get cardRecording;
 
   /// No description provided for @cardBothSides.
   ///

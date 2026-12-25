@@ -216,9 +216,7 @@ class LEn extends L {
   String get turnOn => 'Turn on';
 
   @override
-  String cardRecording(String time) {
-    return 'Recording · $time';
-  }
+  String get cardRecording => 'Recording';
 
   @override
   String get cardBothSides => 'Both sides are being captured.';

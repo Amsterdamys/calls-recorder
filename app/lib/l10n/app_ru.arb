@@ -66,7 +66,7 @@
   "tipProblem": "Запись не идёт",
   "cardOffDetail": "Звонки не записываются.",
   "turnOn": "Включить",
-  "cardRecording": "Идёт запись · {time}",
+  "cardRecording": "Идёт запись",
   "cardBothSides": "Записываются оба собеседника.",
   "cardAudioArriving": "Звук звонка поступает.",
   "cardStartingTitle": "Запись начинается…",

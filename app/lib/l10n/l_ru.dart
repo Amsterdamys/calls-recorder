@@ -217,9 +217,7 @@ class LRu extends L {
   String get turnOn => 'Включить';
 
   @override
-  String cardRecording(String time) {
-    return 'Идёт запись · $time';
-  }
+  String get cardRecording => 'Идёт запись';
 
   @override
   String get cardBothSides => 'Записываются оба собеседника.';
