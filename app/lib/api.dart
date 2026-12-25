@@ -42,10 +42,16 @@ class Notes {
   final List<String> facts, todo, open;
   final bool failed;
 
+  static final _empty = RegExp(r'^(none|nothing|n/?a|no|нет|ничего|nema|ništa|nijedan|-|—)?[.!]?$', caseSensitive: false, unicode: true);
+
   static Notes? parse(String? raw) {
     if (raw == null || raw.isEmpty) return null;
     final j = (jsonDecode(raw) as Map).cast<String, dynamic>();
-    List<String> list(String k) => [for (final e in (j[k] as List? ?? const [])) '$e'];
+    // The model sometimes fills an empty part with a word that says it is empty.
+    List<String> list(String k) => [
+      for (final e in (j[k] as List? ?? const []))
+        if (!_empty.hasMatch('$e'.trim())) '$e',
+    ];
     return Notes(
       topic: j['topic'] as String? ?? '',
       summary: j['summary'] as String? ?? '',

@@ -552,6 +552,18 @@ void main() {
     await close(t, model);
   });
 
+  test('a part of the notes that only says "none" is an empty part', () {
+    final n = Notes.parse(jsonEncode({
+      'topic': 'Card',
+      'facts': ['The card is blocked.', 'none.'],
+      'todo': ['None'],
+      'open': ['Нет', 'Nema', 'None of the cards works?'],
+    }))!;
+    expect(n.facts, ['The card is blocked.']);
+    expect(n.todo, isEmpty);
+    expect(n.open, ['None of the cards works?']);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
