@@ -1233,7 +1233,13 @@ class _PlayerBarState extends State<PlayerBar> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   title,
-                                  Text('${dayLabel(r.start, l)}, ${timeLabel(context, r.start)}', style: tt.bodyMedium?.copyWith(color: fg)),
+                                  Wrap(
+                                    spacing: 12,
+                                    children: [
+                                      Text('${dayLabel(r.start, l)}, ${timeLabel(context, r.start)}', style: tt.bodyMedium?.copyWith(color: fg)),
+                                      if (r.name.isNotEmpty && r.number.isNotEmpty) Text(r.number, style: tt.bodyMedium?.copyWith(color: fg)),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ),
