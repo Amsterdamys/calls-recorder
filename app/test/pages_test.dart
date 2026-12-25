@@ -634,6 +634,14 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('on a tablet the top bar begins and ends with the list under it', (t) async {
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m), width: 1000);
+    final row = t.getRect(find.ancestor(of: find.text('Aleksandar Jovanović Petrović (posao)'), matching: find.byType(Material)).first);
+    expect(t.getTopLeft(find.text('Call Recorder')).dx, closeTo(row.left, 12));
+    expect(t.getRect(find.byTooltip('Settings')).right, closeTo(row.right, 16));
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

@@ -97,7 +97,7 @@ class _SetupPageState extends State<SetupPage> {
         final h = widget.model.health;
         if (h == null) {
           return Scaffold(
-            appBar: AppBar(title: Text(l.setupTitle)),
+            appBar: PageBar(title: Text(l.setupTitle)),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
@@ -435,7 +435,7 @@ class _SetupPageState extends State<SetupPage> {
         Widget heading(String text) => Heading(text, padding: const EdgeInsets.fromLTRB(8, 20, 8, 8));
 
         return Scaffold(
-          appBar: AppBar(
+          appBar: PageBar(
             title: Text(l.setupTitle),
             actions: [
               IconButton(tooltip: l.language, icon: const Icon(Icons.translate_rounded), onPressed: () => showLanguagePicker(context, widget.model)),

@@ -46,7 +46,7 @@ class _StatusPageState extends State<StatusPage> {
         final h = widget.model.health;
         if (h == null) {
           return Scaffold(
-            appBar: AppBar(title: Text(l.statusTitle)),
+            appBar: PageBar(title: Text(l.statusTitle)),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
@@ -60,7 +60,7 @@ class _StatusPageState extends State<StatusPage> {
         final allGranted = h.missingExtras.isEmpty;
 
         return Scaffold(
-          appBar: AppBar(title: Text(l.statusTitle)),
+          appBar: PageBar(title: Text(l.statusTitle)),
           body: PageBody(
             child: ListView(
               padding: EdgeInsets.fromLTRB(12, 4, 12, 32 + MediaQuery.paddingOf(context).bottom),

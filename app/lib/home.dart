@@ -459,8 +459,8 @@ class _HomePageState extends State<HomePage> {
 
         final selection = selected.isEmpty
             ? null
-            : AppBar(
-                backgroundColor: scheme.secondaryContainer,
+            : PageBar(
+                color: scheme.secondaryContainer,
                 leading: IconButton(tooltip: l.close, icon: const Icon(Icons.close_rounded), onPressed: () => setState(selected.clear)),
                 title: Text(l.selectedCount(picked.length)),
                 actions: [
@@ -492,7 +492,7 @@ class _HomePageState extends State<HomePage> {
           child: Scaffold(
             appBar:
                 selection ??
-                AppBar(
+                PageBar(
                   title: const Text('Call Recorder'),
                   actions: [
                     if (h != null) StatusButton(health: h, onOpen: openSetup),

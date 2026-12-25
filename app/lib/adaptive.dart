@@ -24,3 +24,26 @@ class PageBody extends StatelessWidget {
     ),
   );
 }
+
+/// The bar at the top, in line with the column of [PageBody] on a wide screen. Its colour
+/// still runs from edge to edge.
+class PageBar extends StatelessWidget implements PreferredSizeWidget {
+  const PageBar({super.key, this.leading, this.title, this.actions, this.color});
+  final Widget? leading, title;
+  final List<Widget>? actions;
+  final Color? color;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = color ?? Theme.of(context).colorScheme.surface;
+    return ColoredBox(
+      color: fill,
+      child: PageBody(
+        child: AppBar(backgroundColor: fill, leading: leading, title: title, actions: actions),
+      ),
+    );
+  }
+}

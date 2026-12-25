@@ -98,7 +98,7 @@ class SettingsPage extends StatelessWidget {
         final h = model.health;
         if (h == null) {
           return Scaffold(
-            appBar: AppBar(title: Text(l.settings)),
+            appBar: PageBar(title: Text(l.settings)),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
@@ -112,7 +112,7 @@ class SettingsPage extends StatelessWidget {
         Widget header(String t) => Heading(t, padding: const EdgeInsets.fromLTRB(20, 20, 20, 8));
 
         return Scaffold(
-          appBar: AppBar(title: Text(l.settings)),
+          appBar: PageBar(title: Text(l.settings)),
           body: PageBody(
             child: ListView(
               padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
