@@ -1254,7 +1254,7 @@ abstract class L {
   /// No description provided for @stereoInfo.
   ///
   /// In en, this message translates to:
-  /// **'A call has two voices: yours and the other person’s.\n\nOff: both voices are mixed together, as you hear them in a call. This suits most people.\n\nOn: each voice is kept apart in the same file. In headphones you hear yourself in one ear and the other person in the other. This helps when both of you talk at the same time, or when one voice is much quieter and you want to make only that one louder in an audio editor. The files are twice as large.\n\nTranscripts are made either way. Applies from the next call.'**
+  /// **'A call has two voices: yours and the other person’s.\n\nOn: each voice is kept apart in the same file. Transcripts are better this way: each voice is written down by itself, with who said what, and less is lost when both talk at once. In headphones you hear yourself in one ear and the other person in the other.\n\nOff: both voices are mixed together, as you hear them in a call. The files are half as large, but a transcript does not say who spoke.\n\nIf you are not sure, leave it on. Applies from the next call.'**
   String get stereoInfo;
 
   /// No description provided for @infoAbout.
@@ -1272,7 +1272,7 @@ abstract class L {
   /// No description provided for @qualityInfo.
   ///
   /// In en, this message translates to:
-  /// **'How much detail of the sound is kept in the file. More detail sounds clearer and takes more space.\n\nSmall: 32 kbit per second, about 14 MB for an hour of calls.\nStandard: 64 kbit per second, about 29 MB for an hour.\nHigh: 96 kbit per second, about 43 MB for an hour.\n\nWith “Separate channels” on, the files are twice as large.\n\nIf you are not sure, keep Standard. The phone line itself limits the sound, so High makes only a small difference. Calls already recorded do not change.'**
+  /// **'How much detail of the sound is kept in the file. More detail sounds clearer and takes more space.\n\nSmall: 32 kbit per second for each voice, about 29 MB for an hour of calls.\nStandard: 64 kbit per second for each voice, about 58 MB for an hour.\nHigh: 96 kbit per second for each voice, about 86 MB for an hour.\n\nWith “Separate channels” off, the files are half as large.\n\nIf you are not sure, keep Standard. The phone line itself limits the sound, so High makes only a small difference. Calls already recorded do not change.'**
   String get qualityInfo;
 
   /// No description provided for @qSmall.
@@ -1604,6 +1604,24 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Transcripts are not set up yet. They are written on this phone by a speech model that is downloaded once.'**
   String get textOff;
+
+  /// No description provided for @textAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe again'**
+  String get textAgain;
+
+  /// No description provided for @textYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get textYou;
+
+  /// No description provided for @textOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other person'**
+  String get textOther;
 
   /// No description provided for @textSetUp.
   ///

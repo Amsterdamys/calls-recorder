@@ -268,8 +268,20 @@ class _CallPageState extends State<CallPage> {
                   children: [
                     ?notesPart(context),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 12, 8, 6),
-                      child: Text(l.textTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                      padding: const EdgeInsets.fromLTRB(8, 4, 0, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(l.textTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                          ),
+                          if (h?.speechReady == true)
+                            IconButton(
+                              tooltip: l.textAgain,
+                              icon: Icon(Icons.refresh_rounded, color: scheme.onSurfaceVariant),
+                              onPressed: ask,
+                            ),
+                        ],
+                      ),
                     ),
                   ],
                 );
@@ -310,7 +322,23 @@ class _CallPageState extends State<CallPage> {
                               ),
                             ),
                           ),
-                          Expanded(child: Text(line.text, style: tt.bodyLarge)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Said once, where the speaker changes.
+                                if (line.who != 0 && (i == 0 || t.lines[i - 1].who != line.who))
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2, bottom: 2),
+                                    child: Text(
+                                      line.who == 1 ? l.textYou : r.titleOr(l.textOther),
+                                      style: tt.labelMedium?.copyWith(color: line.who == 1 ? scheme.onSurface : tone.strong, fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                Text(line.text, style: tt.bodyLarge),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -349,7 +377,7 @@ class _CallPageState extends State<CallPage> {
             child: Text(l.textSetUp),
           );
         }
-      } else if (asked) {
+      } else if (asked || h?.textQueue.contains(r.key) == true) {
         words = l.textQueued;
       } else {
         words = l.textNote;
@@ -403,7 +431,12 @@ class _CallPageState extends State<CallPage> {
                           ),
                           const Spacer(),
                           if (t != null && t.lines.isNotEmpty)
-                            IconButton(tooltip: l.textCopy, color: look.on, icon: const Icon(Icons.copy_rounded), onPressed: () => copy(t.text, l.textCopied)),
+                            IconButton(
+                              tooltip: l.textCopy,
+                              color: look.on,
+                              icon: const Icon(Icons.copy_rounded),
+                              onPressed: () => copy(t.text(l.textYou, r.titleOr(l.textOther)), l.textCopied),
+                            ),
                           IconButton(
                             tooltip: l.menuShare,
                             color: look.on,

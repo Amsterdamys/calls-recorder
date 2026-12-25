@@ -59,9 +59,12 @@ class Notes {
 
 /// One stretch of speech in a transcript: when it starts, how long it is, what was said.
 class TextLine {
-  const TextLine(this.at, this.length, this.text);
+  const TextLine(this.at, this.length, this.text, {this.who = 0});
   final Duration at, length;
   final String text;
+
+  /// Who said it: 1 the owner of the phone, 2 the other person, 0 when the recording does not tell.
+  final int who;
 }
 
 /// What was said in one call. [failed] when the call could not be transcribed.
@@ -75,11 +78,18 @@ class Transcript {
     final j = (jsonDecode(raw) as Map).cast<String, dynamic>();
     return Transcript([
       for (final l in (j['lines'] as List? ?? const []))
-        TextLine(Duration(milliseconds: (l['t'] as num).toInt()), Duration(milliseconds: (l['d'] as num?)?.toInt() ?? 0), l['text'] as String? ?? ''),
+        TextLine(
+          Duration(milliseconds: (l['t'] as num).toInt()),
+          Duration(milliseconds: (l['d'] as num?)?.toInt() ?? 0),
+          l['text'] as String? ?? '',
+          who: (l['who'] as num?)?.toInt() ?? 0,
+        ),
     ], failed: j['failed'] == true);
   }
 
-  String get text => lines.map((l) => l.text).join('\n');
+  /// The whole text for copying, with [you] and [other] before what each of them said.
+  String text(String you, String other) =>
+      [for (final (i, l) in lines.indexed) l.who == 0 || (i > 0 && lines[i - 1].who == l.who) ? l.text : '${l.who == 1 ? you : other}: ${l.text}'].join('\n');
 }
 
 /// What the list shows. A recording whose direction is not known is only under [Direction.all].
@@ -184,6 +194,9 @@ class Health {
 
   /// The key of the call that is being transcribed, empty when none is.
   String get textCurrent => text['current'] as String? ?? '';
+
+  /// The calls that wait for their transcript.
+  List<String> get textQueue => (text['queue'] as List?)?.cast<String>() ?? const [];
   int get textPercent => (((text['progress'] as num?) ?? 0) * 100).round();
 
   /// How far the whole queue of calls is, not only the one being written now.

@@ -37,8 +37,59 @@ object SpeechModel : DownloadedModel(
     override fun onDone(c: Context) = Transcripts.kick(c, now = true)
 }
 
-/** One stretch of speech in a call: when it starts, how long it is, and what was said. */
-class Line(val t: Long, val d: Long, val text: String)
+/**
+ * One stretch of speech in a call: when it starts, how long it is, and what was said. [who] is
+ * [ME] or [OTHER] when the recording keeps the two voices apart, and 0 when it does not.
+ */
+class Line(val t: Long, val d: Long, val text: String, val who: Int = 0) {
+    companion object { const val ME = 1; const val OTHER = 2 }
+}
+
+/** Two voices, each in a channel of its own. */
+object Sides {
+    /**
+     * Whether two channels really hold two different sounds. [a] and [b] are their energies,
+     * [difference] that of one minus the other: nothing when both hold the same mix.
+     */
+    fun apart(a: Double, b: Double, difference: Double) = a + b > 0 && difference > 0.1 * (a + b)
+
+    /**
+     * Whether a stretch heard in one channel was spoken there. A channel also carries a faint
+     * echo of the other person, which is brought up with the rest and would be written down
+     * twice. [own] and [other] are the levels of both channels, window by window ([windowMs] each).
+     */
+    fun spoken(own: FloatArray, other: FloatArray, windowMs: Int): Boolean {
+        var ms = 0
+        for (i in own.indices) if (own[i] > 0.001f && own[i] > other[i] * 0.06f) ms += windowMs
+        return ms >= 200
+    }
+}
+
+/**
+ * When both people talk at once in a mixed recording, the model sometimes writes one sentence
+ * out of a long stretch and drops the rest. Such a stretch is cut where it is quietest and tried again.
+ */
+object Sparse {
+    /** Even slow speech has more than about one word a second. */
+    fun suspicious(words: Int, seconds: Float) = seconds >= 6f && words < seconds * 0.9f
+
+    /** The quietest fifth of a second in the middle part of [sound]. */
+    fun cut(sound: FloatArray, rate: Int): Int {
+        val w = rate / 5
+        var best = sound.size / 2
+        var least = Double.MAX_VALUE
+        var i = (sound.size * 0.3).toInt()
+        while (i + w < sound.size * 0.7) {
+            var e = 0.0
+            for (k in i until i + w) e += sound[k] * sound[k]
+            if (e < least) { least = e; best = i + w / 2 }
+            i += w / 4
+        }
+        return best
+    }
+
+    fun words(lines: List<Line>) = lines.sumOf { l -> l.text.split(' ').count { it.isNotBlank() } }
+}
 
 /** Turns what the model heard in one stretch of speech into sentences, each with its own time. */
 object Lines {
@@ -48,16 +99,16 @@ object Lines {
      * stretch, which begins [startMs] into the call and is [lengthMs] long. A new line starts
      * after a full stop, a question mark or an exclamation mark, and after [maxMs] without one.
      */
-    fun split(tokens: Array<String>, times: FloatArray, startMs: Long, lengthMs: Long, maxMs: Long = 15000): List<Line> {
+    fun split(tokens: Array<String>, times: FloatArray, startMs: Long, lengthMs: Long, maxMs: Long = 15000, who: Int = 0): List<Line> {
         val whole = tokens.joinToString("").trim()
         if (whole.isEmpty()) return emptyList()
-        if (tokens.size != times.size) return listOf(Line(startMs, lengthMs, whole))
+        if (tokens.size != times.size) return listOf(Line(startMs, lengthMs, whole, who))
         val out = ArrayList<Line>()
         val text = StringBuilder()
         var from = -1L
         fun close(until: Long) {
             val line = text.toString().trim()
-            if (line.isNotEmpty()) out += Line(startMs + from, (until - from).coerceAtLeast(300), line)
+            if (line.isNotEmpty()) out += Line(startMs + from, (until - from).coerceAtLeast(300), line, who)
             text.setLength(0); from = -1
         }
         for (i in tokens.indices) {
@@ -192,9 +243,9 @@ object AudioDecoder {
 
     /**
      * Calls [sink] with the sound of [file] piece by piece, until the end or until [alive]
-     * says no. Two channels are mixed into one.
+     * says no. Two channels are mixed into one, or with [apart] handed over side by side.
      */
-    fun decode(file: File, alive: () -> Boolean, sink: (FloatArray, Int) -> Unit) {
+    fun decode(file: File, alive: () -> Boolean, apart: Boolean = false, sink: (Array<FloatArray>, Int) -> Unit) {
         val ex = MediaExtractor()
         var codec: MediaCodec? = null
         try {
@@ -209,7 +260,7 @@ object AudioDecoder {
             var rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             val info = MediaCodec.BufferInfo()
-            val down = Downsampler()
+            val down = Array(if (apart) 2 else 1) { Downsampler() }
             var inputDone = false
             while (alive()) {
                 if (!inputDone) {
@@ -231,12 +282,17 @@ object AudioDecoder {
                     if (info.size > 0) {
                         val pcm = codec.getOutputBuffer(o)!!.order(ByteOrder.nativeOrder()).asShortBuffer()
                         val frames = info.size / 2 / channels
-                        val out = FloatArray(frames * RATE / rate + 2)
+                        val out = Array(down.size) { FloatArray(frames * RATE / rate + 2) }
                         var n = 0
                         for (f in 0 until frames) {
-                            var sum = 0
-                            for (ch in 0 until channels) sum += pcm.get(f * channels + ch)
-                            n = down.push(sum / (channels * 32768f), rate, out, n)
+                            if (apart) {
+                                val at = n
+                                for (side in 0..1) n = down[side].push(pcm.get(f * channels + minOf(side, channels - 1)) / 32768f, rate, out[side], at)
+                            } else {
+                                var sum = 0
+                                for (ch in 0 until channels) sum += pcm.get(f * channels + ch)
+                                n = down[0].push(sum / (channels * 32768f), rate, out[0], n)
+                            }
                         }
                         if (n > 0) sink(out, n)
                     }
@@ -249,6 +305,30 @@ object AudioDecoder {
             try { codec?.release() } catch (_: Throwable) { }
             ex.release()
         }
+    }
+
+    /** Whether [file] keeps the two voices apart, judged by its first three minutes. */
+    fun voicesApart(file: File): Boolean {
+        val ex = MediaExtractor()
+        try {
+            ex.setDataSource(file.absolutePath)
+            if ((0 until ex.trackCount).none { i -> ex.getTrackFormat(i).let { it.containsKey(MediaFormat.KEY_CHANNEL_COUNT) && it.getInteger(MediaFormat.KEY_CHANNEL_COUNT) == 2 } }) return false
+        } finally {
+            ex.release()
+        }
+        var a = 0.0
+        var b = 0.0
+        var difference = 0.0
+        var heard = 0L
+        decode(file, { heard < 180L * RATE }, apart = true) { s, n ->
+            for (i in 0 until n) {
+                val x = s[0][i]
+                val y = s[1][i]
+                a += x * x; b += y * y; difference += (x - y) * (x - y)
+            }
+            heard += n
+        }
+        return Sides.apart(a, b, difference)
     }
 
     /**
@@ -309,43 +389,81 @@ class Recognizer(c: Context) : AutoCloseable {
         )
     }
 
+    /** What is said in [sound], which begins [startMs] into the call. */
+    private fun hear(sound: FloatArray, startMs: Long, who: Int, depth: Int = 0): List<Line> {
+        val stream = rec.createStream()
+        val heard = try {
+            stream.acceptWaveform(sound, AudioDecoder.RATE)
+            rec.decode(stream)
+            val r = rec.getResult(stream)
+            Lines.split(r.tokens, r.timestamps, startMs, AudioDecoder.ms(sound.size.toLong()), who = who)
+        } finally {
+            stream.release()
+        }
+        if (depth > 2 || !Sparse.suspicious(Sparse.words(heard), sound.size.toFloat() / AudioDecoder.RATE)) return heard
+        val cut = Sparse.cut(sound, AudioDecoder.RATE)
+        val again = hear(sound.copyOfRange(0, cut), startMs, who, depth + 1) +
+            hear(sound.copyOfRange(cut, sound.size), startMs + AudioDecoder.ms(cut.toLong()), who, depth + 1)
+        return if (Sparse.words(again) > Sparse.words(heard) * 1.3) again else heard
+    }
+
+    /** One voice, or the mix of both: finds where somebody speaks in it. */
+    private inner class Ear(val who: Int) : AutoCloseable {
+        val vad = Vad(null, vadConfig)
+        private val leveler = Leveler(WINDOW, AudioDecoder.RATE)
+        private val window = FloatArray(WINDOW)
+        /** How loud it was, window by window, before quiet speech was brought up. */
+        var levels = FloatArray(4096)
+        var count = 0
+
+        fun take(samples: FloatArray, from: Int) {
+            System.arraycopy(samples, from, window, 0, WINDOW)
+            var sum = 0f
+            for (v in window) sum += v * v
+            if (count == levels.size) levels = levels.copyOf(count * 2)
+            levels[count++] = Math.sqrt((sum / WINDOW).toDouble()).toFloat()
+            leveler.apply(window)
+            vad.acceptWaveform(window.copyOf())
+        }
+
+        override fun close() = vad.release()
+    }
+
     /**
-     * Writes down what is said in [file]. [progress] gets the milliseconds of sound done so
-     * far. Returns null when [alive] said no before the end.
+     * Writes down what is said in [file]. A recording with separate channels is heard one voice
+     * at a time, so that nothing is lost when both talk at once. [progress] gets the
+     * milliseconds of sound done so far. Returns null when [alive] said no before the end.
      */
     fun transcribe(file: File, alive: () -> Boolean, progress: (Long) -> Unit): List<Line>? {
         val lines = ArrayList<Line>()
-        val vad = Vad(null, vadConfig)
+        val apart = AudioDecoder.voicesApart(file)
+        // The recorder writes the phone's own voice first.
+        val ears = if (apart) listOf(Ear(Line.ME), Ear(Line.OTHER)) else listOf(Ear(0))
         try {
-            val window = FloatArray(WINDOW)
-            val leveler = Leveler(WINDOW, AudioDecoder.RATE)
+            val hold = Array(ears.size) { FloatArray(WINDOW) }
             var fill = 0
             var heard = 0L
             fun drain() {
-                while (!vad.empty()) {
-                    val seg = vad.front()
-                    vad.pop()
+                for ((side, ear) in ears.withIndex()) while (!ear.vad.empty()) {
+                    val seg = ear.vad.front()
+                    ear.vad.pop()
                     if (Tone.isTone(seg.samples)) continue
-                    val stream = rec.createStream()
-                    try {
-                        stream.acceptWaveform(seg.samples, AudioDecoder.RATE)
-                        rec.decode(stream)
-                        val r = rec.getResult(stream)
-                        lines += Lines.split(r.tokens, r.timestamps, AudioDecoder.ms(seg.start.toLong()), AudioDecoder.ms(seg.samples.size.toLong()))
-                    } finally {
-                        stream.release()
+                    if (apart) {
+                        val from = (seg.start / WINDOW).toInt().coerceIn(0, ear.count)
+                        val to = ((seg.start + seg.samples.size) / WINDOW).toInt().coerceIn(from, ear.count)
+                        if (!Sides.spoken(ear.levels.copyOfRange(from, to), ears[1 - side].levels.copyOfRange(from, to), WINDOW * 1000 / AudioDecoder.RATE)) continue
                     }
+                    lines += hear(seg.samples, AudioDecoder.ms(seg.start.toLong()), ear.who)
                 }
             }
-            AudioDecoder.decode(file, alive) { samples, n ->
+            AudioDecoder.decode(file, alive, apart) { samples, n ->
                 var i = 0
                 while (i < n) {
                     val take = minOf(WINDOW - fill, n - i)
-                    System.arraycopy(samples, i, window, fill, take)
+                    for (side in ears.indices) System.arraycopy(samples[side], i, hold[side], fill, take)
                     fill += take; i += take
                     if (fill == WINDOW) {
-                        leveler.apply(window)
-                        vad.acceptWaveform(window.copyOf())
+                        for ((side, ear) in ears.withIndex()) ear.take(hold[side], 0)
                         fill = 0
                         drain()
                     }
@@ -354,11 +472,11 @@ class Recognizer(c: Context) : AutoCloseable {
                 progress(heard * 1000 / AudioDecoder.RATE)
             }
             if (!alive()) return null
-            vad.flush()
+            for (ear in ears) ear.vad.flush()
             drain()
-            return lines
+            return lines.sortedBy { it.t }
         } finally {
-            vad.release()
+            for (ear in ears) ear.close()
         }
     }
 

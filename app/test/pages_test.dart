@@ -762,6 +762,81 @@ void main() {
     });
   }
 
+  testWidgets('opening a transcript does not bring up the player bar of the list, and one that is open stays', (t) async {
+    final model = await show(t, 'en', withText('en'), (m) => HomePage(model: m));
+    await answer(t, () => withText('en'), texts: {'a': 'ok'});
+    await model.refresh();
+    await t.pump();
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(milliseconds: 300));
+      }
+    }
+
+    // From the list to the transcript and back: no bar.
+    await t.tap(find.byTooltip('Transcript'));
+    await settle();
+    expect(find.byType(CallPage), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await settle();
+    expect(find.byType(CallPage), findsNothing);
+    expect(find.byType(PlayerBar), findsNothing);
+
+    // Tapping the recording itself brings the bar, and it is still there after a look at the transcript.
+    await t.tap(find.textContaining('Aleksandar'));
+    await settle();
+    expect(find.byType(PlayerBar), findsOneWidget);
+    await t.tap(find.byTooltip('Transcript').first);
+    await settle();
+    await t.binding.handlePopRoute();
+    await settle();
+    expect(find.byType(PlayerBar), findsOneWidget);
+    await close(t, model);
+  });
+
+  for (final lang in languages.keys) {
+    final l = lookupL(localeFor(lang));
+
+    testWidgets('$lang: a call that was just saved says at once that it is being transcribed, then that notes are written', (t) async {
+      for (final (raw, text, bar) in [
+        (withText(lang, waiting: 1)..['text']['queue'] = ['b'], l.textWorking(0), null),
+        (withText(lang, current: 'b', progress: 0.4)..['text']['queue'] = ['b', 'c'], l.textWorking(40), 0.4),
+        (withText(lang)..['notes'] = notesState('ready', current: 'b'), l.notesWorking, null),
+      ]) {
+        final model = await show(t, lang, raw, (m) => HomePage(model: m), scale: 1.3, width: 320);
+        expect(find.text(text), findsOneWidget, reason: text);
+        expect(t.widgetList<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).first.value, bar);
+        expect(t.takeException(), isNull);
+        await close(t, model);
+      }
+    });
+
+    testWidgets('$lang: a recording with separate channels shows who said what, and can be transcribed again', (t) async {
+      final sent = <MethodCall>[];
+      final raw = withText(lang);
+      final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), recording: Recording(recordings.last)), scale: 1.3, width: 320);
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('callrec'), (call) async {
+        sent.add(call);
+        return switch (call.method) {
+          'state' => jsonEncode(raw),
+          'texts' => '{"c":"ok"}',
+          'transcript' => '{"lines":[{"t":0,"d":900,"text":"Hello.","who":2},{"t":1000,"d":900,"text":"How much is it?","who":1},{"t":2000,"d":900,"text":"Really?","who":1}]}',
+          _ => null,
+        };
+      });
+      await model.refresh();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.text(l.textYou), findsOneWidget);
+      // The other person goes by the name or number of the call: in the player and over the line.
+      expect(find.text('+7 912 345-67-89'), findsNWidgets(2));
+      await t.tap(find.byTooltip(l.textAgain));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(sent.singleWhere((c) => c.method == 'transcribe').arguments, {'key': 'c'});
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+  }
+
   testWidgets('the list shows what a call was about, and the search finds it', (t) async {
     final raw = withText('en')..['notes'] = notesState('ready');
     final model = await show(t, 'en', raw, (m) => HomePage(model: m), scale: 1.3, width: 320);

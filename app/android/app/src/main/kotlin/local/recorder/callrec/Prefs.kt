@@ -10,7 +10,8 @@ object Prefs {
     fun sp(c: Context): SharedPreferences = c.getSharedPreferences("cfg", Context.MODE_PRIVATE)
 
     fun enabled(c: Context) = sp(c).getBoolean("enabled", true)
-    fun stereo(c: Context) = sp(c).getBoolean("stereo", false)
+    /** Each voice in a channel of its own: without it a transcript cannot tell who spoke. */
+    fun stereo(c: Context) = sp(c).getBoolean("stereo", true)
     fun quality(c: Context) = sp(c).getInt("quality", 64)
     fun badge(c: Context) = sp(c).getBoolean("badge", true)
     fun confirmVibe(c: Context) = sp(c).getBoolean("confirmVibe", true)

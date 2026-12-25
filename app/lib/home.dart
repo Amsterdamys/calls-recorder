@@ -193,25 +193,36 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// Opens the page of one call, with its transcript. With [at], it plays from that moment.
+  /// The page has a player of its own; the bar at the bottom of the list is for a recording
+  /// that was started from the list, and stays only when this is the same one.
   Future<void> openCall(Recording r, {Duration? at}) async {
-    try {
-      if (current?.key != r.key) {
-        setState(() => current = r);
-        await player.pause();
-        await player.setFilePath(r.path);
-      }
-      if (at != null) {
-        await player.seek(at);
-        player.play();
-      }
-    } catch (_) {}
-    if (!mounted) return;
+    final own = current?.key != r.key;
+    if (own) setState(() => current = null);
+    // The page opens at once; the sound is ready a moment later.
+    var open = true;
+    Future<void> load() async {
+      try {
+        if (own) {
+          await player.pause();
+          await player.setFilePath(r.path);
+        }
+        if (at != null && open) {
+          await player.seek(at);
+          if (open) player.play();
+        }
+      } catch (_) {}
+    }
+
+    unawaited(load());
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => CallPage(model: model, player: player, recording: r),
       ),
     );
+    open = false;
+    // What was played on that page ends with it.
+    if (own && mounted && current == null) await player.stop();
   }
 
   Future<void> closePlayer() async {
@@ -392,7 +403,7 @@ class _HomePageState extends State<HomePage> {
                   onCopy: r.number.isEmpty ? null : () => copyNumber(r),
                   hasText: model.texts[r.key] == 'ok',
                   topic: model.topics[r.key] ?? '',
-                  working: h != null && h.textCurrent == r.key ? h.textPercent : null,
+                  busy: h == null ? null : rowBusy(h, r.key, l),
                   hits: query.trim().isEmpty ? const [] : (hits[r.key] ?? const []),
                   query: query,
                   onText: () => openCall(r),
@@ -596,6 +607,21 @@ class _Empty extends StatelessWidget {
   }
 }
 
+/// What the phone is doing with one call, for its row. [part] is null while no share is known.
+class RowBusy {
+  const RowBusy(this.text, this.part);
+  final String text;
+  final double? part;
+}
+
+/// From the moment a call is saved its row says what happens to it: first the transcript, then the notes.
+RowBusy? rowBusy(Health h, String key, L l) {
+  if (h.textCurrent == key) return RowBusy(l.textWorking(h.textPercent), h.textPercent == 0 ? null : h.textPercent / 100);
+  if (h.textQueue.contains(key)) return RowBusy(h.textCurrent.isEmpty ? l.textWorking(0) : l.textQueued, h.textCurrent.isEmpty ? null : 0);
+  if (h.notesCurrent == key) return RowBusy(l.notesWorking, null);
+  return null;
+}
+
 class _Tile extends StatelessWidget {
   const _Tile({
     super.key,
@@ -612,7 +638,7 @@ class _Tile extends StatelessWidget {
     required this.onCopy,
     this.hasText = false,
     this.topic = '',
-    this.working,
+    this.busy,
     this.hits = const [],
     this.query = '',
     this.onText,
@@ -621,9 +647,9 @@ class _Tile extends StatelessWidget {
   final Recording r;
   final bool active;
 
-  /// The call has a transcript; [working] is how far the phone is with writing one, in percent.
+  /// The call has a transcript; [busy] is what the phone is doing with the call now.
   final bool hasText;
-  final int? working;
+  final RowBusy? busy;
 
   /// What the call was about, from its notes; empty when it has none.
   final String topic;
@@ -714,13 +740,13 @@ class _Tile extends StatelessWidget {
                         style: tt.bodyMedium?.copyWith(color: scheme.onSurface),
                       ),
                     ),
-                  if (working != null)
+                  if (busy != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 6, bottom: 2),
                       child: Row(
                         children: [
                           Flexible(
-                            child: Text(l.textWorking(working!), maxLines: 1, overflow: TextOverflow.ellipsis, style: soft),
+                            child: Text(busy!.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: soft),
                           ),
                           const SizedBox(width: 10),
                           SizedBox(
@@ -728,7 +754,7 @@ class _Tile extends StatelessWidget {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(2),
                               child: LinearProgressIndicator(
-                                value: working! / 100,
+                                value: busy!.part,
                                 minHeight: 4,
                                 color: tone.strong,
                                 backgroundColor: tone.strong.withValues(alpha: 0.25),

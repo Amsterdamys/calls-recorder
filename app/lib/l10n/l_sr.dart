@@ -663,7 +663,7 @@ class LSr extends L {
 
   @override
   String get stereoInfo =>
-      'U pozivu su dva glasa: vaš i sagovornikov.\n\nIsključeno: oba glasa su pomešana, kao što ih čujete u razgovoru. To odgovara većini ljudi.\n\nUključeno: svaki glas se čuva odvojeno u istom fajlu. U slušalicama sebe čujete u jednom uhu, a sagovornika u drugom. To pomaže kada oboje govorite u isto vreme ili kada je jedan glas mnogo tiši, pa želite da pojačate samo njega u programu za obradu zvuka. Fajlovi su dvostruko veći.\n\nTranskripti se prave u oba slučaja. Važi od sledećeg poziva.';
+      'U pozivu su dva glasa: vaš i sagovornikov.\n\nUključeno: svaki glas se čuva odvojeno u istom fajlu. Transkripti su tako bolji: svaki glas se zapisuje posebno, vidi se ko je šta rekao i manje se gubi kada oboje govore. U slušalicama sebe čujete u jednom uhu, a sagovornika u drugom.\n\nIsključeno: oba glasa su pomešana, kao što ih čujete u razgovoru. Fajlovi su upola manji, ali se u transkriptu ne vidi ko je govorio.\n\nAko niste sigurni, ostavite uključeno. Važi od sledećeg poziva.';
 
   @override
   String infoAbout(String name) {
@@ -675,7 +675,7 @@ class LSr extends L {
 
   @override
   String get qualityInfo =>
-      'Koliko detalja zvuka se čuva u fajlu. Što je više detalja, zvuk je jasniji i zauzima više prostora.\n\nNizak: 32 kbit u sekundi, oko 14 MB za sat razgovora.\nStandardan: 64 kbit u sekundi, oko 29 MB za sat.\nVisok: 96 kbit u sekundi, oko 43 MB za sat.\n\nKada su uključeni „Odvojeni kanali“, fajlovi su dvostruko veći.\n\nAko niste sigurni, ostavite „Standardan“. Zvuk ograničava sama telefonska linija, pa „Visok“ donosi samo malu razliku. Već snimljeni pozivi se ne menjaju.';
+      'Koliko detalja zvuka se čuva u fajlu. Što je više detalja, zvuk je jasniji i zauzima više prostora.\n\nNizak: 32 kbit u sekundi za svaki glas, oko 29 MB za sat razgovora.\nStandardan: 64 kbit u sekundi za svaki glas, oko 58 MB za sat.\nVisok: 96 kbit u sekundi za svaki glas, oko 86 MB za sat.\n\nKada su „Odvojeni kanali“ isključeni, fajlovi su upola manji.\n\nAko niste sigurni, ostavite „Standardan“. Zvuk ograničava sama telefonska linija, pa „Visok“ donosi samo malu razliku. Već snimljeni pozivi se ne menjaju.';
 
   @override
   String get qSmall => 'Nizak';
@@ -876,6 +876,15 @@ class LSr extends L {
   @override
   String get textOff =>
       'Transkripti još nisu podešeni. Pravi ih na ovom telefonu model govora koji se preuzima jednom.';
+
+  @override
+  String get textAgain => 'Transkribuj ponovo';
+
+  @override
+  String get textYou => 'Vi';
+
+  @override
+  String get textOther => 'Sagovornik';
 
   @override
   String get textSetUp => 'Podesi transkripte';

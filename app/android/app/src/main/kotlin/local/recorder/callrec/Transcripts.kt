@@ -57,6 +57,8 @@ object Transcripts {
     private val batch = BatchProgress()
     @Volatile private var left = 0L
     @Volatile private var size = 0L
+    /** The calls that wait for their transcript, the one being written now included. */
+    @Volatile private var queue: List<String> = emptyList()
     @Volatile private var waiting = 0
     @Volatile private var missing = 0
     @Volatile private var unsupported = false
@@ -66,6 +68,7 @@ object Transcripts {
         .put("enabled", enabled(c)).put("model", SpeechModel.json(c)).put("unsupported", unsupported || cfg(c).getBoolean(BROKEN, false))
         .put("current", current).put("progress", progress.toDouble())
         .put("overall", (if (current.isEmpty()) 0f else batch.at(left, size, progress)).toDouble()).put("waiting", waiting).put("missing", missing)
+        .put("queue", JSONArray(queue))
 
     /** The calls that have a transcript, by key: "ok", "empty" when no speech was found, or "failed". */
     fun index(): String {
@@ -115,11 +118,14 @@ object Transcripts {
     /** Recordings that are finished, by key. */
     private fun recordings(): Map<String, File> {
         val now = System.currentTimeMillis()
-        val active = HelperClient.status()?.optJSONObject("session")?.optString("file") ?: ""
+        val status = HelperClient.status()
+        val active = status?.optJSONObject("session")?.optString("file") ?: ""
+        // The recorder has said that this one is finished; of any other new file only its age tells.
+        val saved = status?.optJSONObject("lastResult")?.optString("file") ?: ""
         val out = LinkedHashMap<String, File>()
         for (f in (File(Prefs.DIR).listFiles() ?: emptyArray()).sortedByDescending { it.name }) {
             val key = Backup.keyOf(f.name) ?: continue
-            if (f.absolutePath == active || now - f.lastModified() < 4000) continue
+            if (f.absolutePath != saved && (f.absolutePath == active || now - f.lastModified() < 4000)) continue
             out[key] = f
         }
         return out
@@ -170,6 +176,7 @@ object Transcripts {
         val fresh = if (enabled(c)) all.keys.filter { !file(it).isFile && startOf(it) >= since && it !in asked } else emptyList()
         missing = all.keys.count { !file(it).isFile }
         waiting = asked.size + fresh.size
+        queue = asked + fresh
         left = (asked + fresh).sumOf { all.getValue(it).length() }
         if (!SpeechModel.ready(c) || unsupported || cfg(c).getBoolean(BROKEN, false)) return null
         val key = asked.firstOrNull() ?: fresh.firstOrNull() ?: return null
@@ -204,7 +211,7 @@ object Transcripts {
         try {
             while (true) {
                 // A call needs the processor more than a transcript does.
-                if (inCall(c)) { Thread.sleep(5000); continue }
+                if (inCall(c)) { Thread.sleep(1000); continue }
                 val (key, f) = next(c) ?: return
                 progress = 0f; size = f.length(); current = key
                 val death = afterDeath(cfg(c).getString(TRYING, "")!!, key)
@@ -255,6 +262,7 @@ object Transcripts {
     /** [key] is done, well or not: it leaves the queue and counts in full. */
     private fun finished(key: String) {
         synchronized(wanted) { wanted.remove(key) }
+        queue = queue - key
         progress = 0f
         left = (left - size).coerceAtLeast(0)
         batch.finished(size)
@@ -267,7 +275,7 @@ object Transcripts {
             o.put("failed", true)
         } else {
             val a = JSONArray()
-            for (l in lines) a.put(JSONObject().put("t", l.t).put("d", l.d).put("text", l.text))
+            for (l in lines) a.put(JSONObject().put("t", l.t).put("d", l.d).put("text", l.text).also { if (l.who != 0) it.put("who", l.who) })
             o.put("lines", a)
         }
         dir.mkdirs()

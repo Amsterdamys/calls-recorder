@@ -34,6 +34,22 @@ object NotesText {
     /** A transcript longer than this is read in parts. The model takes about 6000 tokens at a time. */
     const val PART = 9000
 
+    private const val ME = "Me: "
+    private const val OTHER = "Other: "
+
+    /** The lines of a transcript with who says them, where that is known; what one person says in a row is one line. */
+    fun lines(said: List<Pair<Int, String>>): List<String> {
+        if (said.none { it.first != 0 }) return said.map { it.second }
+        val out = ArrayList<String>()
+        var last = 0
+        for ((who, text) in said) {
+            if (who == last && out.isNotEmpty() && out.last().length < 600) out[out.size - 1] = out.last() + " " + text
+            else out += (if (who == Line.ME) ME else OTHER) + text
+            last = who
+        }
+        return out
+    }
+
     /** The parts of a long transcript, cut between lines. */
     fun parts(lines: List<String>, max: Int = PART): List<String> {
         val out = ArrayList<String>()
@@ -48,7 +64,7 @@ object NotesText {
     }
 
     /** Too little was said for notes: a wrong number, a voicemail greeting cut short. */
-    fun tooShort(lines: List<String>) = lines.sumOf { l -> l.split(' ').count { it.isNotBlank() } } < 12
+    fun tooShort(lines: List<String>) = lines.sumOf { l -> l.removePrefix(ME).removePrefix(OTHER).split(' ').count { it.isNotBlank() } } < 12
 
     private val english = setOf("the", "is", "you", "to", "and", "it", "i'm", "i", "a", "of", "that", "for", "yes", "okay", "what", "can", "will")
     private val serbian = setOf("da", "je", "se", "ne", "na", "sam", "što", "šta", "dobro", "hvala", "to", "li", "za", "ja", "ti", "nije", "ću", "može", "su", "kod")
@@ -69,8 +85,11 @@ object NotesText {
     }
 
     fun prompt(transcript: String): String {
-        val lang = language(transcript)?.let { "Write every value in $it." } ?: "Write every value in the language of the call."
-        return """You write short notes about one phone call from its automatic transcript. The transcript has no speaker names and can contain misheard words. $lang
+        val sides = transcript.lineSequence().all { it.startsWith(ME) || it.startsWith(OTHER) }
+        val speakers = if (sides) "Each line begins with who says it: Me is the owner of this phone, Other is the other person. The transcript"
+        else "The transcript has no speaker names and"
+        val lang = language(transcript.replace(Regex("(?m)^(Me|Other): "), ""))?.let { "Write every value in $it." } ?: "Write every value in the language of the call."
+        return """You write short notes about one phone call from its automatic transcript. $speakers can contain misheard words. $lang
 Use only what was said, in plain, correct sentences. Never guess. Keep numbers, times, dates, prices, codes and addresses in the words of the call.
 - topic: what the call was about, at most 8 words.
 - summary: one or two sentences.

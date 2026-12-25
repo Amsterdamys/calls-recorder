@@ -148,6 +148,8 @@ object Notes {
                 current = ""; progress = 0f; size = 0
                 batch.reset()
                 worker = null
+                // It stopped early for a new recording: that one does not wait for the next look around.
+                if (pause) Transcripts.kick(app, now = true)
             }, "callrec-notes").also { it.start() }
         }
     }
@@ -203,7 +205,7 @@ object Notes {
                 val (key, f) = next(c) ?: return
                 progress = 0f; size = f.length(); current = key
                 val lines = JSONObject(f.readText()).optJSONArray("lines")
-                val said = (0 until (lines?.length() ?: 0)).map { lines!!.getJSONObject(it).optString("text") }
+                val said = NotesText.lines((0 until (lines?.length() ?: 0)).map { i -> lines!!.getJSONObject(i).let { it.optInt("who") to it.optString("text") } })
                 if (NotesText.tooShort(said)) { save(key, JSONObject()); finished(key); continue }
                 val gpu = !cfg(c).getBoolean("notesCpu", false)
                 val parts = NotesText.parts(said)

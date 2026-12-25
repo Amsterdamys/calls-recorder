@@ -495,45 +495,48 @@ T = {
         'Vi u jednom uhu, sagovornik u drugom'),
     'stereoInfo': (
         'A call has two voices: yours and the other person’s.\n\n'
-        'Off: both voices are mixed together, as you hear them in a call. This suits most people.\n\n'
-        'On: each voice is kept apart in the same file. In headphones you hear yourself in one ear and the other '
-        'person in the other. This helps when both of you talk at the same time, or when one voice is much quieter '
-        'and you want to make only that one louder in an audio editor. The files are twice as large.\n\n'
-        'Transcripts are made either way. Applies from the next call.',
+        'On: each voice is kept apart in the same file. Transcripts are better this way: each voice is written down by '
+        'itself, with who said what, and less is lost when both talk at once. In headphones you hear yourself in one ear '
+        'and the other person in the other.\n\n'
+        'Off: both voices are mixed together, as you hear them in a call. The files are half as large, but a transcript '
+        'does not say who spoke.\n\n'
+        'If you are not sure, leave it on. Applies from the next call.',
         'В звонке два голоса: ваш и собеседника.\n\n'
-        'Выключено: оба голоса смешаны вместе, как вы слышите их при разговоре. Это подходит большинству.\n\n'
-        'Включено: каждый голос хранится отдельно в том же файле. В наушниках вы слышите себя в одном ухе, а '
-        'собеседника в другом. Это помогает, когда вы говорите одновременно или когда один голос намного тише '
-        'и вы хотите усилить только его в аудиоредакторе. Файлы вдвое больше.\n\n'
-        'Расшифровки делаются в обоих случаях. Применяется со следующего звонка.',
+        'Включено: каждый голос хранится отдельно в том же файле. Так расшифровки лучше: каждый голос записывается '
+        'текстом отдельно, видно, кто что сказал, и меньше теряется, когда говорят оба. В наушниках вы слышите себя в '
+        'одном ухе, а собеседника в другом.\n\n'
+        'Выключено: оба голоса смешаны вместе, как вы слышите их при разговоре. Файлы вдвое меньше, но в расшифровке '
+        'не видно, кто говорил.\n\n'
+        'Если не уверены, оставьте включённым. Применяется со следующего звонка.',
         'U pozivu su dva glasa: vaš i sagovornikov.\n\n'
-        'Isključeno: oba glasa su pomešana, kao što ih čujete u razgovoru. To odgovara većini ljudi.\n\n'
-        'Uključeno: svaki glas se čuva odvojeno u istom fajlu. U slušalicama sebe čujete u jednom uhu, a sagovornika '
-        'u drugom. To pomaže kada oboje govorite u isto vreme ili kada je jedan glas mnogo tiši, pa želite da '
-        'pojačate samo njega u programu za obradu zvuka. Fajlovi su dvostruko veći.\n\n'
-        'Transkripti se prave u oba slučaja. Važi od sledećeg poziva.'),
+        'Uključeno: svaki glas se čuva odvojeno u istom fajlu. Transkripti su tako bolji: svaki glas se zapisuje '
+        'posebno, vidi se ko je šta rekao i manje se gubi kada oboje govore. U slušalicama sebe čujete u jednom uhu, '
+        'a sagovornika u drugom.\n\n'
+        'Isključeno: oba glasa su pomešana, kao što ih čujete u razgovoru. Fajlovi su upola manji, ali se u transkriptu '
+        'ne vidi ko je govorio.\n\n'
+        'Ako niste sigurni, ostavite uključeno. Važi od sledećeg poziva.'),
     'infoAbout': ('What is this: {name}', 'Что это: {name}', 'Šta je ovo: {name}'),
     'quality': ('Quality', 'Качество', 'Kvalitet'),
     'qualityInfo': (
         'How much detail of the sound is kept in the file. More detail sounds clearer and takes more space.\n\n'
-        'Small: 32 kbit per second, about 14 MB for an hour of calls.\n'
-        'Standard: 64 kbit per second, about 29 MB for an hour.\n'
-        'High: 96 kbit per second, about 43 MB for an hour.\n\n'
-        'With “Separate channels” on, the files are twice as large.\n\n'
+        'Small: 32 kbit per second for each voice, about 29 MB for an hour of calls.\n'
+        'Standard: 64 kbit per second for each voice, about 58 MB for an hour.\n'
+        'High: 96 kbit per second for each voice, about 86 MB for an hour.\n\n'
+        'With “Separate channels” off, the files are half as large.\n\n'
         'If you are not sure, keep Standard. The phone line itself limits the sound, so High makes only a small '
         'difference. Calls already recorded do not change.',
         'Сколько подробностей звука сохраняется в файле. Чем их больше, тем чище звук и тем больше места он занимает.\n\n'
-        'Низкое: 32 кбит в секунду, около 14 МБ за час разговора.\n'
-        'Обычное: 64 кбит в секунду, около 29 МБ за час.\n'
-        'Высокое: 96 кбит в секунду, около 43 МБ за час.\n\n'
-        'Если включены «Раздельные каналы», файлы вдвое больше.\n\n'
+        'Низкое: 32 кбит в секунду на каждый голос, около 29 МБ за час разговора.\n'
+        'Обычное: 64 кбит в секунду на каждый голос, около 58 МБ за час.\n'
+        'Высокое: 96 кбит в секунду на каждый голос, около 86 МБ за час.\n\n'
+        'Если «Раздельные каналы» выключены, файлы вдвое меньше.\n\n'
         'Если не уверены, оставьте «Обычное». Звук ограничивает сама телефонная линия, поэтому «Высокое» даёт лишь '
         'небольшую разницу. Уже записанные звонки не меняются.',
         'Koliko detalja zvuka se čuva u fajlu. Što je više detalja, zvuk je jasniji i zauzima više prostora.\n\n'
-        'Nizak: 32 kbit u sekundi, oko 14 MB za sat razgovora.\n'
-        'Standardan: 64 kbit u sekundi, oko 29 MB za sat.\n'
-        'Visok: 96 kbit u sekundi, oko 43 MB za sat.\n\n'
-        'Kada su uključeni „Odvojeni kanali“, fajlovi su dvostruko veći.\n\n'
+        'Nizak: 32 kbit u sekundi za svaki glas, oko 29 MB za sat razgovora.\n'
+        'Standardan: 64 kbit u sekundi za svaki glas, oko 58 MB za sat.\n'
+        'Visok: 96 kbit u sekundi za svaki glas, oko 86 MB za sat.\n\n'
+        'Kada su „Odvojeni kanali“ isključeni, fajlovi su upola manji.\n\n'
         'Ako niste sigurni, ostavite „Standardan“. Zvuk ograničava sama telefonska linija, pa „Visok“ donosi samo malu '
         'razliku. Već snimljeni pozivi se ne menjaju.'),
     'qSmall': ('Small', 'Низкое', 'Nizak'),
@@ -643,6 +646,9 @@ T = {
         'Transcripts are not set up yet. They are written on this phone by a speech model that is downloaded once.',
         'Расшифровки ещё не настроены. Их делает на этом телефоне модель речи, которая скачивается один раз.',
         'Transkripti još nisu podešeni. Pravi ih na ovom telefonu model govora koji se preuzima jednom.'),
+    'textAgain': ('Transcribe again', 'Расшифровать заново', 'Transkribuj ponovo'),
+    'textYou': ('You', 'Вы', 'Vi'),
+    'textOther': ('Other person', 'Собеседник', 'Sagovornik'),
     'textSetUp': ('Set up transcripts', 'Настроить расшифровки', 'Podesi transkripte'),
     'textCopy': ('Copy the transcript', 'Скопировать расшифровку', 'Kopiraj transkript'),
     'textCopied': ('Transcript copied', 'Расшифровка скопирована', 'Transkript je kopiran'),

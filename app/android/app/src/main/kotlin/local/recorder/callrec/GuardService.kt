@@ -102,7 +102,11 @@ class GuardService : Service() {
             Log.w(TAG, "tick", t)
         }
         // A call that has just been saved gets its transcript without the app being opened.
-        try { Transcripts.kick(this); Notes.kick(this) } catch (t: Throwable) { Log.w(TAG, "transcripts", t) }
+        // One that has been saved this moment is taken at once, the rest is looked at now and then.
+        val saved = last?.helper?.optJSONObject("lastResult")?.optLong("endedAt") ?: 0L
+        val fresh = saved != lastSaved
+        lastSaved = saved
+        try { Transcripts.kick(this, now = fresh); Notes.kick(this) } catch (t: Throwable) { Log.w(TAG, "transcripts", t) }
         handler.postDelayed(tickR, delay)
     }
 
@@ -334,6 +338,7 @@ class GuardService : Service() {
 
         @Volatile var running = false
         @Volatile var last: Health.State? = null
+    private var lastSaved = 0L
 
         fun start(c: Context) {
             try {
