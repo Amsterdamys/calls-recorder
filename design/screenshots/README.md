@@ -30,15 +30,18 @@ samples are dated a day earlier, so one language's set can start with "Yesterday
 | `30`–`32` | Status page: top, the audio test passed, permissions opened |
 | `33`–`37` | Settings: top, bottom, "Delete old recordings" list, "Undo the setup", the Transcripts and Storage sections |
 | `40`–`44` | A call: recording notification, REC badge on the call screen, the list during the call, the list after it, "Call recorded" notification |
-| `45`–`46` | Transcripts: the page of a call with what was said, and the search finding a word said in a call |
+| `45`–`46` | The page of a call: its notes, then what was said; and the search finding a word said in a call |
+| `47` | The list before the first recording |
 | `50`–`52` | Not recording (Wi-Fi off and the recorder stopped): the list, the Status page, the warning notification |
 | `53` | The list with recording switched off in Settings |
+| `60`–`61` | Large text (1.3): the list and Settings |
+| `62`–`63` | The phone on its side: the list and the page of a call |
 
-These are version 1.4.2, the "Two tones" look described in `../../DESIGN.md`. A name ending in
-`-dark` is the same screen in the dark theme. `../compare/` puts a few screens of 1.2.0 next to
-the same screen in 1.1.0, both in the look before this one.
+These are version 1.5.3, the "Two tones" look described in `../../DESIGN.md`. A name ending in
+`-dark` is the same screen in the dark theme. `../compare/` puts
+screens of two versions side by side.
 
-The transcript in `45` and `46` is a sample written for the screenshots, in the language of the
+The notes and the transcript in `45` and `46` are a sample written for the screenshots, in the language of the
 run: the speech model is not downloaded during a run, so `37` shows it as not downloaded.
 
 Not here: the download of the speech model and a call being transcribed, states that last a second or two ("Pairing…", "Starting the recorder…"), the warnings
@@ -53,7 +56,7 @@ python3 -I tool/screenshots.py sr
 python3 -I tool/screenshots.py ru
 ```
 
-One run takes about six minutes. It needs the emulator `emulator-5554` (a rootable one: the
+One run takes about ten minutes. It needs the emulator `emulator-5554` (a rootable one: the
 system language is changed with `adb root`) and `ffmpeg`. It reinstalls the app from
 `apk/CallRecorder-<version>.apk`, goes through the first-time setup, and replaces the contents of
 `Recordings/CallRecorder` on the emulator with the samples. Do not point it at a real phone.

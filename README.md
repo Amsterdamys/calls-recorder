@@ -10,7 +10,7 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 ## Download
 
-[apk/CallRecorder-1.5.2.apk](apk/CallRecorder-1.5.2.apk) (36 MB) — open the link and press "Download raw file".
+[apk/CallRecorder-1.5.3.apk](apk/CallRecorder-1.5.3.apk) (36 MB) — open the link and press "Download raw file".
 
 No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
 
@@ -28,7 +28,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.5.2.apk` from the link above and open it.
+1. Download `CallRecorder-1.5.3.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
@@ -133,7 +133,7 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
   - Write notes of calls: topic, summary, facts, to-dos and open questions, written on the phone out of each transcript. The first time it asks to download the language model (2.4 GB, once). "Write notes" does the calls transcribed earlier
   - Back up everything: all recordings with their names, stars, transcripts and notes as one ZIP file, saved where you choose (Downloads, an SD card, a cloud folder)
   - Restore from a backup: adds the calls of such a file to this phone, for example a new one. Nothing that is already there is changed or deleted
-  - Delete old recordings after 30, 90 or 365 days (starred ones are always kept)
+  - Delete old recordings after 30, 90 or 365 days (starred ones are always kept). When there are such recordings already, the app says how many and asks before it deletes them
   - Language: same as the phone, English, Srpski or Русский
   - Undo the setup: how to switch Wireless debugging and Developer options off again
 
