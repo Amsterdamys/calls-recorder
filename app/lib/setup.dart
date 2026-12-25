@@ -132,14 +132,7 @@ class _SetupPageState extends State<SetupPage> {
             );
 
         // The quiet way past a step: a link, never a button.
-        Widget skip(String text, VoidCallback onPressed) => Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
-            onPressed: onPressed,
-            child: Text(text),
-          ),
-        );
+        Widget skip(String text, VoidCallback onPressed) => QuietLink(text, onPressed: onPressed);
 
         // While the page still asks for notifications, that is the one filled button on it.
         final asking = h.perms['notifications'] != true && !active;
@@ -231,11 +224,7 @@ class _SetupPageState extends State<SetupPage> {
               FilledButton.icon(onPressed: () => Api.fix('developerOptions'), icon: const Icon(Icons.open_in_new_rounded, size: 18), label: Text(l.s3Button)),
               const SizedBox(height: 4),
               // On a line of its own, right above the fields that it opens and closes.
-              TextButton(
-                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
-                onPressed: () => setState(() => typeHere = !typeHere),
-                child: Text(typeHere ? l.typeHide : l.typeHere),
-              ),
+              QuietLink(typeHere ? l.typeHide : l.typeHere, onPressed: () => setState(() => typeHere = !typeHere)),
               if (typeHere) ...[
                 Text(l.typeHereHint, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                 const SizedBox(height: 10),
@@ -465,9 +454,12 @@ class _SetupPageState extends State<SetupPage> {
                     steps[SetupStep.keep.index],
                     steps[SetupStep.text.index],
                     steps[SetupStep.notes.index],
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(l.setupLater)),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: QuietLink(l.setupLater, onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst)),
+                      ),
                     ),
                   ] else ...[
                     const SizedBox(height: 12),
@@ -644,8 +636,8 @@ class _StepCard extends StatelessWidget {
               ],
               if (reopen != null)
                 Padding(
-                  padding: const EdgeInsets.only(left: 30),
-                  child: TextButton(onPressed: reopen, child: Text(L.of(context).stepReopen)),
+                  padding: const EdgeInsets.only(left: 42),
+                  child: QuietLink(L.of(context).stepReopen, onPressed: reopen),
                 ),
             ],
           ),

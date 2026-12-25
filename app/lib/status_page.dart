@@ -190,9 +190,12 @@ class _StatusPageState extends State<StatusPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(l.restrictedHint, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(onPressed: () => Api.fix('appSettings'), child: Text(l.openAppSettings)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: QuietLink(l.openAppSettings, onPressed: () => Api.fix('appSettings')),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 16),
