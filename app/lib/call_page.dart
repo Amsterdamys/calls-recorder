@@ -432,34 +432,36 @@ class _CallPageState extends State<CallPage> {
                 bottom: false,
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                            color: look.on,
-                            icon: const BackButtonIcon(),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                          const Spacer(),
-                          if (r.number.isNotEmpty)
+                    PageBody(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                        child: Row(
+                          children: [
                             IconButton(
-                              tooltip: l.menuCall,
+                              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                               color: look.on,
-                              icon: const Icon(Icons.call_rounded),
-                              onPressed: () {
-                                if (widget.player.playing) widget.player.pause();
-                                dialNumber(context, r);
-                              },
+                              icon: const BackButtonIcon(),
+                              onPressed: () => Navigator.pop(context),
                             ),
-                          IconButton(
-                            tooltip: l.menuShare,
-                            color: look.on,
-                            icon: const Icon(Icons.share_rounded),
-                            onPressed: () => SharePlus.instance.share(ShareParams(files: [XFile(r.path)])),
-                          ),
-                        ],
+                            const Spacer(),
+                            if (r.number.isNotEmpty)
+                              IconButton(
+                                tooltip: l.menuCall,
+                                color: look.on,
+                                icon: const Icon(Icons.call_rounded),
+                                onPressed: () {
+                                  if (widget.player.playing) widget.player.pause();
+                                  dialNumber(context, r);
+                                },
+                              ),
+                            IconButton(
+                              tooltip: l.menuShare,
+                              color: look.on,
+                              icon: const Icon(Icons.share_rounded),
+                              onPressed: () => SharePlus.instance.share(ShareParams(files: [XFile(r.path)])),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     PlayerBar(player: widget.player, recording: r, onClose: null),

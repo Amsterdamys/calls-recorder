@@ -687,6 +687,14 @@ void main() {
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
   });
 
+  testWidgets('on a tablet the buttons over a call stand in line with its content', (t) async {
+    final rec = Api.parseRecordings(jsonEncode(recordings)).first;
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => CallPage(model: m, player: AudioPlayer(), recording: rec), width: 1000);
+    expect(t.getRect(find.byTooltip('Back')).left, closeTo((1000 - 640) / 2, 8));
+    expect(t.getRect(find.byTooltip('Share')).right, closeTo((1000 + 640) / 2, 8));
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
