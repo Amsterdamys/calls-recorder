@@ -412,6 +412,103 @@ T = {
     'after90': ('After 90 days', 'Через 90 дней', 'Posle 90 dana'),
     'afterYear': ('After a year', 'Через год', 'Posle godinu dana'),
     'folder': ('Folder', 'Папка', 'Folder'),
+    # ---- backup ----
+    'backupAll': ('Back up everything', 'Сохранить копию всего', 'Napravi rezervnu kopiju'),
+    'backupAllD': (
+        'All recordings, transcripts and stars in one file.',
+        'Все записи, расшифровки и отметки в одном файле.',
+        'Svi snimci, transkripti i zvezdice u jednom fajlu.'),
+    'backupLast': ('Last backup: {date}.', 'Последняя копия: {date}.', 'Poslednja kopija: {date}.'),
+    'backupNever': ('No backup has been made yet.', 'Копия ещё не делалась.', 'Kopija još nije napravljena.'),
+    'backupRunning': ('Saving the backup… {done} of {total}', 'Сохранение копии… {done} из {total}', 'Čuvanje kopije… {done} od {total}'),
+    'backupDone': ('Backup saved. Recordings in it: {n}.', 'Копия сохранена. Записей в ней: {n}.', 'Kopija je sačuvana. Snimaka u njoj: {n}.'),
+    'backupFailed': (
+        'The backup was not saved. Check that there is enough free space and try again.',
+        'Копия не сохранена. Проверьте, хватает ли свободного места, и попробуйте ещё раз.',
+        'Kopija nije sačuvana. Proverite da li ima dovoljno slobodnog prostora i pokušajte ponovo.'),
+    'restore': ('Restore from a backup', 'Восстановить из копии', 'Vrati iz rezervne kopije'),
+    'restoreD': (
+        'Adds the calls from a backup file to this phone. Nothing is deleted.',
+        'Добавляет звонки из файла копии на этот телефон. Ничего не удаляется.',
+        'Dodaje pozive iz fajla kopije na ovaj telefon. Ništa se ne briše.'),
+    'restoreRunning': ('Reading the backup… {done}', 'Чтение копии… {done}', 'Čitanje kopije… {done}'),
+    'restoreDone': (
+        'Recordings added: {added}. Already on this phone: {skipped}.',
+        'Добавлено записей: {added}. Уже были на телефоне: {skipped}.',
+        'Dodato snimaka: {added}. Već na telefonu: {skipped}.'),
+    'restoreNotBackup': (
+        'This file is not a Call Recorder backup. Nothing was changed.',
+        'Этот файл — не копия Call Recorder. Ничего не изменено.',
+        'Ovaj fajl nije rezervna kopija aplikacije Call Recorder. Ništa nije promenjeno.'),
+    'restoreFailed': (
+        'The backup could not be read to the end. What was added before that stays.',
+        'Копию не удалось прочитать до конца. То, что успело добавиться, осталось.',
+        'Kopija nije pročitana do kraja. Ono što je dodato pre toga ostaje.'),
+    # ---- transcripts ----
+    'secText': ('Transcripts', 'Расшифровки', 'Transkripti'),
+    'textOn': ('Transcribe calls', 'Расшифровывать звонки', 'Transkribuj pozive'),
+    'textOnD': ('On this phone, after each call', 'На этом телефоне, после каждого звонка', 'Na ovom telefonu, posle svakog poziva'),
+    'speechModel': ('Speech model', 'Модель речи', 'Model govora'),
+    'speechMissing': ('Not downloaded. {mb} MB, once.', 'Не скачана. {mb} МБ, один раз.', 'Nije preuzet. {mb} MB, jednom.'),
+    'speechDownloading': ('Downloading… {done} of {total} MB', 'Скачивание… {done} из {total} МБ', 'Preuzimanje… {done} od {total} MB'),
+    'speechChecking': ('Checking the files…', 'Проверка файлов…', 'Provera fajlova…'),
+    'speechReady': ('On this phone. Works without the internet.', 'На этом телефоне. Работает без интернета.', 'Na ovom telefonu. Radi bez interneta.'),
+    'speechFailedNetwork': (
+        'The download stopped. Check the connection and try again: it goes on from where it stopped.',
+        'Скачивание остановилось. Проверьте связь и попробуйте ещё раз: оно продолжится с того же места.',
+        'Preuzimanje je stalo. Proverite vezu i pokušajte ponovo: nastavlja se odakle je stalo.'),
+    'speechFailedSpace': (
+        'Not enough free space. The speech model takes 700 MB.',
+        'Не хватает свободного места. Модель речи занимает 700 МБ.',
+        'Nema dovoljno slobodnog prostora. Model govora zauzima 700 MB.'),
+    'speechFailedDamaged': (
+        'The file arrived damaged and was deleted. Try again.',
+        'Файл пришёл повреждённым и был удалён. Попробуйте ещё раз.',
+        'Fajl je stigao oštećen i izbrisan je. Pokušajte ponovo.'),
+    'speechUnsupported': (
+        'This phone cannot run the speech model.',
+        'Этот телефон не может запустить модель речи.',
+        'Ovaj telefon ne može da pokrene model govora.'),
+    'speechAskTitle': ('Download the speech model?', 'Скачать модель речи?', 'Preuzeti model govora?'),
+    'speechAskText': (
+        'Transcripts are written on this phone, and nothing is sent anywhere. For that a speech model is downloaded '
+        'once: {mb} MB, best over Wi-Fi. It understands English, Serbian and Russian. It makes mistakes, more of them '
+        'on a bad line.',
+        'Расшифровки делаются на этом телефоне, и ничего никуда не отправляется. Для этого один раз скачивается '
+        'модель речи: {mb} МБ, лучше по Wi-Fi. Она понимает английский, сербский и русский. Она ошибается, '
+        'и чаще при плохой связи.',
+        'Transkripti se prave na ovom telefonu i ništa se nikuda ne šalje. Za to se jednom preuzima model govora: '
+        '{mb} MB, najbolje preko Wi-Fi mreže. Razume engleski, srpski i ruski. Pravi greške, i to više kada je veza loša.'),
+    'download': ('Download', 'Скачать', 'Preuzmi'),
+    'speechDeleteTitle': ('Delete the speech model?', 'Удалить модель речи?', 'Izbrisati model govora?'),
+    'speechDeleteText': (
+        'New calls will not be transcribed. The transcripts you already have stay.',
+        'Новые звонки не будут расшифровываться. Уже готовые расшифровки останутся.',
+        'Novi pozivi se neće transkribovati. Transkripti koje već imate ostaju.'),
+    'textOlder': ('Calls without a transcript: {n}', 'Звонков без расшифровки: {n}', 'Poziva bez transkripta: {n}'),
+    'textOlderD': ('Calls recorded before transcripts were turned on', 'Звонки, записанные до включения расшифровок', 'Pozivi snimljeni pre uključivanja transkripata'),
+    'textOlderDo': ('Transcribe them', 'Расшифровать', 'Transkribuj'),
+    'textWaiting': ('Transcribing. Calls left: {n}', 'Идёт расшифровка. Осталось звонков: {n}', 'Transkribovanje je u toku. Preostalo poziva: {n}'),
+    'textWorking': ('Transcribing… {percent} %', 'Расшифровка… {percent} %', 'Transkribovanje… {percent} %'),
+    'textTitle': ('Transcript', 'Расшифровка', 'Transkript'),
+    'textNote': (
+        'Transcribed on this phone. It can contain mistakes.',
+        'Расшифровано на этом телефоне. Возможны ошибки.',
+        'Transkribovano na ovom telefonu. Moguće su greške.'),
+    'textNone': ('No speech was found in this call.', 'В этом звонке не найдено речи.', 'U ovom pozivu nije pronađen govor.'),
+    'textFailed': ('This call could not be transcribed.', 'Этот звонок не удалось расшифровать.', 'Ovaj poziv nije mogao da se transkribuje.'),
+    'textRetry': ('Try again', 'Попробовать ещё раз', 'Pokušaj ponovo'),
+    'textDo': ('Transcribe this call', 'Расшифровать этот звонок', 'Transkribuj ovaj poziv'),
+    'textQueued': ('Waiting for its turn…', 'Ждёт своей очереди…', 'Čeka na red…'),
+    'textOff': (
+        'Transcripts are not set up yet. They are written on this phone by a speech model that is downloaded once.',
+        'Расшифровки ещё не настроены. Их делает на этом телефоне модель речи, которая скачивается один раз.',
+        'Transkripti još nisu podešeni. Pravi ih na ovom telefonu model govora koji se preuzima jednom.'),
+    'textSetUp': ('Set up transcripts', 'Настроить расшифровки', 'Podesi transkripte'),
+    'textCopy': ('Copy the transcript', 'Скопировать расшифровку', 'Kopiraj transkript'),
+    'textCopied': ('Transcript copied', 'Расшифровка скопирована', 'Transkript je kopiran'),
+    'searchHintText': ('Name, number or words from a call', 'Имя, номер или слова из звонка', 'Ime, broj ili reči iz poziva'),
+    'backupFileName': ('Call Recorder backup {date}', 'Call Recorder копия {date}', 'Call Recorder kopija {date}'),
     'internalStorage': ('Internal storage', 'Внутренняя память', 'Interna memorija'),
     'secApp': ('App', 'Приложение', 'Aplikacija'),
     'version': ('Version', 'Версия', 'Verzija'),
@@ -497,6 +594,18 @@ META = {
     'cardRecording': {'placeholders': {'time': {'type': 'String'}}},
     'testFailed': {'placeholders': {'detail': {'type': 'String'}}},
     'mbPerMinute': {'placeholders': {'mb': {'type': 'String'}}},
+    'speechMissing': {'placeholders': {'mb': {'type': 'int'}}},
+    'speechAskText': {'placeholders': {'mb': {'type': 'int'}}},
+    'speechDownloading': {'placeholders': {'done': {'type': 'int'}, 'total': {'type': 'int'}}},
+    'textOlder': {'placeholders': {'n': {'type': 'int'}}},
+    'textWaiting': {'placeholders': {'n': {'type': 'int'}}},
+    'textWorking': {'placeholders': {'percent': {'type': 'int'}}},
+    'backupLast': {'placeholders': {'date': {'type': 'String'}}},
+    'backupFileName': {'placeholders': {'date': {'type': 'String'}}},
+    'backupRunning': {'placeholders': {'done': {'type': 'int'}, 'total': {'type': 'int'}}},
+    'backupDone': {'placeholders': {'n': {'type': 'int'}}},
+    'restoreRunning': {'placeholders': {'done': {'type': 'int'}}},
+    'restoreDone': {'placeholders': {'added': {'type': 'int'}, 'skipped': {'type': 'int'}}},
 }
 
 here = os.path.dirname(os.path.abspath(__file__))

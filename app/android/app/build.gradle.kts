@@ -53,6 +53,9 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         variant.packaging.jniLibs.excludes.addAll("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**")
+        // The APK is passed around as a file, so its size counts: the native libraries (the
+        // speech library alone is 29 MB) are compressed inside it and unpacked at install.
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
     }
 }
 
@@ -72,5 +75,9 @@ dependencies {
     implementation("org.conscrypt:conscrypt-android:2.5.3")
     implementation("org.bouncycastle:bcprov-jdk15to18:1.87")
     implementation("org.bouncycastle:bcpkix-jdk15to18:1.87")
+    // Speech recognition for the transcripts, on the phone itself: sherpa-onnx 2.0.4 from its
+    // GitHub release, cut down to the 64-bit ARM libraries (sha256 of the full file:
+    // 1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc).
+    implementation(files("libs/sherpa-onnx-2.0.4-arm64.aar"))
     testImplementation("junit:junit:4.13.2")
 }

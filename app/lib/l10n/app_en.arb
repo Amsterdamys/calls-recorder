@@ -215,6 +215,147 @@
   "after90": "After 90 days",
   "afterYear": "After a year",
   "folder": "Folder",
+  "backupAll": "Back up everything",
+  "backupAllD": "All recordings, transcripts and stars in one file.",
+  "backupLast": "Last backup: {date}.",
+  "@backupLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNever": "No backup has been made yet.",
+  "backupRunning": "Saving the backup… {done} of {total}",
+  "@backupRunning": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupDone": "Backup saved. Recordings in it: {n}.",
+  "@backupDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "backupFailed": "The backup was not saved. Check that there is enough free space and try again.",
+  "restore": "Restore from a backup",
+  "restoreD": "Adds the calls from a backup file to this phone. Nothing is deleted.",
+  "restoreRunning": "Reading the backup… {done}",
+  "@restoreRunning": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreDone": "Recordings added: {added}. Already on this phone: {skipped}.",
+  "@restoreDone": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreNotBackup": "This file is not a Call Recorder backup. Nothing was changed.",
+  "restoreFailed": "The backup could not be read to the end. What was added before that stays.",
+  "secText": "Transcripts",
+  "textOn": "Transcribe calls",
+  "textOnD": "On this phone, after each call",
+  "speechModel": "Speech model",
+  "speechMissing": "Not downloaded. {mb} MB, once.",
+  "@speechMissing": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "speechDownloading": "Downloading… {done} of {total} MB",
+  "@speechDownloading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "speechChecking": "Checking the files…",
+  "speechReady": "On this phone. Works without the internet.",
+  "speechFailedNetwork": "The download stopped. Check the connection and try again: it goes on from where it stopped.",
+  "speechFailedSpace": "Not enough free space. The speech model takes 700 MB.",
+  "speechFailedDamaged": "The file arrived damaged and was deleted. Try again.",
+  "speechUnsupported": "This phone cannot run the speech model.",
+  "speechAskTitle": "Download the speech model?",
+  "speechAskText": "Transcripts are written on this phone, and nothing is sent anywhere. For that a speech model is downloaded once: {mb} MB, best over Wi-Fi. It understands English, Serbian and Russian. It makes mistakes, more of them on a bad line.",
+  "@speechAskText": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "download": "Download",
+  "speechDeleteTitle": "Delete the speech model?",
+  "speechDeleteText": "New calls will not be transcribed. The transcripts you already have stay.",
+  "textOlder": "Calls without a transcript: {n}",
+  "@textOlder": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "textOlderD": "Calls recorded before transcripts were turned on",
+  "textOlderDo": "Transcribe them",
+  "textWaiting": "Transcribing. Calls left: {n}",
+  "@textWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "textWorking": "Transcribing… {percent} %",
+  "@textWorking": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "textTitle": "Transcript",
+  "textNote": "Transcribed on this phone. It can contain mistakes.",
+  "textNone": "No speech was found in this call.",
+  "textFailed": "This call could not be transcribed.",
+  "textRetry": "Try again",
+  "textDo": "Transcribe this call",
+  "textQueued": "Waiting for its turn…",
+  "textOff": "Transcripts are not set up yet. They are written on this phone by a speech model that is downloaded once.",
+  "textSetUp": "Set up transcripts",
+  "textCopy": "Copy the transcript",
+  "textCopied": "Transcript copied",
+  "searchHintText": "Name, number or words from a call",
+  "backupFileName": "Call Recorder backup {date}",
+  "@backupFileName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "internalStorage": "Internal storage",
   "secApp": "App",
   "version": "Version",

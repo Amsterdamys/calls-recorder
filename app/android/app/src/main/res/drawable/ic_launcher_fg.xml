@@ -1,5 +1,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M32,50 L32,58 M43,43 L43,65 M54,36 L54,72 M65,45 L65,63 M76,51 L76,57" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round"/>
+    <!-- The sound of a call in the two tones of the list: cool for the voice that comes in, warm for the one that goes out. -->
+    <path android:pathData="M32,50 L32,58 M54,36 L54,72 M76,51 L76,57" android:strokeColor="#FF8FB6F5" android:strokeWidth="6.5" android:strokeLineCap="round"/>
+    <path android:pathData="M43,43 L43,65 M65,45 L65,63" android:strokeColor="#FFF2B47C" android:strokeWidth="6.5" android:strokeLineCap="round"/>
     <path android:fillColor="#FFFF5A52" android:pathData="M74,37m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0"/>
 </vector>

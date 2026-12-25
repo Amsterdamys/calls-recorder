@@ -5,6 +5,7 @@ import 'adaptive.dart';
 import 'api.dart';
 import 'l10n/l.dart';
 import 'lang.dart';
+import 'look.dart';
 import 'one_line.dart';
 import 'setup.dart';
 import 'status_page.dart';
@@ -64,8 +65,8 @@ class SettingsPage extends StatelessWidget {
         final mb = NumberFormat('0.0', l.localeName).format(quality * (p['stereo'] == true ? 2 : 1) * 60 / 8 / 1000);
 
         Widget header(String t) => Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 6),
-          child: Text(t, style: tt.titleSmall?.copyWith(color: scheme.primary)),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+          child: Text(t, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
         );
 
         return Scaffold(
@@ -75,101 +76,380 @@ class SettingsPage extends StatelessWidget {
               padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
               children: [
                 header(l.sectionRecording),
-                SwitchListTile(title: Text(l.recordCalls), subtitle: Text(l.recordCallsD), value: p['enabled'] != false, onChanged: (v) => set('enabled', v)),
-                ListTile(
-                  title: Text(l.statusTitle),
-                  subtitle: Text(h.armed ? l.tipReady : h.title),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StatusPage(model: model))),
-                ),
-                ListTile(
-                  title: Text(l.setupGuide),
-                  subtitle: Text(l.setupGuideD),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SetupPage(model: model))),
+                Group(
+                  children: [
+                    SwitchListTile(
+                      title: Text(l.recordCalls),
+                      subtitle: Text(l.recordCallsD),
+                      value: p['enabled'] != false,
+                      onChanged: (v) => set('enabled', v),
+                    ),
+                    ListTile(
+                      title: Text(l.statusTitle),
+                      subtitle: Text(h.armed ? l.tipReady : h.title),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StatusPage(model: model))),
+                    ),
+                    ListTile(
+                      title: Text(l.setupGuide),
+                      subtitle: Text(l.setupGuideD),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SetupPage(model: model))),
+                    ),
+                  ],
                 ),
                 header(l.secCalls),
-                SwitchListTile(title: Text(l.vibrate), subtitle: Text(l.vibrateD), value: p['confirmVibe'] != false, onChanged: (v) => set('confirmVibe', v)),
-                SwitchListTile(title: Text(l.badge), subtitle: Text(l.badgeD), value: p['badge'] != false, onChanged: (v) => set('badge', v)),
-                SwitchListTile(
-                  title: Text(l.confirmSaved),
-                  subtitle: Text(l.confirmSavedD),
-                  value: p['savedNotice'] != false,
-                  onChanged: (v) => set('savedNotice', v),
+                Group(
+                  children: [
+                    SwitchListTile(
+                      title: Text(l.vibrate),
+                      subtitle: Text(l.vibrateD),
+                      value: p['confirmVibe'] != false,
+                      onChanged: (v) => set('confirmVibe', v),
+                    ),
+                    SwitchListTile(title: Text(l.badge), subtitle: Text(l.badgeD), value: p['badge'] != false, onChanged: (v) => set('badge', v)),
+                    SwitchListTile(
+                      title: Text(l.confirmSaved),
+                      subtitle: Text(l.confirmSavedD),
+                      value: p['savedNotice'] != false,
+                      onChanged: (v) => set('savedNotice', v),
+                    ),
+                  ],
                 ),
                 header(l.secAudio),
-                SwitchListTile(title: Text(l.stereo), subtitle: Text(l.stereoD), value: p['stereo'] == true, onChanged: (v) => set('stereo', v)),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l.quality, style: tt.bodyLarge),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<int>(
-                          showSelectedIcon: false,
-                          segments: [
-                            ButtonSegment(value: 32, label: OneLine(l.qSmall)),
-                            ButtonSegment(value: 64, label: OneLine(l.qStandard)),
-                            ButtonSegment(value: 96, label: OneLine(l.qHigh)),
+                Group(
+                  children: [
+                    SwitchListTile(title: Text(l.stereo), subtitle: Text(l.stereoD), value: p['stereo'] == true, onChanged: (v) => set('stereo', v)),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.quality, style: Theme.of(context).listTileTheme.titleTextStyle),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<int>(
+                              showSelectedIcon: false,
+                              segments: [
+                                ButtonSegment(value: 32, label: OneLine(l.qSmall)),
+                                ButtonSegment(value: 64, label: OneLine(l.qStandard)),
+                                ButtonSegment(value: 96, label: OneLine(l.qHigh)),
+                              ],
+                              selected: {quality},
+                              onSelectionChanged: (s) => set('quality', s.first),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(l.mbPerMinute(mb), style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                header(l.secText),
+                Group(children: [TextRows(model: model)]),
+                header(l.secStorage),
+                Group(
+                  children: [
+                    BackupRows(model: model),
+                    ListTile(
+                      title: Text(l.deleteOld),
+                      subtitle: Text('${keepChoices[keep] ?? l.never}. ${l.deleteOldD}'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () async {
+                        final v = await pickOne(context, l.deleteOld, keepChoices, keepChoices.containsKey(keep) ? keep : 0);
+                        if (v != null) await set('autoDeleteDays', v);
+                      },
+                    ),
+                    ListTile(
+                      title: Text(l.folder),
+                      subtitle: Text(h.dir.replaceFirst('/storage/emulated/0/', '${l.internalStorage} › ').replaceAll('/', ' › ')),
+                    ),
+                  ],
+                ),
+                header(l.secApp),
+                Group(
+                  children: [
+                    ListTile(
+                      title: Text(l.language),
+                      subtitle: Text(languages[h.lang] ?? l.languageSystem),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => showLanguagePicker(context, model),
+                    ),
+                    ListTile(
+                      title: Text(l.undoSetup),
+                      subtitle: Text(l.undoSetupD),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (c) => AlertDialog(
+                          title: Text(l.undoSetup),
+                          content: Text(l.undoText),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(c), child: Text(l.close)),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.pop(c);
+                                Api.fix('developerOptions');
+                              },
+                              child: Text(l.s3Button),
+                            ),
                           ],
-                          selected: {quality},
-                          onSelectionChanged: (s) => set('quality', s.first),
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(l.mbPerMinute(mb), style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                    ],
-                  ),
-                ),
-                header(l.secStorage),
-                ListTile(
-                  title: Text(l.deleteOld),
-                  subtitle: Text('${keepChoices[keep] ?? l.never}. ${l.deleteOldD}'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () async {
-                    final v = await pickOne(context, l.deleteOld, keepChoices, keepChoices.containsKey(keep) ? keep : 0);
-                    if (v != null) await set('autoDeleteDays', v);
-                  },
-                ),
-                ListTile(title: Text(l.folder), subtitle: Text(h.dir.replaceFirst('/storage/emulated/0/', '${l.internalStorage} › ').replaceAll('/', ' › '))),
-                header(l.secApp),
-                ListTile(
-                  title: Text(l.language),
-                  subtitle: Text(languages[h.lang] ?? l.languageSystem),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => showLanguagePicker(context, model),
-                ),
-                ListTile(
-                  title: Text(l.undoSetup),
-                  subtitle: Text(l.undoSetupD),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => showDialog<void>(
-                    context: context,
-                    builder: (c) => AlertDialog(
-                      title: Text(l.undoSetup),
-                      content: Text(l.undoText),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(c), child: Text(l.close)),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pop(c);
-                            Api.fix('developerOptions');
-                          },
-                          child: Text(l.s3Button),
-                        ),
-                      ],
                     ),
-                  ),
+                    ListTile(title: Text(l.version), subtitle: Text(h.version)),
+                  ],
                 ),
-                ListTile(title: Text(l.version), subtitle: Text(h.version)),
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// "Back up everything" and "Restore from a backup": two rows that show the job while it runs
+/// and say how it ended.
+class BackupRows extends StatefulWidget {
+  const BackupRows({super.key, required this.model});
+  final AppModel model;
+
+  @override
+  State<BackupRows> createState() => _BackupRowsState();
+}
+
+class _BackupRowsState extends State<BackupRows> {
+  bool telling = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.model.addListener(onModel);
+    // A job may have ended while this page was closed.
+    WidgetsBinding.instance.addPostFrameCallback((_) => onModel());
+  }
+
+  @override
+  void dispose() {
+    widget.model.removeListener(onModel);
+    super.dispose();
+  }
+
+  /// Says once how the last backup or restore ended.
+  void onModel() {
+    final r = widget.model.health?.backup['result'];
+    if (r is! Map || telling || !mounted) return;
+    telling = true;
+    final l = L.of(context);
+    final ok = r['ok'] == true;
+    int n(String key) => (r[key] as num?)?.toInt() ?? 0;
+    final text = r['kind'] == 'backup'
+        ? (ok ? l.backupDone(n('count')) : l.backupFailed)
+        : ok
+        ? l.restoreDone(n('added'), n('skipped'))
+        : (r['why'] == 'notBackup' ? l.restoreNotBackup : l.restoreFailed);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 6)));
+    () async {
+      try {
+        await Api.backupSeen();
+        // A restore has added recordings to the list.
+        await widget.model.refresh();
+      } finally {
+        telling = false;
+      }
+    }();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final b = widget.model.health?.backup ?? const <String, dynamic>{};
+    final running = b['running'] as String? ?? '';
+    final done = (b['done'] as num?)?.toInt() ?? 0;
+    final total = (b['total'] as num?)?.toInt() ?? 0;
+    final last = (b['lastMs'] as num?)?.toInt() ?? 0;
+    final now = DateTime.now();
+    Widget busy(String text, double? part) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(text),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: LinearProgressIndicator(value: part, minHeight: 4),
+        ),
+      ],
+    );
+    return Column(
+      children: [
+        ListTile(
+          title: Text(l.backupAll),
+          subtitle: running == 'backup'
+              ? busy(l.backupRunning(done, total), total > 0 ? done / total : null)
+              : Text(
+                  '${l.backupAllD} ${last > 0 ? l.backupLast(DateFormat.yMMMd(l.localeName).format(DateTime.fromMillisecondsSinceEpoch(last))) : l.backupNever}',
+                ),
+          trailing: const Icon(Icons.save_alt_rounded),
+          enabled: running.isEmpty,
+          onTap: () => Api.backupPick('${l.backupFileName(DateFormat('yyyy-MM-dd').format(now))}.zip'),
+        ),
+        ListTile(
+          title: Text(l.restore),
+          subtitle: running == 'restore' ? busy(l.restoreRunning(done), null) : Text(l.restoreD),
+          trailing: const Icon(Icons.settings_backup_restore_rounded),
+          enabled: running.isEmpty,
+          onTap: Api.restorePick,
+        ),
+      ],
+    );
+  }
+}
+
+/// The Transcripts rows: the switch, the speech model with its download, and the calls that
+/// were recorded before transcripts were turned on.
+class TextRows extends StatelessWidget {
+  const TextRows({super.key, required this.model});
+  final AppModel model;
+
+  /// Megabytes of the one-time download, as shown to the user.
+  static int mb(num bytes) => (bytes / 1048576).round();
+
+  /// Asks before a download of this size, then starts it and turns transcripts on.
+  Future<void> download(BuildContext context, int size) async {
+    final l = L.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.speechAskTitle),
+        content: Text(l.speechAskText(size)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(l.download)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await Api.speechStart();
+    await Api.setPref('text', true);
+    await model.refresh();
+  }
+
+  Future<void> remove(BuildContext context) async {
+    final l = L.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.speechDeleteTitle),
+        content: Text(l.speechDeleteText),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(l.delete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await Api.setPref('text', false);
+    await Api.speechDelete();
+    await model.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final h = model.health!;
+    final speech = h.speech;
+    final state = speech['state'] as String? ?? 'missing';
+    final unsupported = h.text['unsupported'] == true;
+    final total = mb((speech['total'] as num?) ?? 0);
+    final done = mb((speech['done'] as num?) ?? 0);
+    final waiting = (h.text['waiting'] as num?)?.toInt() ?? 0;
+    final missing = (h.text['missing'] as num?)?.toInt() ?? 0;
+    final working = h.textCurrent.isNotEmpty;
+
+    Widget busy(String text, double? part) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(text),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: LinearProgressIndicator(value: part, minHeight: 4),
+        ),
+      ],
+    );
+
+    // A button goes under its text, not beside it: beside it a long word in Russian or
+    // Serbian leaves the text no room on a narrow phone.
+    Widget under(Widget text, Widget button) =>
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, const SizedBox(height: 10), button, const SizedBox(height: 4)]);
+
+    final Widget modelRow = switch (state) {
+      'downloading' => ListTile(
+        title: Text(l.speechModel),
+        subtitle: under(
+          busy(l.speechDownloading(done, total), total > 0 ? done / total : null),
+          OutlinedButton(onPressed: Api.speechCancel, child: Text(l.cancel)),
+        ),
+      ),
+      'checking' => ListTile(title: Text(l.speechModel), subtitle: busy(l.speechChecking, null)),
+      'ready' => ListTile(
+        title: Text(l.speechModel),
+        subtitle: Text(unsupported ? l.speechUnsupported : l.speechReady),
+        trailing: IconButton(tooltip: l.delete, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => remove(context)),
+      ),
+      _ => ListTile(
+        title: Text(l.speechModel),
+        subtitle: under(
+          Text(switch (state == 'failed' ? speech['why'] : '') {
+            'network' => l.speechFailedNetwork,
+            'space' => l.speechFailedSpace,
+            'damaged' => l.speechFailedDamaged,
+            _ => l.speechMissing(total),
+          }, style: state == 'failed' ? TextStyle(color: scheme.error) : null),
+          FilledButton(onPressed: () => download(context, total), child: Text(l.download)),
+        ),
+      ),
+    };
+
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l.textOn),
+          subtitle: Text(l.textOnD),
+          value: h.textOn,
+          // Turning it on without the model starts with the question about the download.
+          onChanged: (v) async {
+            if (v && state != 'ready' && state != 'downloading' && state != 'checking') return download(context, total);
+            await Api.setPref('text', v);
+            await model.refresh();
+          },
+        ),
+        modelRow,
+        if (state == 'ready' && !unsupported && (working || waiting > 0))
+          ListTile(title: Text(l.textWaiting(waiting)), subtitle: working ? busy(l.textWorking(h.textPercent), h.textPercent / 100) : null)
+        else if (state == 'ready' && !unsupported && missing > 0)
+          ListTile(
+            title: Text(l.textOlder(missing)),
+            subtitle: under(
+              Text(l.textOlderD),
+              FilledButton(
+                onPressed: () async {
+                  await Api.transcribe('');
+                  await model.refresh();
+                },
+                child: Text(l.textOlderDo),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

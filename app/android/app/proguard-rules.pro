@@ -11,6 +11,9 @@
 -keep class io.github.muntashirakon.adb.** { *; }
 -keep class org.conscrypt.** { *; }
 
+# The speech library: its native code reads and fills these classes by name.
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+
 # Optional parts of the cryptography libraries that Android does not have.
 -dontwarn javax.naming.**
 -dontwarn org.bouncycastle.**

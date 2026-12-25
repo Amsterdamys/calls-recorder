@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:callrec/api.dart';
+import 'package:callrec/call_page.dart';
 import 'package:callrec/home.dart';
 import 'package:callrec/l10n/l.dart';
 import 'package:callrec/lang.dart';
-import 'package:callrec/main.dart';
+import 'package:callrec/look.dart';
 import 'package:callrec/settings.dart';
 import 'package:callrec/setup.dart';
 import 'package:callrec/status_page.dart';
@@ -13,6 +15,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:just_audio/just_audio.dart';
 
 /// What the Android side reports, for one moment of the setup.
 Map<String, dynamic> state({
@@ -305,7 +308,7 @@ void main() {
     expect(find.byTooltip('Play'), findsOneWidget);
     expect(find.byTooltip('Playback speed'), findsOneWidget);
     expect(t.getSize(find.byType(Slider)).height, greaterThanOrEqualTo(48));
-    expect(t.getSize(find.byWidgetPredicate((w) => w is SegmentedButton)).height, greaterThanOrEqualTo(48));
+    expect(t.getSize(find.byType(DirectionChips)).height, greaterThanOrEqualTo(48));
     await close(t, model);
   });
 
@@ -354,16 +357,63 @@ void main() {
     await close(t, model);
   });
 
-  testWidgets('page titles and panel headlines are the large title of the type scale', (t) async {
+  testWidgets('page titles and panel headlines take their size, weight and typeface from the type scale', (t) async {
     // Found on the emulator: a style built from the theme before Flutter fills in its sizes
     // has no size, and the title in the top bar came out at 14.
     final model = await show(t, 'en', state(paired: true, startError: longError, kind: 'wifi'), (m) => HomePage(model: m));
-    for (final title in ['Call Recorder', 'Not recording']) {
+    for (final (title, size) in [('Call Recorder', 22.0), ('Not recording', 26.0)]) {
       final style = t.renderObject<RenderParagraph>(find.text(title)).text.style!;
-      expect(style.fontSize, 22, reason: title);
-      expect(style.fontWeight, FontWeight.w600, reason: title);
+      expect(style.fontSize, size, reason: title);
+      expect(style.fontWeight, FontWeight.w700, reason: title);
+      expect(style.fontFamily, 'Onest', reason: title);
     }
     await close(t, model);
+  });
+
+  testWidgets('the colour of a row is the direction of its call, and the player takes it over', (t) async {
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    final look = Look.of(t.element(find.byType(HomePage)));
+    Color row(String name) => t.widget<Material>(find.ancestor(of: find.text(name), matching: find.byType(Material)).first).color!;
+    expect(row('Aleksandar Jovanović Petrović (posao)'), look.incoming.tint);
+    expect(row('+7 912 345-67-89'), look.outgoing.tint);
+    expect(row('Unknown number'), look.unknown.tint);
+    await t.tap(find.text('+7 912 345-67-89'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(t.widget<Material>(find.descendant(of: find.byType(PlayerBar), matching: find.byType(Material)).first).color, look.outgoing.strong);
+    await close(t, model);
+  });
+
+  test('every text and every mark is readable on its ground in both themes', () {
+    // WCAG contrast: 4.5 for text, 3 for marks and large headlines.
+    double lum(Color c) {
+      double ch(double v) => v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4).toDouble();
+      return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+    }
+
+    double contrast(Color a, Color b) {
+      final x = lum(a), y = lum(b);
+      return (max(x, y) + 0.05) / (min(x, y) + 0.05);
+    }
+
+    for (final b in Brightness.values) {
+      final theme = appTheme(b);
+      final s = theme.colorScheme;
+      final look = theme.extension<Look>()!;
+      for (final tone in [look.incoming, look.outgoing, look.unknown]) {
+        expect(contrast(s.onSurface, tone.tint), greaterThanOrEqualTo(7), reason: '$b name on a row');
+        expect(contrast(Color.alphaBlend(s.onSurface.withValues(alpha: 0.74), tone.tint), tone.tint), greaterThanOrEqualTo(4.5), reason: '$b second line of a row');
+        expect(contrast(look.on, tone.strong), greaterThanOrEqualTo(4.5), reason: '$b player text');
+        expect(contrast(tone.strong, tone.tint), greaterThanOrEqualTo(3), reason: '$b mark on a row');
+      }
+      expect(contrast(look.on, look.ok), greaterThanOrEqualTo(4.5), reason: '$b ready panel');
+      expect(contrast(s.onError, s.error), greaterThanOrEqualTo(4.5), reason: '$b not-recording panel');
+      expect(contrast(s.onSurfaceVariant, s.surface), greaterThanOrEqualTo(4.5), reason: '$b notes on the page');
+      expect(contrast(s.onSurfaceVariant, s.surfaceContainerLow), greaterThanOrEqualTo(4.5), reason: '$b notes on a card');
+      expect(contrast(s.onSurfaceVariant, s.surfaceContainerHigh), greaterThanOrEqualTo(4.5), reason: '$b notes on a neutral panel');
+      expect(contrast(s.error, s.surfaceContainerLow), greaterThanOrEqualTo(4.5), reason: '$b error text on a card');
+      expect(contrast(look.ok, s.surfaceContainerLow), greaterThanOrEqualTo(3), reason: '$b tick on a card');
+      expect(contrast(s.outline, s.surfaceContainerLow), greaterThanOrEqualTo(3), reason: '$b not-checked ring');
+    }
   });
 
   testWidgets('on a tablet the content keeps a readable width', (t) async {
@@ -386,6 +436,203 @@ void main() {
     expect(find.byTooltip('Play'), findsOneWidget);
     expect(find.byTooltip('Close'), findsOneWidget);
     await close(t, model);
+  });
+
+  for (final lang in languages.keys) {
+    testWidgets('$lang: a backup is started from Settings, shown while it runs, and its end is told once', (t) async {
+      final l = lookupL(localeFor(lang));
+      final sent = <MethodCall>[];
+      Map<String, dynamic> raw = state(paired: true, up: true, lang: lang);
+      final model = await show(t, lang, raw, (m) => SettingsPage(model: m), scale: 1.3, width: 320);
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('callrec'), (call) async {
+        sent.add(call);
+        return switch (call.method) { 'state' => jsonEncode(raw), 'recordings' => '[]', _ => null };
+      });
+      expect(find.textContaining(l.backupNever), findsOneWidget);
+      await t.tap(find.text(l.backupAll));
+      await t.pump();
+      final pick = sent.singleWhere((c) => c.method == 'backupPick');
+      expect((pick.arguments as Map)['name'], endsWith('.zip'));
+
+      raw = state(paired: true, up: true, lang: lang)..['backup'] = {'running': 'backup', 'done': 3, 'total': 12, 'lastMs': 0, 'result': null};
+      await model.refresh();
+      await t.pump();
+      expect(find.text(l.backupRunning(3, 12)), findsOneWidget);
+      expect(t.takeException(), isNull);
+
+      raw = state(paired: true, up: true, lang: lang)
+        ..['backup'] = {'running': '', 'done': 12, 'total': 12, 'lastMs': DateTime(2026, 12, 20).millisecondsSinceEpoch, 'result': {'ok': true, 'kind': 'backup', 'count': 12}};
+      await model.refresh();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 800));
+      expect(find.text(l.backupDone(12)), findsOneWidget);
+      expect(sent.where((c) => c.method == 'backupSeen').length, 1);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: after a restore Settings says how many recordings were added, or that the file was not a backup', (t) async {
+      final l = lookupL(localeFor(lang));
+      for (final (result, text) in [
+        ({'ok': true, 'kind': 'restore', 'added': 4, 'skipped': 9}, l.restoreDone(4, 9)),
+        ({'ok': false, 'kind': 'restore', 'why': 'notBackup'}, l.restoreNotBackup),
+        ({'ok': false, 'kind': 'restore', 'why': 'failed'}, l.restoreFailed),
+        ({'ok': false, 'kind': 'backup', 'why': 'failed'}, l.backupFailed),
+      ]) {
+        final raw = state(paired: true, up: true, lang: lang)..['backup'] = {'running': '', 'done': 0, 'total': 0, 'lastMs': 0, 'result': result};
+        final model = await show(t, lang, raw, (m) => SettingsPage(model: m), scale: 1.3, width: 320);
+        await t.pump(const Duration(milliseconds: 800));
+        expect(find.text(text), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await close(t, model);
+      }
+    });
+  }
+
+  /// What the Android side answers once some calls have transcripts.
+  Future<void> answer(WidgetTester t, Map<String, dynamic> Function() raw, {Map<String, String> texts = const {}, List<MethodCall>? sent}) async {
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('callrec'), (call) async {
+      sent?.add(call);
+      return switch (call.method) {
+        'state' => jsonEncode(raw()),
+        'recordings' => jsonEncode(recordings),
+        'texts' => jsonEncode(texts),
+        'transcript' => switch (texts[(call.arguments as Map)['key']]) {
+          'ok' => jsonEncode({
+            'v': 1,
+            'lines': [
+              {'t': 0, 'd': 3000, 'text': 'Hey, it is Marko. Do you have a minute?'},
+              {'t': 9000, 'd': 2000, 'text': 'Sure, go ahead.'},
+              {'t': 36000, 'd': 4000, 'text': 'Bring the invoice, they want it signed.'},
+            ],
+          }),
+          'empty' => jsonEncode({'v': 1, 'lines': []}),
+          'failed' => jsonEncode({'v': 1, 'failed': true}),
+          _ => null,
+        },
+        'searchText' => jsonEncode({
+          'c': [
+            {'t': 36000, 'text': 'Bring the invoice, they want it signed.'},
+          ],
+        }),
+        _ => null,
+      };
+    });
+  }
+
+  Map<String, dynamic> withText(String lang, {String model = 'ready', String current = '', double progress = 0, int waiting = 0, int missing = 0, String why = '', bool on = true}) =>
+      state(paired: true, up: true, lang: lang)
+        ..['text'] = {
+          'enabled': on,
+          'unsupported': false,
+          'current': current,
+          'progress': progress,
+          'waiting': waiting,
+          'missing': missing,
+          'model': {'state': model, 'why': why, 'done': 288 * 1048576, 'total': 671607391},
+        };
+
+  for (final lang in languages.keys) {
+    final l = lookupL(localeFor(lang));
+
+    testWidgets('$lang: a call with a transcript carries its mark, one being written shows how far it is', (t) async {
+      final model = await show(t, lang, withText(lang, current: 'b', progress: 0.4), (m) => HomePage(model: m), scale: 1.3, width: 320);
+      await answer(t, () => withText(lang, current: 'b', progress: 0.4), texts: {'a': 'ok', 'c': 'empty'});
+      await model.refresh();
+      await t.pump();
+      // Only the call with words in it; a call where no speech was found has no mark.
+      expect(find.byTooltip(l.textTitle), findsOneWidget);
+      expect(find.text(l.textWorking(40)), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: the search also finds what was said, and shows the line with its time', (t) async {
+      final model = await show(t, lang, withText(lang), (m) => HomePage(model: m), scale: 1.3, width: 320);
+      await answer(t, () => withText(lang), texts: {'a': 'ok', 'c': 'ok'});
+      await model.refresh();
+      await t.pump();
+      await t.tap(find.byTooltip(l.search));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(l.searchHintText), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'invoice');
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pump(const Duration(milliseconds: 100));
+      // No name or number has "invoice" in it: the call is there because of what was said.
+      expect(find.text('+7 912 345-67-89'), findsOneWidget);
+      expect(find.text(l.unknownNumber), findsNothing);
+      expect(find.text('0:36'), findsOneWidget);
+      expect(find.textContaining('invoice', findRichText: true), findsWidgets);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: the page of a call shows what was said, or says why there is nothing and what to do', (t) async {
+      final rec = Api.parseRecordings(jsonEncode(recordings));
+      Future<void> page(Map<String, dynamic> raw, Map<String, String> texts, String expected, {String? button}) async {
+        final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), recording: rec.first), scale: 1.3, width: 320);
+        await answer(t, () => raw, texts: texts);
+        await model.refresh();
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(milliseconds: 100));
+        expect(find.textContaining(expected), findsWidgets, reason: expected);
+        if (button != null) expect(find.text(button), findsOneWidget, reason: button);
+        expect(t.takeException(), isNull, reason: expected);
+        await close(t, model);
+      }
+
+      await page(withText(lang), {'a': 'ok'}, 'Sure, go ahead.');
+      await page(withText(lang), {'a': 'empty'}, l.textNone);
+      await page(withText(lang), {'a': 'failed'}, l.textFailed, button: l.textRetry);
+      await page(withText(lang), {}, l.textNote, button: l.textDo);
+      await page(withText(lang, current: 'a', progress: 0.62), {}, l.textWorking(62));
+      await page(withText(lang, model: 'missing', on: false), {}, l.textOff, button: l.textSetUp);
+    });
+
+    testWidgets('$lang: Settings shows every state of the speech model and of the queue', (t) async {
+      final states = <(Map<String, dynamic>, String)>[
+        (withText(lang, model: 'missing', on: false), l.speechMissing(640)),
+        (withText(lang, model: 'downloading'), l.speechDownloading(288, 640)),
+        (withText(lang, model: 'checking'), l.speechChecking),
+        (withText(lang), l.speechReady),
+        (withText(lang, missing: 23), l.textOlder(23)),
+        (withText(lang, current: 'a', progress: 0.4, waiting: 5), l.textWaiting(5)),
+        (withText(lang, model: 'failed', why: 'network'), l.speechFailedNetwork),
+        (withText(lang, model: 'failed', why: 'space'), l.speechFailedSpace),
+        (withText(lang, model: 'failed', why: 'damaged'), l.speechFailedDamaged),
+      ];
+      for (final (raw, text) in states) {
+        final model = await show(t, lang, raw, (m) => SettingsPage(model: m), scale: 1.3, width: 320);
+        expect(find.text(text), findsOneWidget, reason: text);
+        expect(t.takeException(), isNull, reason: text);
+        await close(t, model);
+      }
+    });
+  }
+
+  testWidgets('turning transcripts on asks before the download, and only then starts it', (t) async {
+    final sent = <MethodCall>[];
+    final model = await show(t, 'en', withText('en', model: 'missing', on: false), (m) => SettingsPage(model: m));
+    await answer(t, () => withText('en', model: 'missing', on: false), sent: sent);
+    await t.tap(find.text('Transcribe calls'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Download the speech model?'), findsOneWidget);
+    expect(find.textContaining('640 MB'), findsWidgets);
+    expect(sent.where((c) => c.method == 'speechStart' || c.method == 'setPref'), isEmpty);
+    await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Download')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(sent.where((c) => c.method == 'speechStart').length, 1);
+    expect(sent.singleWhere((c) => c.method == 'setPref').arguments, {'key': 'text', 'value': true});
+    await close(t, model);
+  });
+
+  test('a search word marks its letters in the line, whatever their case', () {
+    final spans = markWords('Bring the Invoice, the invoice.', 'invoice', const TextStyle(fontWeight: FontWeight.w700));
+    expect([for (final s in spans) (s as TextSpan).text], ['Bring the ', 'Invoice', ', the ', 'invoice', '.']);
+    expect([for (final s in spans) (s as TextSpan).style != null], [false, true, false, true, false]);
+    expect(markWords('', 'x', null), isEmpty);
+    // Typed without the marks of the letters, as on most keyboards.
+    expect([for (final s in markWords('I ponesi Račun.', 'racun', const TextStyle())) (s as TextSpan).text], ['I ponesi ', 'Račun', '.']);
   });
 
   testWidgets('choosing a language saves it and switches the app at once', (t) async {

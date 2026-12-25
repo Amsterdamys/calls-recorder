@@ -43,6 +43,26 @@ SAMPLES = [
 ]
 STARRED = ['Marko', 'Мария']
 
+# What was said in the sample call with Marko, as the phone would have written it down:
+# milliseconds from the start, and the sentence. Shown on the call's page and found by the search.
+TALK = {
+    'en': [(3000, "Hey, it's Marko. Do you have a minute? It's about Saturday."), (9000, 'Sure, go ahead.'),
+           (12000, 'The delivery comes between ten and twelve, so somebody has to be at the flat.'),
+           (31000, "I can be there. What's the code for the gate?"),
+           (36000, '4417, then the bell. And bring the invoice, they want it signed.'),
+           (48000, 'Okay. Invoice, code 4417, Saturday morning.')],
+    'sr': [(3000, 'Ćao, Marko ovde. Imaš li minut? Radi se o suboti.'), (9000, 'Naravno, reci.'),
+           (12000, 'Dostava stiže između deset i dvanaest, pa neko mora da bude u stanu.'),
+           (31000, 'Mogu ja da budem tamo. Koja je šifra za kapiju?'),
+           (36000, '4417, pa zvono. I ponesi račun, hoće da ga potpišemo.'),
+           (48000, 'Važi. Račun, šifra 4417, subota ujutru.')],
+    'ru': [(3000, 'Привет, это Марко. Есть минута? Я насчёт субботы.'), (9000, 'Конечно, говори.'),
+           (12000, 'Доставка будет с десяти до двенадцати, так что кто-то должен быть в квартире.'),
+           (31000, 'Я могу там быть. Какой код от калитки?'),
+           (36000, '4417, потом звонок. И возьми счёт, его нужно подписать.'),
+           (48000, 'Хорошо. Счёт, код 4417, суббота утром.')],
+}
+
 # Labels of Android's own screens that the run has to tap, per language (Android 15 emulator).
 SYSTEM = {
     'wireless': {'en': 'Wireless debugging', 'sr': 'Bežično otklanjanje grešaka', 'ru': 'Отладка по Wi-Fi'},
@@ -299,7 +319,15 @@ def samples():
     time.sleep(2)
     for f, stamp in files:
         adb('push', f, DIR + '/' + stamp + '.m4a')
-    print(sh('ls %s' % DIR))
+    # The transcript of the call with Marko, in the language of the run. It lies next to the
+    # recordings, so the app shows it without the speech model being downloaded.
+    marko = [stamp for (_, stamp), sample in zip(files, SAMPLES) if sample[5] == 'Marko'][0]
+    text = os.path.join(tmp, 'talk.json')
+    with open(text, 'w', encoding='utf-8') as out:
+        json.dump({'v': 1, 'model': 'parakeet-v3', 'lines': [{'t': at, 'd': 4000, 'text': said} for at, said in TALK[lang]]}, out, ensure_ascii=False)
+    sh('mkdir -p %s/.transcripts' % DIR)
+    adb('push', text, '%s/.transcripts/%s.json' % (DIR, marko))
+    print(sh('ls %s %s/.transcripts' % (DIR, DIR)))
 
 
 def apk():
@@ -314,7 +342,7 @@ def fresh():
     sh('pkill -f "^callrec_helper"')
     sh('settings put global adb_wifi_enabled 0; settings put global development_settings_enabled 0; svc wifi enable')
     sh('cmd statusbar collapse; input keyevent 3')
-    sh('rm -f %s/*.m4a %s/*.aac' % (DIR, DIR))
+    sh('rm -f %s/*.m4a %s/*.aac %s/.transcripts/*.json' % (DIR, DIR, DIR))
     contact(CALLER_NAME, CALLER)
     print(adb('install', apk(), timeout=300).strip())
     sh('settings put global development_settings_enabled 0')
@@ -506,6 +534,16 @@ def pairing():
     shot('16-setup-done-steps')
 
 
+def dark(name, pause=2):
+    """The screen that is open now, once more in the dark theme."""
+    sh('cmd uimode night yes')
+    try:
+        shot(name + '-dark', pause=pause)
+    finally:
+        sh('cmd uimode night no')
+    time.sleep(1.5)
+
+
 def home():
     """Back to the list of recordings, whatever page is open."""
     sh('cmd statusbar collapse')
@@ -549,6 +587,7 @@ def screens():
             back()
     time.sleep(1)
     shot('20-home')
+    dark('20-home')
     row_menu('Anna Weber')
     wait(t('menuShare'))
     shot('21-home-recording-menu')
@@ -565,6 +604,15 @@ def screens():
     shot('24-home-player')
     # While it plays the screen never stands still, and then it cannot be read: pause first.
     tap_at(row.x, row.y)
+    dark('24-home-player')
+    # The page of the call, with what was said in it.
+    nodes = ui()
+    mark = min((n for n in nodes if n.label == t('textTitle')), key=lambda n: abs(n.y - row.y))
+    tap_at(mark.x, mark.y)
+    wait(t('textNote'))
+    shot('45-call-transcript')
+    dark('45-call-transcript')
+    back()
     tap(t('close'))
     tap(t('filterIncoming'))
     shot('25-home-incoming')
@@ -582,6 +630,13 @@ def screens():
     sh('input text zzz')
     shot('28-home-search-nothing', pause=1.2)
     tap(t('search'))
+    # A word that only the transcript has.
+    tap(t('search'))
+    time.sleep(1)
+    sh('input text 4417')
+    wait('0:36', 15)
+    shot('46-home-search-what-was-said', pause=1.2)
+    tap(t('search'))
     long_press(wait('Dental clinic'))
     tap('Marko')
     wait(t('selectedCount', n=2))
@@ -592,6 +647,7 @@ def screens():
     tap_at(n.x, n.y)
     wait(t('testButton'))
     shot('30-status')
+    dark('30-status')
     tap(t('testButton'))
     wait(t('testOk'), 30)
     shot('31-status-test-passed', pause=0.3)
@@ -605,6 +661,9 @@ def screens():
     tap(t('settings'))
     wait(t('recordCalls'))
     shot('33-settings')
+    dark('33-settings')
+    scroll_to(t('speechModel'))
+    shot('37-settings-transcripts')
     swipe(-1600)
     swipe(-1600)
     shot('34-settings-more')
@@ -660,6 +719,8 @@ def problem():
     tap_at(n.x, n.y)
     wait(t('testButton'))
     shot('51-status-not-recording')
+    # The warning notification drops down over the page at about this moment: let it go first.
+    dark('51-status-not-recording', pause=9)
     back()
     wait_title(a('g_alert_wifi'), 120)
     time.sleep(1.5)

@@ -4,13 +4,13 @@ An Android app that records every ordinary phone call automatically, with both v
 
 It runs in the background, shows a status icon so you always know whether the next call will be recorded, and warns you loudly when it will not.
 
-> **Where it was tested.** Recording was tested on one phone: Honor BKQ-N49, Android 17, MagicOS 11 (with version 1.0). The first-time setup of versions 1.1 and 1.2 and their three languages were tested on an Android 15 emulator only. On the Honor, versions 1.1 and 1.2.0 were installed over an earlier build and kept recording; version 1.2.1, the first built with unused code removed, has not been on a real phone yet. It should work on other Android 12+ phones, but some manufacturers block call audio even for the method used here. Make a test call before you rely on it.
+> **Where it was tested.** Recording was tested on one phone: Honor BKQ-N49, Android 17, MagicOS 11 (with version 1.0). The first-time setup of versions 1.1 and 1.2 and their three languages were tested on an Android 15 emulator only. On the Honor, versions 1.1 and 1.2.0 were installed over an earlier build and kept recording; version 1.2.1, the first built with unused code removed, was installed there the same way. Version 1.3.0 (the new look, backup and restore) was run through on the emulator and installed on the Honor over 1.2.1. Version 1.4.0 (transcripts and search) was run on the emulator only; on the Honor only the speed of the speech model was timed. It should work on other Android 12+ phones, but some manufacturers block call audio even for the method used here. Make a test call before you rely on it.
 
 > **Check your local law.** In many places recording a call without the other person's consent is illegal.
 
 ## Download
 
-[apk/CallRecorder-1.2.1.apk](apk/CallRecorder-1.2.1.apk) (23 MB) — open the link and press "Download raw file".
+[apk/CallRecorder-1.4.0.apk](apk/CallRecorder-1.4.0.apk) (23 MB) — open the link and press "Download raw file".
 
 No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
 
@@ -28,7 +28,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.2.1.apk` from the link above and open it.
+1. Download `CallRecorder-1.4.0.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
@@ -103,10 +103,12 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
 ## Using the app
 
 - **Main screen:** the recordings, grouped by day. Tap a recording to play it; the player has a seek bar, 10-second skips and 1× / 1.5× / 2× speed.
-  - **All / Incoming / Outgoing** above the list chooses which calls are shown. The star next to it shows starred recordings only, and the search icon finds a name or number. They work together.
+  - The colour of a row is the direction of the call: blue came in, sand went out, grey when the phone did not say.
+  - **All / Incoming / Outgoing** above the list chooses which calls are shown. The star next to it shows starred recordings only, and the search icon finds a name, a number, or words that were said in a call (for calls that have a transcript). They work together.
   - The menu on each recording has Star, Copy number, Share and Delete.
   - Press and hold a recording to tick several; the bar at the top then stars, shares or deletes all of them.
   - The **status icon** at the top, next to search, says whether calls are being recorded: a green shield when everything is ready, a red warning when not. Tap it for the Status page. A large panel appears on the main screen only during a call and when calls would not be recorded; its button does the thing that helps (for example **Open Wi-Fi settings**).
+- **Page of a call:** the lines button on a recording opens it. The player is at the top; under it is what was said, sentence by sentence, each with its time. Tap a sentence to play from there. The whole text can be copied.
 - **Status page:** the current state at the top, then every condition recording depends on, with a fix button for each, and a "Test call audio now" button.
 - **Setup page:** the setup steps and what to do after them. It stays available under Settings → Setup guide.
 - **Settings:**
@@ -116,11 +118,14 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
   - Confirmation notification after each saved call
   - Separate channels (you in one ear, the other person in the other) or mixed
   - Quality: Small, Standard or High
+  - Transcribe calls: writes down what was said in each call, on the phone itself. The first time it asks to download the speech model (640 MB, once; Wi-Fi is the sensible way). After that a transcript appears a minute or so after each call, and "Transcribe them" does the calls recorded earlier. The model can be deleted again from the same place
+  - Back up everything: all recordings with their names, stars and transcripts as one ZIP file, saved where you choose (Downloads, an SD card, a cloud folder)
+  - Restore from a backup: adds the calls of such a file to this phone, for example a new one. Nothing that is already there is changed or deleted
   - Delete old recordings after 30, 90 or 365 days (starred ones are always kept)
   - Language: same as the phone, English, Srpski or Русский
   - Undo the setup: how to switch Wireless debugging and Developer options off again
 
-Recordings are ordinary `.m4a` files in **Internal storage › Recordings › CallRecorder**, named with the date, time and the contact, for example `2026-05-14 10.30.00 Anna Weber.m4a`.
+Recordings are ordinary `.m4a` files in **Internal storage › Recordings › CallRecorder**, named with the date, time and the contact, for example `2026-05-14 10.30.00 Anna Weber.m4a`. Transcripts are small text files in the hidden folder `.transcripts` next to them.
 
 ## How you know it is recording
 
@@ -143,6 +148,11 @@ The "not recording" warnings have not been triggered in a real call yet, because
 - The automatic start after a restart has not been tested on a real phone yet.
 - Only ordinary phone calls are recorded. WhatsApp, Telegram and other internet calls are not.
 - Whether it survives days in the background on MagicOS has not been tested yet.
+- Transcripts contain mistakes, most of all in names and numbers. On read speech at telephone quality the model got about 9 words in 100 wrong in English, 6 in Russian and 18 in Serbian; real calls are harder. Serbian comes out in Latin script and sometimes with Croatian spellings. English, Serbian and Russian were checked; the model knows 22 more European languages that were not.
+- A transcript does not say who spoke: it is the text of both sides in the order it was said.
+- Beeps and busy signals are left out, but music on hold can come out as words that nobody said.
+- The speech model needs a lot of memory while it works. On a phone that is short of memory Android may close the app in the middle of a transcript; the recorder itself is a separate process and keeps recording, but the status icon is gone until the app is opened. The app notices this: it skips a call it did not survive twice and stops transcribing after three times in a row, until you switch it on again. This was not tried on a real phone yet.
+- Transcribing was timed on one fast phone (a 10-minute call took about a minute). On a slower phone it takes several times longer. It never runs during a call.
 - The APK is signed with a development key. Android may show a warning when installing it, and a later version must be signed with the same key to install over this one.
 
 ## Troubleshooting
@@ -169,9 +179,10 @@ Android gives the real call audio only to system apps. The debugging shell (ADB)
 - **Connection** (`Link.kt`, `Adb.kt`, `Mdns.kt`): pairs with Wireless debugging, finds its port, connects, and runs one short script. The script stops an older helper, gives the app its permissions, and starts the recording helper. Then the connection is closed. After a restart the app turns Wireless debugging on by itself and does the same again.
 - **Recording helper** (`app/android/app/src/main/kotlin/local/recorder/callrec/helper/`): a small process that runs as the shell user, separate from the app. It watches for calls by itself, opens the call audio stream, encodes it to AAC and writes it to disk continuously, so a crash loses seconds and not the call. When the call ends it turns the stream into an `.m4a` file. Because it is a separate process, it keeps recording even if Android kills the app.
   The helper also gives the vibration signals and wakes the app when a call starts, because some phones freeze background apps.
-- **App and helper** (`Wire.kt`): they talk over a port on the phone's own loopback address. Every request carries a token that only the two of them know. The app's "Internet" permission is used for this and for Wireless debugging on the same phone, and for nothing else.
+- **App and helper** (`Wire.kt`): they talk over a port on the phone's own loopback address. Every request carries a token that only the two of them know. The app's "Internet" permission is used for this, for Wireless debugging on the same phone, and for one download when you ask for it: the speech model for transcripts. Recordings and transcripts are never sent anywhere.
 - **Guard service** (`GuardService.kt`): a foreground service in the app. It keeps the helper running, runs a self-check every ten minutes, shows the status icon and the in-call badge, and raises the warnings.
-- **App screens** (`app/lib/`): Flutter. The recordings list and player, the Setup page, the Status page and Settings.
+- **Transcripts** (`Speech.kt`, `Transcripts.kt`): the speech model is NVIDIA Parakeet TDT 0.6b v3, run with the sherpa-onnx library that is built into the app. The model's four files are downloaded from one fixed revision on Hugging Face and each is checked against its SHA-256. A recording is decoded, quiet voices are brought up, a small voice detector (bundled) finds where somebody speaks, stretches that are a plain tone are dropped, and each of the others is turned into sentences with their times. One call at a time, in the background, never during a call.
+- **App screens** (`app/lib/`): Flutter. The recordings list and player, the page of a call, the Setup page, the Status page and Settings.
 - **Languages**: the texts of the screens are in one table, `app/tool/texts.py`, which writes `app/lib/l10n/app_*.arb` (run `python3 tool/texts.py` in `app/` after a change). The texts of notifications and errors are Android resources in `app/android/app/src/main/res/values*/strings.xml`. `lang.dart` and `Lang.kt` choose the language by the same rule. Tests check that every text exists in all three languages and that every page fits on a narrow screen in each of them.
 
 ## Build from source
@@ -195,6 +206,13 @@ cd android
 ./gradlew :app:testDebugUnitTest
 ```
 
+## What it is built with
+
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) with ONNX Runtime runs the speech model (Apache 2.0 and MIT). Its Android library is in `app/android/app/libs/`.
+- [Silero VAD](https://github.com/snakers4/silero-vad) finds where somebody speaks (MIT). It is bundled as `silero_vad.onnx`.
+- NVIDIA Parakeet TDT 0.6b v3 is the speech model (CC BY 4.0). It is not in the app or in this repository; the app downloads it when you turn transcripts on.
+- The typeface is Onest (SIL Open Font License, `app/assets/fonts/OFL.txt`).
+
 ## Repository layout
 
 ```
@@ -205,7 +223,8 @@ app/                 Flutter project
   tool/texts.py      the table those texts are written from
   tool/screenshots.py  takes the screenshots in design/screenshots on an emulator
   android/app/src/main/
-    kotlin/.../      guard service, ADB connection, recordings index
+    kotlin/.../      guard service, ADB connection, recordings index, backup, transcripts
+    libs/            the speech library (sherpa-onnx), arm64 only
     kotlin/.../helper/   the recording helper that runs with shell rights
     res/values/colors.xml   the colours of notifications, the REC badge and the launch screen
 design/              screenshots of every screen in three languages, and before/after pairs

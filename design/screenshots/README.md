@@ -27,14 +27,20 @@ samples are dated a day earlier, so one language's set can start with "Yesterday
 | `18` | Setup step 6, waiting for the test call |
 | `20`–`29` | The list: full, a recording's menu, number copied, delete dialog, player, incoming only, starred only, search, nothing found, several recordings ticked |
 | `30`–`32` | Status page: top, the audio test passed, permissions opened |
-| `33`–`36` | Settings: top, bottom, "Delete old recordings" list, "Undo the setup" |
+| `33`–`37` | Settings: top, bottom, "Delete old recordings" list, "Undo the setup", the Transcripts and Storage sections |
 | `40`–`44` | A call: recording notification, REC badge on the call screen, the list during the call, the list after it, "Call recorded" notification |
+| `45`–`46` | Transcripts: the page of a call with what was said, and the search finding a word said in a call |
 | `50`–`52` | Not recording (Wi-Fi off and the recorder stopped): the list, the Status page, the warning notification |
 | `53` | The list with recording switched off in Settings |
 
-These are version 1.2.1. `../compare/` puts a few screens of 1.2.0 next to the same screen in 1.1.0.
+These are version 1.4.0, the "Two tones" look described in `../../DESIGN.md`. A name ending in
+`-dark` is the same screen in the dark theme. `../compare/` puts a few screens of 1.2.0 next to
+the same screen in 1.1.0, both in the look before this one.
 
-Not here: states that last a second or two ("Pairing…", "Starting the recorder…"), the warnings
+The transcript in `45` and `46` is a sample written for the screenshots, in the language of the
+run: the speech model is not downloaded during a run, so `37` shows it as not downloaded.
+
+Not here: the download of the speech model and a call being transcribed, states that last a second or two ("Pairing…", "Starting the recorder…"), the warnings
 during a call that is not being recorded, and "Pairing is needed again".
 
 ## Taking them again

@@ -77,9 +77,11 @@ class MainActivity : FlutterActivity() {
         "state" -> state()
         "recordings" -> RecordingIndex.list(this).toString()
         "delete" -> RecordingIndex.delete(this, call.argument<String>("path")!!, call.argument<String>("key")!!)
+            .also { if (it) Transcripts.forget(call.argument<String>("key")!!) }
         "star" -> { RecordingIndex.star(this, call.argument<String>("key")!!, call.argument<Boolean>("star")!!); true }
         "setPref" -> {
-            Prefs.set(this, call.argument<String>("key")!!, call.argument<Any>("value"))
+            if (call.argument<String>("key") == "text") Transcripts.setEnabled(this, call.argument<Any>("value") == true)
+            else Prefs.set(this, call.argument<String>("key")!!, call.argument<Any>("value"))
             HelperClient.pushConfig()
             GuardService.start(this)
             true
@@ -96,6 +98,16 @@ class MainActivity : FlutterActivity() {
         "linkStart" -> { Link.startAsync(this); true }
         "lang" -> Lang.current(this)
         "opened" -> { openStart = 0L; true }
+        "backupPick" -> { main.post { pickBackup(true, call.argument<String>("name") ?: "CallRecorder backup.zip") }; true }
+        "restorePick" -> { main.post { pickBackup(false, "") }; true }
+        "backupSeen" -> { BackupJob.seen(); true }
+        "texts" -> Transcripts.index()
+        "transcript" -> Transcripts.read(call.argument<String>("key")!!)
+        "transcribe" -> { Transcripts.request(this, call.argument<String>("key") ?: ""); true }
+        "searchText" -> Transcripts.search(call.argument<String>("query") ?: "")
+        "speechStart" -> { SpeechModel.start(this); true }
+        "speechCancel" -> { SpeechModel.cancel(); true }
+        "speechDelete" -> { SpeechModel.delete(this); true }
         else -> throw IllegalArgumentException(call.method)
     }
 
@@ -112,12 +124,38 @@ class MainActivity : FlutterActivity() {
             .put("link", Link.json(this))
             .put("perms", Health.perms(this))
             .put("prefs", Prefs.json(this))
+            .put("backup", BackupJob.json(this))
+            .put("text", Transcripts.json(this))
             .put("dir", Prefs.DIR)
             .put("lang", Lang.pref(this))
             .put("langNow", Lang.current(this))
             .put("maker", Build.MANUFACTURER.orEmpty().lowercase())
             .put("version", BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")")
             .toString()
+    }
+
+    /** The phone's own dialog: where to save the backup, or which file to read one from. */
+    private fun pickBackup(save: Boolean, name: String) {
+        val intent = if (save) {
+            Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/zip").putExtra(Intent.EXTRA_TITLE, name)
+        } else {
+            // Some file apps do not know a ZIP by its type, so every file can be picked; a file
+            // that is not a backup is refused when it is read.
+            Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+        }
+        try {
+            startActivityForResult(intent.addCategory(Intent.CATEGORY_OPENABLE), if (save) PICK_SAVE else PICK_OPEN)
+        } catch (_: Throwable) {
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        if (requestCode == PICK_SAVE) BackupJob.backup(this, uri)
+        if (requestCode == PICK_OPEN) BackupJob.restore(this, uri)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -152,6 +190,8 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val EXTRA_OPEN = "openStart"
+        private const val PICK_SAVE = 41
+        private const val PICK_OPEN = 42
 
         /** True while the app's own screen is in front. */
         @Volatile var visible = false

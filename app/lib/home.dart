@@ -7,7 +7,9 @@ import 'package:share_plus/share_plus.dart';
 
 import 'adaptive.dart';
 import 'api.dart';
+import 'call_page.dart';
 import 'l10n/l.dart';
+import 'look.dart';
 import 'one_line.dart';
 import 'settings.dart';
 import 'setup.dart';
@@ -33,6 +35,10 @@ class _HomePageState extends State<HomePage> {
   bool starredOnly = false;
   Direction direction = Direction.all;
   String query = '';
+
+  /// The calls in which the words of [query] were said, with the lines that hold them.
+  Map<String, List<TextLine>> hits = const {};
+  Timer? _searching;
 
   /// The keys of the recordings ticked after a long press; empty when nothing is being selected.
   final selected = <String>{};
@@ -146,6 +152,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     model.removeListener(onModel);
+    _searching?.cancel();
     player.dispose();
     searchCtl.dispose();
     super.dispose();
@@ -165,6 +172,45 @@ class _HomePageState extends State<HomePage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.of(context).openFailed)));
       setState(() => current = null);
     }
+  }
+
+  /// The search box changed: names and numbers are matched at once, the transcripts a moment
+  /// later, when the typing has paused.
+  void search(String v) {
+    setState(() {
+      query = v;
+      if (v.trim().isEmpty) hits = const {};
+    });
+    _searching?.cancel();
+    if (v.trim().isEmpty || !model.texts.containsValue('ok')) return;
+    _searching = Timer(const Duration(milliseconds: 250), () async {
+      try {
+        final found = await Api.searchText(v);
+        if (mounted && query == v) setState(() => hits = found);
+      } catch (_) {}
+    });
+  }
+
+  /// Opens the page of one call, with its transcript. With [at], it plays from that moment.
+  Future<void> openCall(Recording r, {Duration? at}) async {
+    try {
+      if (current?.key != r.key) {
+        setState(() => current = r);
+        await player.pause();
+        await player.setFilePath(r.path);
+      }
+      if (at != null) {
+        await player.seek(at);
+        player.play();
+      }
+    } catch (_) {}
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CallPage(model: model, player: player, recording: r),
+      ),
+    );
   }
 
   Future<void> closePlayer() async {
@@ -221,52 +267,49 @@ class _HomePageState extends State<HomePage> {
       listenable: model,
       builder: (context, _) {
         final h = model.health;
-        final items = filterRecordings(model.recordings, direction: direction, starredOnly: starredOnly, query: query);
+        final items = filterRecordings(model.recordings, direction: direction, starredOnly: starredOnly, query: query, said: hits.keys.toSet());
 
         final slivers = <Widget>[
           // Shown only during a call and when calls would not be recorded; otherwise the icon in the bar is enough.
           if (h != null && h.needsPanel)
             SliverToBoxAdapter(
-              child: StatusCard(health: h, onOpen: openSetup, onConnect: openConnect, onChanged: model.refresh),
+              child: StatusCard(
+                health: h,
+                onOpen: openSetup,
+                onConnect: openConnect,
+                onChanged: model.refresh,
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+              ),
             ),
           if (searching)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
                 child: SearchBar(
                   controller: searchCtl,
                   autoFocus: true,
                   elevation: const WidgetStatePropertyAll(0),
-                  hintText: l.searchHint,
+                  hintText: model.texts.containsValue('ok') ? l.searchHintText : l.searchHint,
                   leading: const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.search)),
-                  onChanged: (v) => setState(() => query = v),
+                  onChanged: search,
                 ),
               ),
             ),
           if (model.recordings.isNotEmpty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                padding: const EdgeInsets.fromLTRB(12, 4, 4, 0),
                 child: Row(
                   children: [
                     Expanded(
-                      child: SegmentedButton<Direction>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(value: Direction.all, label: OneLine(l.filterAll)),
-                          ButtonSegment(value: Direction.incoming, label: OneLine(l.filterIncoming)),
-                          ButtonSegment(value: Direction.outgoing, label: OneLine(l.filterOutgoing)),
-                        ],
-                        selected: {direction},
-                        onSelectionChanged: (v) => setState(() => direction = v.first),
-                      ),
+                      child: DirectionChips(value: direction, onChanged: (v) => setState(() => direction = v)),
                     ),
                     const SizedBox(width: 4),
                     IconButton(
                       tooltip: starredOnly ? l.showAll : l.showStarred,
                       isSelected: starredOnly,
                       icon: const Icon(Icons.star_outline_rounded),
-                      selectedIcon: Icon(Icons.star_rounded, color: scheme.tertiary),
+                      selectedIcon: Icon(Icons.star_rounded, color: scheme.onSurface),
                       onPressed: () => setState(() => starredOnly = !starredOnly),
                     ),
                   ],
@@ -305,8 +348,8 @@ class _HomePageState extends State<HomePage> {
                 final e = entries[i];
                 if (e is String) {
                   return Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
-                    child: Text(e, style: tt.titleSmall?.copyWith(color: scheme.primary)),
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 5),
+                    child: Text(e, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
                   );
                 }
                 final r = e as Recording;
@@ -323,6 +366,12 @@ class _HomePageState extends State<HomePage> {
                   onDelete: () => remove(r),
                   onShare: () => SharePlus.instance.share(ShareParams(files: [XFile(r.path)])),
                   onCopy: r.number.isEmpty ? null : () => copyNumber(r),
+                  hasText: model.texts[r.key] == 'ok',
+                  working: h != null && h.textCurrent == r.key ? h.textPercent : null,
+                  hits: query.trim().isEmpty ? const [] : (hits[r.key] ?? const []),
+                  query: query,
+                  onText: () => openCall(r),
+                  onHit: (line) => openCall(r, at: line.at),
                 );
               },
             ),
@@ -364,6 +413,7 @@ class _HomePageState extends State<HomePage> {
                         searching = !searching;
                         if (!searching) {
                           query = '';
+                          hits = const {};
                           searchCtl.clear();
                         }
                       }),
@@ -378,10 +428,94 @@ class _HomePageState extends State<HomePage> {
                 child: CustomScrollView(slivers: slivers),
               ),
             ),
-            bottomNavigationBar: current == null ? null : PlayerBar(player: player, recording: current!, onClose: closePlayer),
+            bottomNavigationBar: current == null
+                ? null
+                : PlayerBar(player: player, recording: current!, onClose: closePlayer, onOpen: () => openCall(current!)),
           ),
         );
       },
+    );
+  }
+}
+
+/// All, Incoming and Outgoing as three chips. The two directions carry the dot of their tone,
+/// so the chips are also the key to the colours of the list.
+class DirectionChips extends StatelessWidget {
+  const DirectionChips({super.key, required this.value, required this.onChanged});
+  final Direction value;
+  final ValueChanged<Direction> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final look = Look.of(context);
+    Widget chip(Direction d, String label, [Color? dot]) => Flexible(
+      child: _Chip(label: label, dot: dot, selected: value == d, onTap: () => onChanged(d)),
+    );
+    return Row(
+      children: [
+        chip(Direction.all, l.filterAll),
+        const SizedBox(width: 6),
+        chip(Direction.incoming, l.filterIncoming, look.incoming.strong),
+        const SizedBox(width: 6),
+        chip(Direction.outgoing, l.filterOutgoing, look.outgoing.strong),
+      ],
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.selected, required this.onTap, this.dot});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color? dot;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        // The chip is 40 high to the eye and 48 to the finger.
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              decoration: ShapeDecoration(
+                color: selected ? scheme.primary : scheme.surfaceContainerLow,
+                shape: StadiumBorder(side: selected ? BorderSide.none : BorderSide(color: scheme.outlineVariant)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (dot != null) ...[
+                    Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: DefaultTextStyle.merge(
+                      style: tt.labelLarge?.copyWith(color: selected ? scheme.onPrimary : scheme.onSurface),
+                      child: OneLine(label),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -414,7 +548,7 @@ class _Empty extends StatelessWidget {
                 : filtered
                 ? l.emptyNoMatch
                 : l.emptyNone,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 6),
           Text(
@@ -428,7 +562,7 @@ class _Empty extends StatelessWidget {
                 ? l.emptyNoAccessHint
                 : l.emptyHint,
             textAlign: TextAlign.center,
-            style: TextStyle(color: scheme.onSurfaceVariant, height: 1.4),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -450,9 +584,25 @@ class _Tile extends StatelessWidget {
     required this.onDelete,
     required this.onShare,
     required this.onCopy,
+    this.hasText = false,
+    this.working,
+    this.hits = const [],
+    this.query = '',
+    this.onText,
+    this.onHit,
   });
   final Recording r;
   final bool active;
+
+  /// The call has a transcript; [working] is how far the phone is with writing one, in percent.
+  final bool hasText;
+  final int? working;
+
+  /// The lines of the transcript that hold the words searched for.
+  final List<TextLine> hits;
+  final String query;
+  final VoidCallback? onText;
+  final ValueChanged<TextLine>? onHit;
 
   /// [selecting] is true while any recording is ticked; [selected] when this one is.
   final bool selecting, selected;
@@ -465,66 +615,174 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final l = L.of(context);
+    final look = Look.of(context);
+    // The colour of the row is the direction of the call: cool came in, warm went out.
+    final tone = look.tone(r);
     final dirIcon = r.incoming ? Icons.call_received_rounded : (r.outgoing ? Icons.call_made_rounded : Icons.call_rounded);
+    final soft = tt.bodySmall?.copyWith(color: scheme.onSurface.withValues(alpha: 0.74), fontFeatures: const [FontFeature.tabularFigures()]);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.fromLTRB(12, 3, 12, 3),
       child: Material(
-        color: selected ? scheme.secondaryContainer : (active ? scheme.secondaryContainer.withValues(alpha: 0.6) : Colors.transparent),
-        borderRadius: BorderRadius.circular(20),
+        color: tone.tint,
+        // The row being played is outlined in its own tone, a ticked row in ink.
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(rowRadius),
+          side: selected
+              ? BorderSide(color: scheme.onSurface, width: 2.5)
+              : active
+              ? BorderSide(color: tone.strong, width: 2.5)
+              : BorderSide.none,
+        ),
         clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          contentPadding: const EdgeInsets.only(left: 12, right: 4),
-          onTap: onTap,
-          onLongPress: onLongPress,
-          selected: selected,
-          leading: CircleAvatar(
-            radius: 22,
-            backgroundColor: selected || active ? scheme.primary : scheme.surfaceContainerHighest,
-            foregroundColor: selected || active ? scheme.onPrimary : scheme.onSurfaceVariant,
-            child: selected
-                ? const Icon(Icons.check_rounded)
-                : active
-                ? StreamBuilder<bool>(stream: player.playingStream, builder: (_, s) => Icon(s.data == true ? Icons.pause_rounded : Icons.play_arrow_rounded))
-                : Icon(dirIcon, size: 20, semanticLabel: r.incoming ? l.semIncoming : (r.outgoing ? l.semOutgoing : null)),
-          ),
-          title: Text(
-            r.titleOr(l.unknownNumber),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w500),
-          ),
-          subtitle: Text(
-            [timeLabel(r.start), if (r.duration > Duration.zero) clock(r.duration), if (r.name.isNotEmpty && r.number.isNotEmpty) r.number].join('  ·  '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (r.star) Icon(Icons.star_rounded, size: 20, color: scheme.tertiary, semanticLabel: l.semStarred),
-              // While several are being ticked, the actions are in the bar at the top.
-              if (selecting)
-                const SizedBox(width: 48, height: 48)
-              else
-                PopupMenuButton<String>(
-                  icon: Icon(Icons.more_vert_rounded, color: scheme.onSurfaceVariant),
-                  onSelected: (v) => switch (v) {
-                    'star' => onStar(),
-                    'share' => onShare(),
-                    'copy' => onCopy?.call(),
-                    _ => onDelete(),
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'star', child: _MenuRow(r.star ? Icons.star_outline_rounded : Icons.star_rounded, r.star ? l.menuUnstar : l.menuStar)),
-                    if (onCopy != null) PopupMenuItem(value: 'copy', child: _MenuRow(Icons.copy_rounded, l.menuCopy)),
-                    PopupMenuItem(value: 'share', child: _MenuRow(Icons.share_rounded, l.menuShare)),
-                    PopupMenuItem(value: 'delete', child: _MenuRow(Icons.delete_outline_rounded, l.delete)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.only(left: 12),
+              horizontalTitleGap: 12,
+              minVerticalPadding: 10,
+              onTap: onTap,
+              onLongPress: onLongPress,
+              selected: selected,
+              leading: Mark(
+                color: selected ? scheme.onSurface : tone.strong,
+                on: selected ? scheme.surface : look.on,
+                child: selected
+                    ? const Icon(Icons.check_rounded)
+                    : active
+                    ? StreamBuilder<bool>(
+                        stream: player.playingStream,
+                        builder: (_, s) => Icon(s.data == true ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                      )
+                    : Icon(dirIcon, semanticLabel: r.incoming ? l.semIncoming : (r.outgoing ? l.semOutgoing : null)),
+              ),
+              title: Text(r.titleOr(l.unknownNumber), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    [
+                      timeLabel(r.start),
+                      if (r.duration > Duration.zero) clock(r.duration),
+                      if (r.name.isNotEmpty && r.number.isNotEmpty) r.number,
+                    ].join('  ·  '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    // On a tinted row the second line is the ink itself, thinned: a grey would go muddy.
+                    style: soft,
+                  ),
+                  if (working != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, bottom: 2),
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(l.textWorking(working!), maxLines: 1, overflow: TextOverflow.ellipsis, style: soft),
+                          ),
+                          const SizedBox(width: 10),
+                          SizedBox(
+                            width: 72,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(2),
+                              child: LinearProgressIndicator(
+                                value: working! / 100,
+                                minHeight: 4,
+                                color: tone.strong,
+                                backgroundColor: tone.strong.withValues(alpha: 0.25),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (r.star) Icon(Icons.star_rounded, size: 22, color: tone.strong, semanticLabel: l.semStarred),
+                  // The call has been written down: the mark opens its page.
+                  if (hasText && !selecting)
+                    IconButton(
+                      tooltip: l.textTitle,
+                      icon: Icon(Icons.notes_rounded, color: scheme.onSurface),
+                      onPressed: onText,
+                    ),
+                  // While several are being ticked, the actions are in the bar at the top.
+                  if (selecting)
+                    const SizedBox(width: 48, height: 48)
+                  else
+                    PopupMenuButton<String>(
+                      icon: Icon(Icons.more_vert_rounded, color: scheme.onSurface),
+                      onSelected: (v) => switch (v) {
+                        'star' => onStar(),
+                        'share' => onShare(),
+                        'copy' => onCopy?.call(),
+                        _ => onDelete(),
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'star',
+                          child: _MenuRow(r.star ? Icons.star_outline_rounded : Icons.star_rounded, r.star ? l.menuUnstar : l.menuStar),
+                        ),
+                        if (onCopy != null) PopupMenuItem(value: 'copy', child: _MenuRow(Icons.copy_rounded, l.menuCopy)),
+                        PopupMenuItem(value: 'share', child: _MenuRow(Icons.share_rounded, l.menuShare)),
+                        PopupMenuItem(value: 'delete', child: _MenuRow(Icons.delete_outline_rounded, l.delete)),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            if (hits.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 14, 8),
+                child: Column(
+                  children: [
+                    // What was said: tapping a line opens the call at that moment.
+                    for (final hit in hits)
+                      InkWell(
+                        onTap: onHit == null ? null : () => onHit!(hit),
+                        borderRadius: BorderRadius.circular(8),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  width: 44,
+                                  child: Text(
+                                    clock(hit.at),
+                                    style: soft?.copyWith(color: tone.strong, fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text.rich(
+                                    TextSpan(
+                                      children: markWords(
+                                        hit.text,
+                                        query,
+                                        TextStyle(backgroundColor: tone.strong, color: look.on, fontWeight: FontWeight.w600),
+                                      ),
+                                    ),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: tt.bodyMedium?.copyWith(color: scheme.onSurface),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -541,10 +799,16 @@ class _MenuRow extends StatelessWidget {
 }
 
 class PlayerBar extends StatefulWidget {
-  const PlayerBar({super.key, required this.player, required this.recording, required this.onClose});
+  const PlayerBar({super.key, required this.player, required this.recording, required this.onClose, this.onOpen});
   final AudioPlayer player;
   final Recording recording;
-  final VoidCallback onClose;
+
+  /// Null when the player is the top of the call's own page: there it has no close button
+  /// and takes its colour and its corners from the page.
+  final VoidCallback? onClose;
+
+  /// Opens the page of the call, with its transcript.
+  final VoidCallback? onOpen;
 
   @override
   State<PlayerBar> createState() => _PlayerBarState();
@@ -583,31 +847,47 @@ class _PlayerBarState extends State<PlayerBar> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l = L.of(context);
     final r = widget.recording;
     // A phone on its side has little height: there the player is one row, so that the list
     // keeps most of the screen.
     final compact = MediaQuery.sizeOf(context).height < 480;
-    final times = tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant);
+    // The player is a block in the strong colour of the call it plays.
+    final look = Look.of(context);
+    final bg = look.tone(r).strong;
+    final fg = look.on;
+    final times = tt.labelMedium?.copyWith(color: fg, fontFeatures: const [FontFeature.tabularFigures()]);
 
     final title = Text(
       r.titleOr(l.unknownNumber),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      style: (compact ? tt.titleMedium : tt.titleLarge)?.copyWith(color: fg),
     );
-    final close = IconButton(tooltip: l.close, icon: const Icon(Icons.close_rounded), onPressed: widget.onClose);
-    final back = IconButton(tooltip: l.back10, iconSize: compact ? 26 : 30, icon: const Icon(Icons.replay_10_rounded), onPressed: () => skip(-10));
-    final forward = IconButton(tooltip: l.forward10, iconSize: compact ? 26 : 30, icon: const Icon(Icons.forward_10_rounded), onPressed: () => skip(10));
+    final embedded = widget.onClose == null;
+    final close = embedded
+        ? const SizedBox(width: 8)
+        : IconButton(tooltip: l.close, color: fg, icon: const Icon(Icons.close_rounded), onPressed: widget.onClose);
+    final open = widget.onOpen == null
+        ? const SizedBox.shrink()
+        : IconButton(tooltip: l.textTitle, color: fg, icon: const Icon(Icons.notes_rounded), onPressed: widget.onOpen);
+    final back = IconButton(tooltip: l.back10, color: fg, iconSize: compact ? 26 : 32, icon: const Icon(Icons.replay_10_rounded), onPressed: () => skip(-10));
+    final forward = IconButton(
+      tooltip: l.forward10,
+      color: fg,
+      iconSize: compact ? 26 : 32,
+      icon: const Icon(Icons.forward_10_rounded),
+      onPressed: () => skip(10),
+    );
     final speedButton = SizedBox(
       width: 56,
       child: Tooltip(
         message: l.playbackSpeed,
         child: TextButton(
+          style: TextButton.styleFrom(foregroundColor: fg),
           onPressed: cycleSpeed,
-          child: Text('${speed == speed.roundToDouble() ? speed.toInt() : speed}×', style: const TextStyle(fontWeight: FontWeight.w600)),
+          child: Text('${speed == speed.roundToDouble() ? speed.toInt() : speed}×'),
         ),
       ),
     );
@@ -618,8 +898,9 @@ class _PlayerBarState extends State<PlayerBar> {
         final playing = (snap.data?.playing ?? false) && !done;
         return IconButton.filled(
           tooltip: playing ? l.pause : l.play,
-          iconSize: compact ? 28 : 34,
-          padding: EdgeInsets.all(compact ? 8 : 12),
+          iconSize: compact ? 28 : 36,
+          padding: EdgeInsets.all(compact ? 8 : 13),
+          style: IconButton.styleFrom(backgroundColor: fg, foregroundColor: bg),
           icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
           onPressed: () async {
             if (done) {
@@ -643,6 +924,10 @@ class _PlayerBarState extends State<PlayerBar> {
             trackHeight: 4,
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+            activeTrackColor: fg,
+            thumbColor: fg,
+            inactiveTrackColor: fg.withValues(alpha: 0.32),
+            overlayColor: fg.withValues(alpha: 0.16),
             // The bar is thin, the area that takes a finger is 48 high.
             padding: const EdgeInsets.symmetric(vertical: 17),
           ),
@@ -684,11 +969,11 @@ class _PlayerBarState extends State<PlayerBar> {
     );
 
     return Material(
-      color: scheme.surfaceContainer,
-      elevation: 3,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      color: embedded ? Colors.transparent : bg,
+      borderRadius: embedded ? null : const BorderRadius.vertical(top: Radius.circular(panelRadius)),
       child: SafeArea(
         top: false,
+        bottom: !embedded,
         child: Align(
           alignment: Alignment.topCenter,
           heightFactor: 1,
@@ -708,6 +993,7 @@ class _PlayerBarState extends State<PlayerBar> {
                         back,
                         forward,
                         speedButton,
+                        open,
                         close,
                       ],
                     ),
@@ -724,10 +1010,11 @@ class _PlayerBarState extends State<PlayerBar> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   title,
-                                  Text('${dayLabel(r.start, l)}, ${timeLabel(r.start)}', style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                                  Text('${dayLabel(r.start, l)}, ${timeLabel(r.start)}', style: tt.bodyMedium?.copyWith(color: fg)),
                                 ],
                               ),
                             ),
+                            open,
                             close,
                           ],
                         ),

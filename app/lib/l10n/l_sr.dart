@@ -585,6 +585,184 @@ class LSr extends L {
   String get folder => 'Folder';
 
   @override
+  String get backupAll => 'Napravi rezervnu kopiju';
+
+  @override
+  String get backupAllD => 'Svi snimci, transkripti i zvezdice u jednom fajlu.';
+
+  @override
+  String backupLast(String date) {
+    return 'Poslednja kopija: $date.';
+  }
+
+  @override
+  String get backupNever => 'Kopija još nije napravljena.';
+
+  @override
+  String backupRunning(int done, int total) {
+    return 'Čuvanje kopije… $done od $total';
+  }
+
+  @override
+  String backupDone(int n) {
+    return 'Kopija je sačuvana. Snimaka u njoj: $n.';
+  }
+
+  @override
+  String get backupFailed =>
+      'Kopija nije sačuvana. Proverite da li ima dovoljno slobodnog prostora i pokušajte ponovo.';
+
+  @override
+  String get restore => 'Vrati iz rezervne kopije';
+
+  @override
+  String get restoreD =>
+      'Dodaje pozive iz fajla kopije na ovaj telefon. Ništa se ne briše.';
+
+  @override
+  String restoreRunning(int done) {
+    return 'Čitanje kopije… $done';
+  }
+
+  @override
+  String restoreDone(int added, int skipped) {
+    return 'Dodato snimaka: $added. Već na telefonu: $skipped.';
+  }
+
+  @override
+  String get restoreNotBackup =>
+      'Ovaj fajl nije rezervna kopija aplikacije Call Recorder. Ništa nije promenjeno.';
+
+  @override
+  String get restoreFailed =>
+      'Kopija nije pročitana do kraja. Ono što je dodato pre toga ostaje.';
+
+  @override
+  String get secText => 'Transkripti';
+
+  @override
+  String get textOn => 'Transkribuj pozive';
+
+  @override
+  String get textOnD => 'Na ovom telefonu, posle svakog poziva';
+
+  @override
+  String get speechModel => 'Model govora';
+
+  @override
+  String speechMissing(int mb) {
+    return 'Nije preuzet. $mb MB, jednom.';
+  }
+
+  @override
+  String speechDownloading(int done, int total) {
+    return 'Preuzimanje… $done od $total MB';
+  }
+
+  @override
+  String get speechChecking => 'Provera fajlova…';
+
+  @override
+  String get speechReady => 'Na ovom telefonu. Radi bez interneta.';
+
+  @override
+  String get speechFailedNetwork =>
+      'Preuzimanje je stalo. Proverite vezu i pokušajte ponovo: nastavlja se odakle je stalo.';
+
+  @override
+  String get speechFailedSpace =>
+      'Nema dovoljno slobodnog prostora. Model govora zauzima 700 MB.';
+
+  @override
+  String get speechFailedDamaged =>
+      'Fajl je stigao oštećen i izbrisan je. Pokušajte ponovo.';
+
+  @override
+  String get speechUnsupported =>
+      'Ovaj telefon ne može da pokrene model govora.';
+
+  @override
+  String get speechAskTitle => 'Preuzeti model govora?';
+
+  @override
+  String speechAskText(int mb) {
+    return 'Transkripti se prave na ovom telefonu i ništa se nikuda ne šalje. Za to se jednom preuzima model govora: $mb MB, najbolje preko Wi-Fi mreže. Razume engleski, srpski i ruski. Pravi greške, i to više kada je veza loša.';
+  }
+
+  @override
+  String get download => 'Preuzmi';
+
+  @override
+  String get speechDeleteTitle => 'Izbrisati model govora?';
+
+  @override
+  String get speechDeleteText =>
+      'Novi pozivi se neće transkribovati. Transkripti koje već imate ostaju.';
+
+  @override
+  String textOlder(int n) {
+    return 'Poziva bez transkripta: $n';
+  }
+
+  @override
+  String get textOlderD => 'Pozivi snimljeni pre uključivanja transkripata';
+
+  @override
+  String get textOlderDo => 'Transkribuj';
+
+  @override
+  String textWaiting(int n) {
+    return 'Transkribovanje je u toku. Preostalo poziva: $n';
+  }
+
+  @override
+  String textWorking(int percent) {
+    return 'Transkribovanje… $percent %';
+  }
+
+  @override
+  String get textTitle => 'Transkript';
+
+  @override
+  String get textNote => 'Transkribovano na ovom telefonu. Moguće su greške.';
+
+  @override
+  String get textNone => 'U ovom pozivu nije pronađen govor.';
+
+  @override
+  String get textFailed => 'Ovaj poziv nije mogao da se transkribuje.';
+
+  @override
+  String get textRetry => 'Pokušaj ponovo';
+
+  @override
+  String get textDo => 'Transkribuj ovaj poziv';
+
+  @override
+  String get textQueued => 'Čeka na red…';
+
+  @override
+  String get textOff =>
+      'Transkripti još nisu podešeni. Pravi ih na ovom telefonu model govora koji se preuzima jednom.';
+
+  @override
+  String get textSetUp => 'Podesi transkripte';
+
+  @override
+  String get textCopy => 'Kopiraj transkript';
+
+  @override
+  String get textCopied => 'Transkript je kopiran';
+
+  @override
+  String get searchHintText => 'Ime, broj ili reči iz poziva';
+
+  @override
+  String backupFileName(String date) {
+    return 'Call Recorder kopija $date';
+  }
+
+  @override
   String get internalStorage => 'Interna memorija';
 
   @override

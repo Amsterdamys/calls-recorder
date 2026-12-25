@@ -586,6 +586,184 @@ class LRu extends L {
   String get folder => 'Папка';
 
   @override
+  String get backupAll => 'Сохранить копию всего';
+
+  @override
+  String get backupAllD => 'Все записи, расшифровки и отметки в одном файле.';
+
+  @override
+  String backupLast(String date) {
+    return 'Последняя копия: $date.';
+  }
+
+  @override
+  String get backupNever => 'Копия ещё не делалась.';
+
+  @override
+  String backupRunning(int done, int total) {
+    return 'Сохранение копии… $done из $total';
+  }
+
+  @override
+  String backupDone(int n) {
+    return 'Копия сохранена. Записей в ней: $n.';
+  }
+
+  @override
+  String get backupFailed =>
+      'Копия не сохранена. Проверьте, хватает ли свободного места, и попробуйте ещё раз.';
+
+  @override
+  String get restore => 'Восстановить из копии';
+
+  @override
+  String get restoreD =>
+      'Добавляет звонки из файла копии на этот телефон. Ничего не удаляется.';
+
+  @override
+  String restoreRunning(int done) {
+    return 'Чтение копии… $done';
+  }
+
+  @override
+  String restoreDone(int added, int skipped) {
+    return 'Добавлено записей: $added. Уже были на телефоне: $skipped.';
+  }
+
+  @override
+  String get restoreNotBackup =>
+      'Этот файл — не копия Call Recorder. Ничего не изменено.';
+
+  @override
+  String get restoreFailed =>
+      'Копию не удалось прочитать до конца. То, что успело добавиться, осталось.';
+
+  @override
+  String get secText => 'Расшифровки';
+
+  @override
+  String get textOn => 'Расшифровывать звонки';
+
+  @override
+  String get textOnD => 'На этом телефоне, после каждого звонка';
+
+  @override
+  String get speechModel => 'Модель речи';
+
+  @override
+  String speechMissing(int mb) {
+    return 'Не скачана. $mb МБ, один раз.';
+  }
+
+  @override
+  String speechDownloading(int done, int total) {
+    return 'Скачивание… $done из $total МБ';
+  }
+
+  @override
+  String get speechChecking => 'Проверка файлов…';
+
+  @override
+  String get speechReady => 'На этом телефоне. Работает без интернета.';
+
+  @override
+  String get speechFailedNetwork =>
+      'Скачивание остановилось. Проверьте связь и попробуйте ещё раз: оно продолжится с того же места.';
+
+  @override
+  String get speechFailedSpace =>
+      'Не хватает свободного места. Модель речи занимает 700 МБ.';
+
+  @override
+  String get speechFailedDamaged =>
+      'Файл пришёл повреждённым и был удалён. Попробуйте ещё раз.';
+
+  @override
+  String get speechUnsupported =>
+      'Этот телефон не может запустить модель речи.';
+
+  @override
+  String get speechAskTitle => 'Скачать модель речи?';
+
+  @override
+  String speechAskText(int mb) {
+    return 'Расшифровки делаются на этом телефоне, и ничего никуда не отправляется. Для этого один раз скачивается модель речи: $mb МБ, лучше по Wi-Fi. Она понимает английский, сербский и русский. Она ошибается, и чаще при плохой связи.';
+  }
+
+  @override
+  String get download => 'Скачать';
+
+  @override
+  String get speechDeleteTitle => 'Удалить модель речи?';
+
+  @override
+  String get speechDeleteText =>
+      'Новые звонки не будут расшифровываться. Уже готовые расшифровки останутся.';
+
+  @override
+  String textOlder(int n) {
+    return 'Звонков без расшифровки: $n';
+  }
+
+  @override
+  String get textOlderD => 'Звонки, записанные до включения расшифровок';
+
+  @override
+  String get textOlderDo => 'Расшифровать';
+
+  @override
+  String textWaiting(int n) {
+    return 'Идёт расшифровка. Осталось звонков: $n';
+  }
+
+  @override
+  String textWorking(int percent) {
+    return 'Расшифровка… $percent %';
+  }
+
+  @override
+  String get textTitle => 'Расшифровка';
+
+  @override
+  String get textNote => 'Расшифровано на этом телефоне. Возможны ошибки.';
+
+  @override
+  String get textNone => 'В этом звонке не найдено речи.';
+
+  @override
+  String get textFailed => 'Этот звонок не удалось расшифровать.';
+
+  @override
+  String get textRetry => 'Попробовать ещё раз';
+
+  @override
+  String get textDo => 'Расшифровать этот звонок';
+
+  @override
+  String get textQueued => 'Ждёт своей очереди…';
+
+  @override
+  String get textOff =>
+      'Расшифровки ещё не настроены. Их делает на этом телефоне модель речи, которая скачивается один раз.';
+
+  @override
+  String get textSetUp => 'Настроить расшифровки';
+
+  @override
+  String get textCopy => 'Скопировать расшифровку';
+
+  @override
+  String get textCopied => 'Расшифровка скопирована';
+
+  @override
+  String get searchHintText => 'Имя, номер или слова из звонка';
+
+  @override
+  String backupFileName(String date) {
+    return 'Call Recorder копия $date';
+  }
+
+  @override
   String get internalStorage => 'Внутренняя память';
 
   @override

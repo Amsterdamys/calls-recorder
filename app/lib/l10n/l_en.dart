@@ -582,6 +582,183 @@ class LEn extends L {
   String get folder => 'Folder';
 
   @override
+  String get backupAll => 'Back up everything';
+
+  @override
+  String get backupAllD => 'All recordings, transcripts and stars in one file.';
+
+  @override
+  String backupLast(String date) {
+    return 'Last backup: $date.';
+  }
+
+  @override
+  String get backupNever => 'No backup has been made yet.';
+
+  @override
+  String backupRunning(int done, int total) {
+    return 'Saving the backup… $done of $total';
+  }
+
+  @override
+  String backupDone(int n) {
+    return 'Backup saved. Recordings in it: $n.';
+  }
+
+  @override
+  String get backupFailed =>
+      'The backup was not saved. Check that there is enough free space and try again.';
+
+  @override
+  String get restore => 'Restore from a backup';
+
+  @override
+  String get restoreD =>
+      'Adds the calls from a backup file to this phone. Nothing is deleted.';
+
+  @override
+  String restoreRunning(int done) {
+    return 'Reading the backup… $done';
+  }
+
+  @override
+  String restoreDone(int added, int skipped) {
+    return 'Recordings added: $added. Already on this phone: $skipped.';
+  }
+
+  @override
+  String get restoreNotBackup =>
+      'This file is not a Call Recorder backup. Nothing was changed.';
+
+  @override
+  String get restoreFailed =>
+      'The backup could not be read to the end. What was added before that stays.';
+
+  @override
+  String get secText => 'Transcripts';
+
+  @override
+  String get textOn => 'Transcribe calls';
+
+  @override
+  String get textOnD => 'On this phone, after each call';
+
+  @override
+  String get speechModel => 'Speech model';
+
+  @override
+  String speechMissing(int mb) {
+    return 'Not downloaded. $mb MB, once.';
+  }
+
+  @override
+  String speechDownloading(int done, int total) {
+    return 'Downloading… $done of $total MB';
+  }
+
+  @override
+  String get speechChecking => 'Checking the files…';
+
+  @override
+  String get speechReady => 'On this phone. Works without the internet.';
+
+  @override
+  String get speechFailedNetwork =>
+      'The download stopped. Check the connection and try again: it goes on from where it stopped.';
+
+  @override
+  String get speechFailedSpace =>
+      'Not enough free space. The speech model takes 700 MB.';
+
+  @override
+  String get speechFailedDamaged =>
+      'The file arrived damaged and was deleted. Try again.';
+
+  @override
+  String get speechUnsupported => 'This phone cannot run the speech model.';
+
+  @override
+  String get speechAskTitle => 'Download the speech model?';
+
+  @override
+  String speechAskText(int mb) {
+    return 'Transcripts are written on this phone, and nothing is sent anywhere. For that a speech model is downloaded once: $mb MB, best over Wi-Fi. It understands English, Serbian and Russian. It makes mistakes, more of them on a bad line.';
+  }
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get speechDeleteTitle => 'Delete the speech model?';
+
+  @override
+  String get speechDeleteText =>
+      'New calls will not be transcribed. The transcripts you already have stay.';
+
+  @override
+  String textOlder(int n) {
+    return 'Calls without a transcript: $n';
+  }
+
+  @override
+  String get textOlderD => 'Calls recorded before transcripts were turned on';
+
+  @override
+  String get textOlderDo => 'Transcribe them';
+
+  @override
+  String textWaiting(int n) {
+    return 'Transcribing. Calls left: $n';
+  }
+
+  @override
+  String textWorking(int percent) {
+    return 'Transcribing… $percent %';
+  }
+
+  @override
+  String get textTitle => 'Transcript';
+
+  @override
+  String get textNote => 'Transcribed on this phone. It can contain mistakes.';
+
+  @override
+  String get textNone => 'No speech was found in this call.';
+
+  @override
+  String get textFailed => 'This call could not be transcribed.';
+
+  @override
+  String get textRetry => 'Try again';
+
+  @override
+  String get textDo => 'Transcribe this call';
+
+  @override
+  String get textQueued => 'Waiting for its turn…';
+
+  @override
+  String get textOff =>
+      'Transcripts are not set up yet. They are written on this phone by a speech model that is downloaded once.';
+
+  @override
+  String get textSetUp => 'Set up transcripts';
+
+  @override
+  String get textCopy => 'Copy the transcript';
+
+  @override
+  String get textCopied => 'Transcript copied';
+
+  @override
+  String get searchHintText => 'Name, number or words from a call';
+
+  @override
+  String backupFileName(String date) {
+    return 'Call Recorder backup $date';
+  }
+
+  @override
   String get internalStorage => 'Internal storage';
 
   @override

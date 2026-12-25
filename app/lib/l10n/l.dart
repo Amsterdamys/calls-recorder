@@ -1137,6 +1137,294 @@ abstract class L {
   /// **'Folder'**
   String get folder;
 
+  /// No description provided for @backupAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up everything'**
+  String get backupAll;
+
+  /// No description provided for @backupAllD.
+  ///
+  /// In en, this message translates to:
+  /// **'All recordings, transcripts and stars in one file.'**
+  String get backupAllD;
+
+  /// No description provided for @backupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}.'**
+  String backupLast(String date);
+
+  /// No description provided for @backupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup has been made yet.'**
+  String get backupNever;
+
+  /// No description provided for @backupRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the backup… {done} of {total}'**
+  String backupRunning(int done, int total);
+
+  /// No description provided for @backupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved. Recordings in it: {n}.'**
+  String backupDone(int n);
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup was not saved. Check that there is enough free space and try again.'**
+  String get backupFailed;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get restore;
+
+  /// No description provided for @restoreD.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds the calls from a backup file to this phone. Nothing is deleted.'**
+  String get restoreD;
+
+  /// No description provided for @restoreRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the backup… {done}'**
+  String restoreRunning(int done);
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings added: {added}. Already on this phone: {skipped}.'**
+  String restoreDone(int added, int skipped);
+
+  /// No description provided for @restoreNotBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Call Recorder backup. Nothing was changed.'**
+  String get restoreNotBackup;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be read to the end. What was added before that stays.'**
+  String get restoreFailed;
+
+  /// No description provided for @secText.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts'**
+  String get secText;
+
+  /// No description provided for @textOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe calls'**
+  String get textOn;
+
+  /// No description provided for @textOnD.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone, after each call'**
+  String get textOnD;
+
+  /// No description provided for @speechModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech model'**
+  String get speechModel;
+
+  /// No description provided for @speechMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded. {mb} MB, once.'**
+  String speechMissing(int mb);
+
+  /// No description provided for @speechDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {done} of {total} MB'**
+  String speechDownloading(int done, int total);
+
+  /// No description provided for @speechChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the files…'**
+  String get speechChecking;
+
+  /// No description provided for @speechReady.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone. Works without the internet.'**
+  String get speechReady;
+
+  /// No description provided for @speechFailedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Check the connection and try again: it goes on from where it stopped.'**
+  String get speechFailedNetwork;
+
+  /// No description provided for @speechFailedSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space. The speech model takes 700 MB.'**
+  String get speechFailedSpace;
+
+  /// No description provided for @speechFailedDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The file arrived damaged and was deleted. Try again.'**
+  String get speechFailedDamaged;
+
+  /// No description provided for @speechUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot run the speech model.'**
+  String get speechUnsupported;
+
+  /// No description provided for @speechAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the speech model?'**
+  String get speechAskTitle;
+
+  /// No description provided for @speechAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts are written on this phone, and nothing is sent anywhere. For that a speech model is downloaded once: {mb} MB, best over Wi-Fi. It understands English, Serbian and Russian. It makes mistakes, more of them on a bad line.'**
+  String speechAskText(int mb);
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @speechDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the speech model?'**
+  String get speechDeleteTitle;
+
+  /// No description provided for @speechDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'New calls will not be transcribed. The transcripts you already have stay.'**
+  String get speechDeleteText;
+
+  /// No description provided for @textOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls without a transcript: {n}'**
+  String textOlder(int n);
+
+  /// No description provided for @textOlderD.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls recorded before transcripts were turned on'**
+  String get textOlderD;
+
+  /// No description provided for @textOlderDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe them'**
+  String get textOlderDo;
+
+  /// No description provided for @textWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing. Calls left: {n}'**
+  String textWaiting(int n);
+
+  /// No description provided for @textWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing… {percent} %'**
+  String textWorking(int percent);
+
+  /// No description provided for @textTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get textTitle;
+
+  /// No description provided for @textNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribed on this phone. It can contain mistakes.'**
+  String get textNote;
+
+  /// No description provided for @textNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was found in this call.'**
+  String get textNone;
+
+  /// No description provided for @textFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This call could not be transcribed.'**
+  String get textFailed;
+
+  /// No description provided for @textRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get textRetry;
+
+  /// No description provided for @textDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe this call'**
+  String get textDo;
+
+  /// No description provided for @textQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for its turn…'**
+  String get textQueued;
+
+  /// No description provided for @textOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts are not set up yet. They are written on this phone by a speech model that is downloaded once.'**
+  String get textOff;
+
+  /// No description provided for @textSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up transcripts'**
+  String get textSetUp;
+
+  /// No description provided for @textCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the transcript'**
+  String get textCopy;
+
+  /// No description provided for @textCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript copied'**
+  String get textCopied;
+
+  /// No description provided for @searchHintText.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, number or words from a call'**
+  String get searchHintText;
+
+  /// No description provided for @backupFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Recorder backup {date}'**
+  String backupFileName(String date);
+
   /// No description provided for @internalStorage.
   ///
   /// In en, this message translates to:

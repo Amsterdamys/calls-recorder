@@ -34,8 +34,40 @@ class Recording {
 
 enum Direction { all, incoming, outgoing }
 
+/// One stretch of speech in a transcript: when it starts, how long it is, what was said.
+class TextLine {
+  const TextLine(this.at, this.length, this.text);
+  final Duration at, length;
+  final String text;
+}
+
+/// What was said in one call. [failed] when the call could not be transcribed.
+class Transcript {
+  const Transcript(this.lines, {this.failed = false});
+  final List<TextLine> lines;
+  final bool failed;
+
+  static Transcript? parse(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    final j = (jsonDecode(raw) as Map).cast<String, dynamic>();
+    return Transcript([
+      for (final l in (j['lines'] as List? ?? const []))
+        TextLine(Duration(milliseconds: (l['t'] as num).toInt()), Duration(milliseconds: (l['d'] as num?)?.toInt() ?? 0), l['text'] as String? ?? ''),
+    ], failed: j['failed'] == true);
+  }
+
+  String get text => lines.map((l) => l.text).join('\n');
+}
+
 /// What the list shows. A recording whose direction is not known is only under [Direction.all].
-List<Recording> filterRecordings(List<Recording> all, {Direction direction = Direction.all, bool starredOnly = false, String query = ''}) {
+/// [said] are the calls in which the words of [query] were said, found in the transcripts.
+List<Recording> filterRecordings(
+  List<Recording> all, {
+  Direction direction = Direction.all,
+  bool starredOnly = false,
+  String query = '',
+  Set<String> said = const {},
+}) {
   final q = query.trim().toLowerCase();
   final digits = q.replaceAll(' ', '');
   return all.where((r) {
@@ -43,7 +75,7 @@ List<Recording> filterRecordings(List<Recording> all, {Direction direction = Dir
     if (direction == Direction.outgoing && !r.outgoing) return false;
     if (starredOnly && !r.star) return false;
     if (q.isEmpty) return true;
-    return r.name.toLowerCase().contains(q) || r.number.replaceAll(' ', '').contains(digits);
+    return r.name.toLowerCase().contains(q) || (digits.isNotEmpty && r.number.replaceAll(' ', '').contains(digits)) || said.contains(r.key);
   }).toList();
 }
 
@@ -99,6 +131,19 @@ class Health {
   bool get helperUp => helper.isNotEmpty;
   Map<String, dynamic> get perms => (raw['perms'] as Map?)?.cast<String, dynamic>() ?? const {};
   Map<String, dynamic> get prefs => (raw['prefs'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+  /// Transcripts: whether they are on, the state of the speech model, and the call being written now.
+  Map<String, dynamic> get text => (raw['text'] as Map?)?.cast<String, dynamic>() ?? const {};
+  Map<String, dynamic> get speech => (text['model'] as Map?)?.cast<String, dynamic>() ?? const {};
+  bool get textOn => text['enabled'] == true;
+  bool get speechReady => speech['state'] == 'ready';
+
+  /// The key of the call that is being transcribed, empty when none is.
+  String get textCurrent => text['current'] as String? ?? '';
+  int get textPercent => (((text['progress'] as num?) ?? 0) * 100).round();
+
+  /// The backup or restore that is running, and how the last one ended.
+  Map<String, dynamic> get backup => (raw['backup'] as Map?)?.cast<String, dynamic>() ?? const {};
   String get dir => raw['dir'] as String? ?? '';
 
   /// The language chosen in Settings, empty when the app follows the phone.
@@ -168,6 +213,35 @@ class Api {
   /// Tells the Android side that the call a notification asked for is on the screen.
   static Future<void> opened() => _ch.invokeMethod('opened');
 
+  /// Opens the phone's dialog to choose where the backup is saved; the backup starts when a place is chosen.
+  static Future<void> backupPick(String name) => _ch.invokeMethod('backupPick', {'name': name});
+
+  /// Opens the phone's dialog to choose a backup file; reading it starts when a file is chosen.
+  static Future<void> restorePick() => _ch.invokeMethod('restorePick');
+
+  /// The calls that have a transcript, by key: 'ok', 'empty' or 'failed'.
+  static Future<String> textsRaw() async => await _ch.invokeMethod<String>('texts') ?? '{}';
+  static Future<Transcript?> transcript(String key) async => Transcript.parse(await _ch.invokeMethod<String>('transcript', {'key': key}));
+
+  /// Asks for the transcript of one call, or with an empty key of every call that has none.
+  static Future<void> transcribe(String key) => _ch.invokeMethod('transcribe', {'key': key});
+
+  /// The calls in which the words were said: for each key, the lines that hold them.
+  static Future<Map<String, List<TextLine>>> searchText(String query) async {
+    final raw = await _ch.invokeMethod<String>('searchText', {'query': query}) ?? '{}';
+    return (jsonDecode(raw) as Map).map(
+      (k, v) =>
+          MapEntry(k as String, [for (final h in v as List) TextLine(Duration(milliseconds: (h['t'] as num).toInt()), Duration.zero, h['text'] as String)]),
+    );
+  }
+
+  static Future<void> speechStart() => _ch.invokeMethod('speechStart');
+  static Future<void> speechCancel() => _ch.invokeMethod('speechCancel');
+  static Future<void> speechDelete() => _ch.invokeMethod('speechDelete');
+
+  /// The app has told the user how the last backup or restore ended.
+  static Future<void> backupSeen() => _ch.invokeMethod('backupSeen');
+
   static Future<String> lang() async => await _ch.invokeMethod<String>('lang') ?? '';
 
   static Future<Map<String, dynamic>> selfCheck() async => (jsonDecode(await _ch.invokeMethod<String>('selfCheck') ?? '{}') as Map).cast<String, dynamic>();
@@ -186,6 +260,9 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
   /// phone's language changes.
   final lang = ValueNotifier<String>('');
   List<Recording> recordings = const [];
+
+  /// The calls that have a transcript, by key: 'ok', 'empty' when no speech was found, or 'failed'.
+  Map<String, String> texts = const {};
   bool loaded = false;
   Timer? _timer;
   int _ticks = 0;
@@ -194,7 +271,7 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
 
   /// What was shown last. The screens are told to redraw only when one of these changes:
   /// asking every second is cheap, drawing every page every second is not.
-  String _stateSeen = '', _listSeen = '';
+  String _stateSeen = '', _listSeen = '', _textsSeen = '', _textCurrent = '';
   int _daySeen = -1;
 
   /// The state without the one field that differs on every answer, the helper's clock.
@@ -225,7 +302,10 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
       if (h.langNow.isNotEmpty) lang.value = h.langNow;
       final newResult = h.lastResultAt != _lastResultAt;
       _lastResultAt = h.lastResultAt;
-      if (!loaded || newResult || _ticks % 10 == 0) changed = await reload(notify: false) || changed;
+      // A transcript has just been finished, or the next one begun.
+      final textMoved = h.textCurrent != _textCurrent;
+      _textCurrent = h.textCurrent;
+      if (!loaded || newResult || textMoved || _ticks % 10 == 0) changed = await reload(notify: false) || changed;
       _ticks++;
       // "Today" and "Yesterday" in the list move on at midnight.
       final day = DateTime.now().day;
@@ -243,9 +323,12 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
     var changed = false;
     try {
       final raw = await Api.recordingsRaw();
-      changed = !loaded || raw != _listSeen;
-      if (changed) recordings = Api.parseRecordings(raw);
+      final rawTexts = await Api.textsRaw();
+      changed = !loaded || raw != _listSeen || rawTexts != _textsSeen;
+      if (raw != _listSeen || !loaded) recordings = Api.parseRecordings(raw);
+      if (rawTexts != _textsSeen) texts = (jsonDecode(rawTexts) as Map).map((k, v) => MapEntry(k as String, '$v'));
       _listSeen = raw;
+      _textsSeen = rawTexts;
       loaded = true;
     } catch (_) {}
     if (notify) notifyListeners();

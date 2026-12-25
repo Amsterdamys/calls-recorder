@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'adaptive.dart';
 import 'api.dart';
 import 'l10n/l.dart';
+import 'look.dart';
 import 'settings.dart';
 
 /// The one-time setup, one step at a time: the step to do now is open and has its
@@ -73,6 +74,7 @@ class _SetupPageState extends State<SetupPage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final look = Look.of(context);
     final l = L.of(context);
     return ListenableBuilder(
       listenable: widget.model,
@@ -166,7 +168,7 @@ class _SetupPageState extends State<SetupPage> {
                   if (busy || foundPort <= 0)
                     const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   else
-                    Icon(Icons.check_circle_rounded, size: 18, color: scheme.primary),
+                    Icon(Icons.check_circle_rounded, size: 18, color: Look.of(context).ok),
                   const SizedBox(width: 10),
                   Expanded(
                     // Said aloud by a screen reader when it changes: the user is in another app
@@ -307,7 +309,7 @@ class _SetupPageState extends State<SetupPage> {
 
         Widget heading(String text) => Padding(
           padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
-          child: Text(text, style: tt.titleSmall?.copyWith(color: scheme.primary)),
+          child: Text(text, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
         );
 
         return Scaffold(
@@ -321,30 +323,27 @@ class _SetupPageState extends State<SetupPage> {
           body: PageBody(
             child: ListView(
               controller: scroll,
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + MediaQuery.paddingOf(context).bottom),
+              padding: EdgeInsets.fromLTRB(12, 4, 12, 32 + MediaQuery.paddingOf(context).bottom),
               children: [
                 if (done) ...[
                   // The end of the hardest thing this app asks for: say that it worked, first and large.
                   Material(
-                    color: scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(28),
+                    color: look.ok,
+                    borderRadius: BorderRadius.circular(panelRadius),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.verified_user_rounded, size: 30, color: scheme.onPrimaryContainer),
-                          const SizedBox(width: 14),
+                          Mark(size: 44, color: look.on, on: look.ok, child: const Icon(Icons.check_rounded, size: 26)),
+                          const SizedBox(width: 16),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  l.doneTitle,
-                                  style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w600, color: scheme.onPrimaryContainer),
-                                ),
-                                const SizedBox(height: 4),
-                                Text('${l.doneText} ${l.setupIntroDone}', style: tt.bodyMedium?.copyWith(color: scheme.onPrimaryContainer)),
+                                Text(l.doneTitle, style: tt.headlineSmall?.copyWith(color: look.on)),
+                                const SizedBox(height: 6),
+                                Text('${l.doneText} ${l.setupIntroDone}', style: tt.bodyMedium?.copyWith(color: look.on)),
                               ],
                             ),
                           ),
@@ -368,8 +367,7 @@ class _SetupPageState extends State<SetupPage> {
                         runSpacing: 4,
                         children: [
                           // On Honor the switches are not on the app's own page, so the button would mislead.
-                          if (h.maker != 'honor' && h.maker != 'huawei')
-                            FilledButton.tonal(onPressed: () => Api.fix('appSettings'), child: Text(l.openAppSettings)),
+                          if (h.maker != 'honor' && h.maker != 'huawei') FilledButton(onPressed: () => Api.fix('appSettings'), child: Text(l.openAppSettings)),
                           OutlinedButton(onPressed: () => remember('keepDone'), child: Text(l.keepDone)),
                         ],
                       ),
@@ -377,8 +375,15 @@ class _SetupPageState extends State<SetupPage> {
                   ],
                   const SizedBox(height: 12),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FilledButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(l.toRecordings)),
+                    padding: EdgeInsets.zero,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rowRadius)),
+                      ),
+                      onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                      child: Text(l.toRecordings),
+                    ),
                   ),
                   heading(l.stepsDone),
                   ...steps,
@@ -407,7 +412,7 @@ class _SetupPageState extends State<SetupPage> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Material(
                         color: scheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(cardRadius),
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                           child: Row(
@@ -419,10 +424,7 @@ class _SetupPageState extends State<SetupPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      l.notifTitle,
-                                      style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: scheme.onSecondaryContainer),
-                                    ),
+                                    Text(l.notifTitle, style: tt.titleMedium?.copyWith(color: scheme.onSecondaryContainer)),
                                     const SizedBox(height: 4),
                                     Text(l.notifText, style: tt.bodyMedium?.copyWith(color: scheme.onSecondaryContainer)),
                                     const SizedBox(height: 10),
@@ -469,13 +471,18 @@ class _StepCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final look = Look.of(context);
     final current = state == _StepState.current;
     final waiting = state == _StepState.waiting;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: current ? scheme.surfaceContainerHigh : scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(24),
+        // The step to do now is the one card with an outline; the others lie flat.
+        color: current ? scheme.surfaceContainerLow : scheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cardRadius),
+          side: current ? BorderSide(color: scheme.onSurface, width: 2) : BorderSide.none,
+        ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(16, current ? 16 : 12, 16, current ? 18 : 12),
           child: Column(
@@ -484,7 +491,12 @@ class _StepCard extends StatelessWidget {
               Row(
                 children: [
                   if (state == _StepState.done)
-                    Icon(Icons.check_circle_rounded, size: 28, color: scheme.primary, semanticLabel: L.of(context).semDone)
+                    Mark(
+                      size: 28,
+                      color: look.ok,
+                      on: look.on,
+                      child: Icon(Icons.check_rounded, size: 19, semanticLabel: L.of(context).semDone),
+                    )
                   else
                     Container(
                       width: 28,
@@ -493,28 +505,21 @@ class _StepCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: current ? scheme.primary : Colors.transparent,
-                        border: current ? null : Border.all(color: scheme.outlineVariant, width: 1.5),
+                        border: current ? null : Border.all(color: scheme.outline, width: 1.5),
                       ),
-                      child: Text(
-                        '$number',
-                        style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: current ? scheme.onPrimary : scheme.onSurfaceVariant),
-                      ),
+                      child: Text('$number', style: tt.labelLarge?.copyWith(color: current ? scheme.onPrimary : scheme.onSurfaceVariant)),
                     ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (label != null)
-                          Text(
-                            label!,
-                            style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w600, color: scheme.primary),
-                          ),
+                        if (label != null) Text(label!, style: tt.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
                         Text(
                           title,
                           // The open step is told apart by its weight, its label and its open card.
                           style: tt.titleMedium?.copyWith(
-                            fontWeight: current ? FontWeight.w600 : FontWeight.w500,
+                            fontWeight: current ? FontWeight.w700 : FontWeight.w500,
                             color: waiting ? scheme.onSurfaceVariant : scheme.onSurface,
                           ),
                         ),
@@ -559,10 +564,7 @@ class _Line extends StatelessWidget {
         children: [
           SizedBox(
             width: 22,
-            child: Text(
-              '$n.',
-              style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: scheme.primary),
-            ),
+            child: Text('$n.', style: tt.labelLarge?.copyWith(color: scheme.onSurface)),
           ),
           Expanded(child: Text(text, style: tt.bodyMedium)),
         ],
@@ -616,19 +618,19 @@ class _Tip extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(cardRadius),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 24, color: scheme.primary),
+              Icon(icon, size: 24, color: scheme.onSurface),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(title, style: tt.titleMedium),
                     const SizedBox(height: 4),
                     Text(text, style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                     if (action != null) ...[const SizedBox(height: 10), action!],

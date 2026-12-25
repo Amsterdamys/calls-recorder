@@ -49,6 +49,13 @@ void main() {
     expect(keys(filterRecordings(all, query: '372 55 5')), ['in1']);
   });
 
+  test('Search also keeps the calls in which the words were said', () {
+    expect(keys(filterRecordings(all, query: 'invoice')), isEmpty);
+    expect(keys(filterRecordings(all, query: 'invoice', said: {'out1'})), ['out1']);
+    // What was said does not get past the direction that is chosen.
+    expect(keys(filterRecordings(all, direction: Direction.incoming, query: 'invoice', said: {'out1'})), isEmpty);
+  });
+
   test('Search inside a direction does not bring back the other direction', () {
     expect(keys(filterRecordings(all, direction: Direction.outgoing, query: '+372')), ['out2']);
   });

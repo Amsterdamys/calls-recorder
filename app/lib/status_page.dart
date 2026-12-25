@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'adaptive.dart';
 import 'api.dart';
 import 'l10n/l.dart';
+import 'look.dart';
 import 'setup.dart';
 import 'status.dart';
 
@@ -55,10 +58,10 @@ class _StatusPageState extends State<StatusPage> {
           appBar: AppBar(title: Text(l.statusTitle)),
           body: PageBody(
             child: ListView(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 32 + MediaQuery.paddingOf(context).bottom),
+              padding: EdgeInsets.fromLTRB(12, 4, 12, 32 + MediaQuery.paddingOf(context).bottom),
               children: [
                 // The summary that used to sit on the main screen all the time.
-                StatusCard(health: h, onConnect: openConnect, onChanged: widget.model.refresh, padding: const EdgeInsets.only(bottom: 12)),
+                StatusCard(health: h, onConnect: openConnect, onChanged: widget.model.refresh, padding: const EdgeInsets.only(bottom: 8)),
                 Section(
                   title: l.sectionRecording,
                   children: [
@@ -79,6 +82,8 @@ class _StatusPageState extends State<StatusPage> {
                           : startError.isEmpty
                           ? l.starting
                           : startError,
+                      // Until the setup is done there is nothing to judge here yet.
+                      pending: !paired && !connected,
                       fix: paired && !connected ? fix?.label : null,
                       onFix: fix?.run,
                     ),
@@ -90,13 +95,17 @@ class _StatusPageState extends State<StatusPage> {
                           : (h.helper['checkDetail'] as String? ?? '').isEmpty
                           ? l.itemAudioNo
                           : h.helper['checkDetail'] as String,
-                      last: true,
+                      pending: !connected,
                     ),
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-                  child: FilledButton.tonalIcon(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rowRadius)),
+                    ),
                     onPressed: connected && !testing ? test : null,
                     icon: testing
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -104,7 +113,7 @@ class _StatusPageState extends State<StatusPage> {
                     label: Text(l.testButton),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 if (allGranted && !showPermissions)
                   Section(
                     title: l.sectionPermissions,
@@ -116,7 +125,6 @@ class _StatusPageState extends State<StatusPage> {
                         fix: l.permsShow,
                         quiet: true,
                         onFix: () => setState(() => showPermissions = true),
-                        last: true,
                       ),
                     ],
                   )
@@ -158,7 +166,6 @@ class _StatusPageState extends State<StatusPage> {
                         detail: l.permBatteryD,
                         fix: p['battery'] == true ? null : l.allow,
                         onFix: () => Api.fix('battery'),
-                        last: true,
                       ),
                     ],
                   ),
@@ -177,10 +184,11 @@ class _StatusPageState extends State<StatusPage> {
                 const SizedBox(height: 16),
                 Material(
                   color: scheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(cardRadius),
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
-                    leading: Icon(Icons.checklist_rounded, color: scheme.primary),
+                    contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+                    leading: Icon(Icons.checklist_rounded, color: scheme.onSurface),
                     title: Text(l.setupGuide),
                     subtitle: Text(l.setupGuideD),
                     trailing: const Icon(Icons.chevron_right_rounded),
@@ -214,25 +222,21 @@ class Section extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-          child: Text(title, style: tt.titleSmall?.copyWith(color: scheme.primary)),
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+          child: Text(title, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
         ),
-        Material(
-          color: scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(24),
-          clipBehavior: Clip.antiAlias,
-          child: Column(children: children),
-        ),
+        Group(padding: EdgeInsets.zero, children: [const SizedBox(height: 6), ...children, const SizedBox(height: 6)]),
       ],
     );
   }
 }
 
 class Item extends StatelessWidget {
-  const Item({super.key, required this.ok, required this.title, required this.detail, this.fix, this.onFix, this.last = false, this.quiet = false});
+  const Item({super.key, required this.ok, required this.title, required this.detail, this.fix, this.onFix, this.quiet = false, this.pending = false});
 
   /// [quiet] makes the button a plain text one: for a choice, not for something to repair.
-  final bool ok, last, quiet;
+  /// [pending] is for a check that could not be made yet: neither in order nor a problem.
+  final bool ok, quiet, pending;
   final String title, detail;
   final String? fix;
   final VoidCallback? onFix;
@@ -241,53 +245,96 @@ class Item extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
-                  color: ok ? scheme.primary : scheme.error,
-                  size: 24,
-                  semanticLabel: ok ? L.of(context).semOk : L.of(context).semProblem,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: tt.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(detail, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                    // Under the text, not beside it: beside it a long word in Russian or Serbian
-                    // would leave the text a column a few letters wide.
-                    if (fix != null && quiet)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
-                          onPressed: onFix,
-                          child: Text(fix!),
-                        ),
-                      )
-                    else if (fix != null) ...[
-                      const SizedBox(height: 8),
-                      FilledButton.tonal(onPressed: onFix, child: Text(fix!)),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+    final look = Look.of(context);
+    final l = L.of(context);
+    // Three marks told apart by shape as well as by colour: a filled disc with a tick,
+    // a ring with an exclamation mark, a dashed ring.
+    final Widget mark = ok
+        ? Mark(
+            size: 24,
+            color: look.ok,
+            on: look.on,
+            child: Icon(Icons.check_rounded, size: 17, semanticLabel: l.semOk),
+          )
+        : pending
+        ? CustomPaint(size: const Size(24, 24), painter: _DashedRing(scheme.outline))
+        : Container(
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: scheme.error, width: 2),
+            ),
+            child: Icon(Icons.priority_high_rounded, size: 15, color: scheme.error, semanticLabel: l.semProblem),
+          );
+    return Padding(
+      // A plain link brings its own height for the finger, so the row needs none below it.
+      padding: EdgeInsets.fromLTRB(16, 12, 14, fix != null && quiet ? 0 : 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          mark,
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: tt.titleMedium),
+                const SizedBox(height: 3),
+                Text(detail, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                // Under the text, not beside it: beside it a long word in Russian or Serbian
+                // would leave the text a column a few letters wide.
+                if (fix != null && quiet)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(48, 48),
+                        foregroundColor: scheme.onSurface,
+                        textStyle: tt.labelLarge?.copyWith(decoration: TextDecoration.underline),
+                      ),
+                      onPressed: onFix,
+                      child: Text(fix!),
+                    ),
+                  )
+                else if (fix != null) ...[
+                  const SizedBox(height: 10),
+                  // The repair of a failed check is the one red button on the page.
+                  FilledButton(
+                    style: ok ? null : FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
+                    onPressed: onFix,
+                    child: Text(fix!),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
-        if (!last) Divider(height: 1, indent: 54, color: scheme.outlineVariant.withValues(alpha: 0.5)),
-      ],
+        ],
+      ),
     );
   }
+}
+
+class _DashedRing extends CustomPainter {
+  const _DashedRing(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..color = color;
+    final ring = Rect.fromLTWH(1, 1, size.width - 2, size.height - 2);
+    const dashes = 8;
+    for (var i = 0; i < dashes; i++) {
+      canvas.drawArc(ring, i * 2 * pi / dashes, pi / dashes * 0.95, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedRing old) => old.color != color;
 }
