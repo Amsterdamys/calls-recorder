@@ -430,6 +430,13 @@ void main() {
     handle.dispose();
   });
 
+  test('a recording that has ended is not playing any more', () {
+    expect(sounding(PlayerState(true, ProcessingState.ready)), isTrue);
+    expect(sounding(PlayerState(true, ProcessingState.completed)), isFalse);
+    expect(sounding(PlayerState(false, ProcessingState.ready)), isFalse);
+    expect(sounding(null), isFalse);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

@@ -161,10 +161,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> play(Recording r) async {
-    if (current?.key == r.key) {
-      player.playing ? await player.pause() : await player.play();
-      return;
-    }
+    if (current?.key == r.key) return playOrPause(player);
     setState(() => current = r);
     try {
       await player.setFilePath(r.path);
@@ -479,6 +476,17 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+/// Whether sound is coming out. The player goes on calling itself "playing" after the end of
+/// a recording.
+bool sounding(PlayerState? s) => s != null && s.playing && s.processingState != ProcessingState.completed;
+
+/// Plays or pauses; a recording that has come to its end plays again from the start.
+Future<void> playOrPause(AudioPlayer p) async {
+  if (sounding(p.playerState)) return p.pause();
+  if (p.processingState == ProcessingState.completed) await p.seek(Duration.zero);
+  await p.play();
+}
+
 /// All, Incoming and Outgoing as three chips. The two directions carry the dot of their tone,
 /// so the chips are also the key to the colours of the list.
 class DirectionChips extends StatelessWidget {
@@ -771,9 +779,9 @@ class _Tile extends StatelessWidget {
                             child: selected
                                 ? const Icon(Icons.check_rounded)
                                 : active
-                                ? StreamBuilder<bool>(
-                                    stream: player.playingStream,
-                                    builder: (_, s) => Icon(s.data == true ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                                ? StreamBuilder<PlayerState>(
+                                    stream: player.playerStateStream,
+                                    builder: (_, s) => Icon(sounding(s.data) ? Icons.pause_rounded : Icons.play_arrow_rounded),
                                   )
                                 : Icon(dirIcon, semanticLabel: r.incoming ? l.semIncoming : (r.outgoing ? l.semOutgoing : null)),
                           ),
@@ -1062,22 +1070,14 @@ class _PlayerBarState extends State<PlayerBar> {
     final playPause = StreamBuilder<PlayerState>(
       stream: p.playerStateStream,
       builder: (context, snap) {
-        final done = snap.data?.processingState == ProcessingState.completed;
-        final playing = (snap.data?.playing ?? false) && !done;
+        final playing = sounding(snap.data);
         return IconButton.filled(
           tooltip: playing ? l.pause : l.play,
           iconSize: compact ? 28 : 36,
           padding: EdgeInsets.all(compact ? 8 : 13),
           style: IconButton.styleFrom(backgroundColor: fg, foregroundColor: bg),
           icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
-          onPressed: () async {
-            if (done) {
-              await p.seek(Duration.zero);
-              await p.play();
-            } else {
-              playing ? await p.pause() : await p.play();
-            }
-          },
+          onPressed: () => playOrPause(p),
         );
       },
     );
