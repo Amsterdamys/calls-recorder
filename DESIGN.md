@@ -152,7 +152,7 @@ A neutral ground with two tones for direction and two for state.
 
 ### State
 
-- **Recording green** (#0B7A4B; dark #3DD68C): the "Ready to record" panel, ticks in the checklists, a switch that is on, notifications.
+- **Recording green** (#0B7A4B; dark #3DD68C): the "Ready to record" panel, ticks in the checklists, a switch that is on, notifications while recording works (grey when it is off or not set up).
 - **Not-recording red** (#C2182B; dark #FF6B7A): the "Not recording" panel, a failed check and the button that repairs it, error text.
 
 ### Neutral
@@ -213,9 +213,14 @@ The setup step to do now is the one card with an outline. No one-sided bars.
 - **Group card:** rows of one topic on one card, no dividers.
 - **Page of a call:** the player in the strong tone of the call fills the top, with the phone's clock and battery drawn in the colour that shows on it. Below it each sentence of the transcript is a card with its time in the strong tone; the sentence being played has a 2 dp outline in that tone.
 - **Notes of a call:** one block in the light tint of the call, above the transcript: the topic as its title, a summary, then facts, to-dos and open questions, each with its own small icon in the strong tone. The last line always says that a model wrote it. In the list the topic is the third line of a row.
+- **Empty list:** before the first recording, two voices as bars in blue and sand; after a filter or a search that found nothing, a grey icon, the reason and "Show all".
 - **Found line:** under a row that the search found by what was said: the time in the strong tone, then the sentence with the searched words on a filled mark of that tone. At most three per call.
 - **Launcher icon:** five rounded bars, the sound of two voices, in two greens (#0E7C66, #35C29B) on a mint ground (#D3F4E6), with the coral-red dot of a recording (#FF5A5F). It is the one place with its own colours: light and cheerful on a home screen, and nothing like the icons of the phone's maker.
-- **Buttons:** primary is ink, 48 dp high. Red only for the repair of a failed check. A plain choice is underlined text.
+- **Buttons:** primary is ink, 48 dp high. Red only for the repair of a failed check. A plain choice is underlined text (`QuietLink`), in line with the text over it. A page has one filled button at a time.
+
+## Motion
+
+Only where something changes, and brief: 150 ms for a filter, 240 ms for the player that comes up and for a row that changes height, 220 ms for a star that is given. The empty list draws its two voices once, in 800 ms. Everything decelerates, nothing bounces, nothing repeats except the dot of a recording in progress. With "Remove animations" on in the phone's settings nothing moves (`app/lib/motion.dart`).
 
 ## Do's and Don'ts
 
