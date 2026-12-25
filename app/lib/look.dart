@@ -266,6 +266,22 @@ class Mark extends StatelessWidget {
   );
 }
 
+/// The name of a part of a page, or of a day in the list. A screen reader can jump from one to the next.
+class Heading extends StatelessWidget {
+  const Heading(this.text, {super.key, this.padding = const EdgeInsets.fromLTRB(8, 12, 8, 8)});
+  final String text;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: padding,
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    ),
+  );
+}
+
 /// A group of rows on one card, as on the Status and Settings pages.
 class Group extends StatelessWidget {
   const Group({super.key, required this.children, this.padding = const EdgeInsets.symmetric(horizontal: 12)});

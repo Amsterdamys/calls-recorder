@@ -216,15 +216,10 @@ class Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-          child: Text(title, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
-        ),
+        Heading(title),
         Group(padding: EdgeInsets.zero, children: [const SizedBox(height: 6), ...children, const SizedBox(height: 6)]),
       ],
     );

@@ -215,10 +215,7 @@ class _CallPageState extends State<CallPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 12, 8, 6),
-          child: Text(l.notesTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
-        ),
+        Heading(l.notesTitle, padding: const EdgeInsets.fromLTRB(8, 12, 8, 6)),
         // In the light tint of the call: written about it, not said in it.
         Material(
           color: tone.tint,
@@ -272,7 +269,7 @@ class _CallPageState extends State<CallPage> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(l.textTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                            child: Heading(l.textTitle, padding: EdgeInsets.zero),
                           ),
                           if (h?.speechReady == true)
                             IconButton(
@@ -463,12 +460,9 @@ class _CallPageState extends State<CallPage> {
             ),
             // Over a transcript this heading scrolls with it, under the notes.
             if (t == null || t.lines.isEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(l.textTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
-                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Heading(l.textTitle, padding: const EdgeInsets.fromLTRB(20, 16, 20, 6)),
               ),
             Expanded(child: PageBody(child: body)),
           ],

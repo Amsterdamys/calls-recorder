@@ -104,10 +104,7 @@ class SettingsPage extends StatelessWidget {
         // "0.5" in English, "0,5" in Russian and Serbian.
         final mb = NumberFormat('0.0', l.localeName).format(quality * (p['stereo'] == true ? 2 : 1) * 60 / 8 / 1000);
 
-        Widget header(String t) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-          child: Text(t, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
-        );
+        Widget header(String t) => Heading(t, padding: const EdgeInsets.fromLTRB(20, 20, 20, 8));
 
         return Scaffold(
           appBar: AppBar(title: Text(l.settings)),

@@ -417,10 +417,7 @@ class _SetupPageState extends State<SetupPage> {
           ),
         ];
 
-        Widget heading(String text) => Padding(
-          padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
-          child: Text(text, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
-        );
+        Widget heading(String text) => Heading(text, padding: const EdgeInsets.fromLTRB(8, 20, 8, 8));
 
         return Scaffold(
           appBar: AppBar(

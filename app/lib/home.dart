@@ -287,7 +287,6 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final l = L.of(context);
     return ListenableBuilder(
       listenable: model,
@@ -388,10 +387,7 @@ class _HomePageState extends State<HomePage> {
               itemBuilder: (context, i) {
                 final e = entries[i];
                 if (e is String) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 5),
-                    child: Text(e, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
-                  );
+                  return Heading(e, padding: const EdgeInsets.fromLTRB(20, 16, 20, 5));
                 }
                 final r = e as Recording;
                 return _Tile(

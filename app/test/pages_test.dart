@@ -381,6 +381,17 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('days and parts of a page are headings to a screen reader', (t) async {
+    final handle = t.ensureSemantics();
+    var model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    expect(t.getSemantics(find.text('Mar 9, 2025')), isSemantics(isHeader: true));
+    await close(t, model);
+    model = await show(t, 'en', state(paired: true, up: true), (m) => SettingsPage(model: m));
+    expect(t.getSemantics(find.text('Storage')), isSemantics(isHeader: true));
+    await close(t, model);
+    handle.dispose();
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
