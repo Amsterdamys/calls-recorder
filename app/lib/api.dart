@@ -317,6 +317,9 @@ class Api {
   static Future<void> notesCancel() => _ch.invokeMethod('notesCancel');
   static Future<void> notesDelete() => _ch.invokeMethod('notesDelete');
 
+  /// Opens the phone's own dialler with the number typed in. False when the phone has none.
+  static Future<bool> dial(String number) async => await _ch.invokeMethod<bool>('dial', {'number': number}) ?? false;
+
   static Future<void> speechStart() => _ch.invokeMethod('speechStart');
   static Future<void> speechCancel() => _ch.invokeMethod('speechCancel');
   static Future<void> speechDelete() => _ch.invokeMethod('speechDelete');

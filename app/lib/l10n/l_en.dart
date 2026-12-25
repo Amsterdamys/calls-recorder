@@ -135,6 +135,12 @@ class LEn extends L {
   String get semStarred => 'Starred';
 
   @override
+  String get menuCall => 'Call';
+
+  @override
+  String get dialFailed => 'No phone app was found on this phone.';
+
+  @override
   String get menuCopy => 'Copy number';
 
   @override

@@ -135,6 +135,13 @@ class LRu extends L {
   String get semStarred => 'Отмечено';
 
   @override
+  String get menuCall => 'Позвонить';
+
+  @override
+  String get dialFailed =>
+      'На этом телефоне не найдено приложение для звонков.';
+
+  @override
   String get menuCopy => 'Скопировать номер';
 
   @override

@@ -430,6 +430,16 @@ class _CallPageState extends State<CallPage> {
                             onPressed: () => Navigator.pop(context),
                           ),
                           const Spacer(),
+                          if (r.number.isNotEmpty)
+                            IconButton(
+                              tooltip: l.menuCall,
+                              color: look.on,
+                              icon: const Icon(Icons.call_rounded),
+                              onPressed: () {
+                                if (widget.player.playing) widget.player.pause();
+                                dialNumber(context, r);
+                              },
+                            ),
                           if (t != null && t.lines.isNotEmpty)
                             IconButton(
                               tooltip: l.textCopy,

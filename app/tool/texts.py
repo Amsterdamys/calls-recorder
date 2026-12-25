@@ -67,6 +67,11 @@ T = {
     'semIncoming': ('Incoming call', 'Входящий звонок', 'Dolazni poziv'),
     'semOutgoing': ('Outgoing call', 'Исходящий звонок', 'Odlazni poziv'),
     'semStarred': ('Starred', 'Отмечено', 'Označeno'),
+    'menuCall': ('Call', 'Позвонить', 'Pozovi'),
+    'dialFailed': (
+        'No phone app was found on this phone.',
+        'На этом телефоне не найдено приложение для звонков.',
+        'Na ovom telefonu nije pronađena aplikacija za pozive.'),
     'menuCopy': ('Copy number', 'Скопировать номер', 'Kopiraj broj'),
     'menuShare': ('Share', 'Поделиться', 'Podeli'),
     'back10': ('Back 10 seconds', 'Назад на 10 секунд', 'Nazad 10 sekundi'),

@@ -10,7 +10,7 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 ## Download
 
-[apk/CallRecorder-1.5.1.apk](apk/CallRecorder-1.5.1.apk) (36 MB) — open the link and press "Download raw file".
+[apk/CallRecorder-1.5.2.apk](apk/CallRecorder-1.5.2.apk) (36 MB) — open the link and press "Download raw file".
 
 No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
 
@@ -28,7 +28,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.5.1.apk` from the link above and open it.
+1. Download `CallRecorder-1.5.2.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
@@ -115,7 +115,7 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
 - **Main screen:** the recordings, grouped by day. Tap a recording to play it; the player has a seek bar, 10-second skips and 1× / 1.5× / 2× speed.
   - The colour of a row is the direction of the call: blue came in, sand went out, grey when the phone did not say.
   - **All / Incoming / Outgoing** above the list chooses which calls are shown. The star next to it shows starred recordings only, and the search icon finds a name, a number, words that were said in a call (for calls that have a transcript), or a topic from the notes. They work together.
-  - The menu on each recording has Star, Copy number, Share and Delete.
+  - The menu on each recording has Call, Star, Copy number, Share and Delete. **Call** opens the phone's own dialler with the number filled in; you press the call button there. The same button is at the top of the page of a call.
   - Press and hold a recording to tick several; the bar at the top then stars, shares or deletes all of them.
   - The **status icon** at the top, next to search, says whether calls are being recorded: a green shield when everything is ready, a red warning when not. Tap it for the Status page. A large panel appears on the main screen only during a call and when calls would not be recorded; its button does the thing that helps (for example **Open Wi-Fi settings**).
 - **Page of a call:** the lines button on a recording opens it. The player is at the top; under it is what was said, sentence by sentence, each with its time. Tap a sentence to play from there. The round arrow transcribes the call again. The whole text can be copied. When the call has notes, they stand above the transcript, and the topic is also shown in the list.

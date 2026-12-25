@@ -97,6 +97,7 @@ class MainActivity : FlutterActivity() {
         "pairStop" -> { Link.pairStop(this); true }
         "pairSubmit" -> { Link.pairSubmit(this, call.argument<String>("code") ?: "", call.argument<Int>("port") ?: 0); true }
         "linkStart" -> { Link.startAsync(this); true }
+        "dial" -> dial(call.argument<String>("number") ?: "")
         "lang" -> Lang.current(this)
         "opened" -> { openStart = 0L; true }
         "backupPick" -> { main.post { pickBackup(true, call.argument<String>("name") ?: "CallRecorder backup.zip") }; true }
@@ -228,6 +229,17 @@ class MainActivity : FlutterActivity() {
 
         /** Start time of the call that a notification asked to show, 0 when none. */
         @Volatile var openStart = 0L
+    }
+
+    /**
+     * Opens the phone's own dialler with [number] typed in; the user presses the call button there.
+     * So the app needs no permission to make calls, and a slip of the finger calls nobody.
+     */
+    private fun dial(number: String): Boolean = try {
+        startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (_: android.content.ActivityNotFoundException) {
+        false
     }
 
     private fun fix(what: String) {

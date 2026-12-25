@@ -762,6 +762,50 @@ void main() {
     });
   }
 
+  for (final lang in languages.keys) {
+    final l = lookupL(localeFor(lang));
+
+    testWidgets('$lang: a known number can be called back from the list and from the page of the call, an unknown one cannot', (t) async {
+      final sent = <MethodCall>[];
+      Future<void> settle() async {
+        for (var i = 0; i < 4; i++) {
+          await t.pump(const Duration(milliseconds: 200));
+        }
+      }
+
+      var model = await show(t, lang, withText(lang), (m) => HomePage(model: m), scale: 1.3, width: 320);
+      await answer(t, () => withText(lang), sent: sent);
+      final menus = find.byType(PopupMenuButton<String>);
+      await t.tap(menus.at(0));
+      await settle();
+      await t.tap(find.text(l.menuCall));
+      await settle();
+      expect(sent.singleWhere((c) => c.method == 'dial').arguments, {'number': '+381 60 1234567'});
+      // The stand-in for the phone has no dialler: that is said, not passed over.
+      await settle();
+      expect(find.text(l.dialFailed), findsOneWidget);
+      // The second recording has no number.
+      await t.tap(menus.at(1));
+      await settle();
+      expect(find.text(l.delete), findsOneWidget);
+      expect(find.text(l.menuCall), findsNothing);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+
+      sent.clear();
+      model = await show(t, lang, withText(lang), (m) => CallPage(model: m, player: AudioPlayer(), recording: Recording(recordings.last)), scale: 1.3, width: 320);
+      await answer(t, () => withText(lang), texts: {'c': 'ok'}, sent: sent);
+      await t.tap(find.byTooltip(l.menuCall));
+      await t.pump(const Duration(milliseconds: 200));
+      expect(sent.singleWhere((c) => c.method == 'dial').arguments, {'number': '+7 912 345-67-89'});
+      expect(t.takeException(), isNull);
+      await close(t, model);
+      model = await show(t, lang, withText(lang), (m) => CallPage(model: m, player: AudioPlayer(), recording: Recording(recordings[1])), width: 320);
+      expect(find.byTooltip(l.menuCall), findsNothing);
+      await close(t, model);
+    });
+  }
+
   testWidgets('opening a transcript does not bring up the player bar of the list, and one that is open stays', (t) async {
     final model = await show(t, 'en', withText('en'), (m) => HomePage(model: m));
     await answer(t, () => withText('en'), texts: {'a': 'ok'});

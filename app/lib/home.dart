@@ -267,6 +267,12 @@ class _HomePageState extends State<HomePage> {
     await model.reload();
   }
 
+  /// Pauses what is playing: it would go on in the user's ear while they dial.
+  Future<void> dial(Recording r) async {
+    if (player.playing) unawaited(player.pause());
+    await dialNumber(context, r);
+  }
+
   Future<void> copyNumber(Recording r) async {
     await Clipboard.setData(ClipboardData(text: r.number));
     // Android 13 and newer confirm a copy with their own panel, which would cover this message.
@@ -401,6 +407,7 @@ class _HomePageState extends State<HomePage> {
                   onDelete: () => remove(r),
                   onShare: () => SharePlus.instance.share(ShareParams(files: [XFile(r.path)])),
                   onCopy: r.number.isEmpty ? null : () => copyNumber(r),
+                  onCall: r.number.isEmpty ? null : () => dial(r),
                   hasText: model.texts[r.key] == 'ok',
                   topic: model.topics[r.key] ?? '',
                   busy: h == null ? null : rowBusy(h, r.key, l),
@@ -607,6 +614,16 @@ class _Empty extends StatelessWidget {
   }
 }
 
+/// Brings up the phone's own dialler with the number of [r], and says so when there is none.
+Future<void> dialNumber(BuildContext context, Recording r) async {
+  var opened = false;
+  try {
+    opened = await Api.dial(r.number);
+  } catch (_) {}
+  if (opened || !context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.of(context).dialFailed)));
+}
+
 /// What the phone is doing with one call, for its row. [part] is null while no share is known.
 class RowBusy {
   const RowBusy(this.text, this.part);
@@ -636,6 +653,7 @@ class _Tile extends StatelessWidget {
     required this.onDelete,
     required this.onShare,
     required this.onCopy,
+    required this.onCall,
     this.hasText = false,
     this.topic = '',
     this.busy,
@@ -666,7 +684,7 @@ class _Tile extends StatelessWidget {
   final VoidCallback onTap, onLongPress, onStar, onDelete, onShare;
 
   /// Null when the number of the call is not known.
-  final VoidCallback? onCopy;
+  final VoidCallback? onCopy, onCall;
 
   @override
   Widget build(BuildContext context) {
@@ -787,9 +805,11 @@ class _Tile extends StatelessWidget {
                         'star' => onStar(),
                         'share' => onShare(),
                         'copy' => onCopy?.call(),
+                        'call' => onCall?.call(),
                         _ => onDelete(),
                       },
                       itemBuilder: (_) => [
+                        if (onCall != null) PopupMenuItem(value: 'call', child: _MenuRow(Icons.call_rounded, l.menuCall)),
                         PopupMenuItem(
                           value: 'star',
                           child: _MenuRow(r.star ? Icons.star_outline_rounded : Icons.star_rounded, r.star ? l.menuUnstar : l.menuStar),
@@ -861,7 +881,14 @@ class _MenuRow extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Row(children: [Icon(icon, size: 20), const SizedBox(width: 14), Text(label)]);
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, size: 20),
+      const SizedBox(width: 14),
+      // With large text a long entry goes on in a second line.
+      Flexible(child: Text(label)),
+    ],
+  );
 }
 
 class PlayerBar extends StatefulWidget {

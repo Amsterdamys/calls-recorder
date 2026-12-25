@@ -339,6 +339,18 @@ abstract class L {
   /// **'Starred'**
   String get semStarred;
 
+  /// No description provided for @menuCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get menuCall;
+
+  /// No description provided for @dialFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone app was found on this phone.'**
+  String get dialFailed;
+
   /// No description provided for @menuCopy.
   ///
   /// In en, this message translates to:

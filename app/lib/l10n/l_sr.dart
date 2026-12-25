@@ -135,6 +135,13 @@ class LSr extends L {
   String get semStarred => 'Označeno';
 
   @override
+  String get menuCall => 'Pozovi';
+
+  @override
+  String get dialFailed =>
+      'Na ovom telefonu nije pronađena aplikacija za pozive.';
+
+  @override
   String get menuCopy => 'Kopiraj broj';
 
   @override

@@ -40,6 +40,8 @@
   "semIncoming": "Dolazni poziv",
   "semOutgoing": "Odlazni poziv",
   "semStarred": "Označeno",
+  "menuCall": "Pozovi",
+  "dialFailed": "Na ovom telefonu nije pronađena aplikacija za pozive.",
   "menuCopy": "Kopiraj broj",
   "menuShare": "Podeli",
   "back10": "Nazad 10 sekundi",
