@@ -335,12 +335,16 @@ class _HomePageState extends State<HomePage> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                child: SearchBar(
+                child: TextField(
                   controller: searchCtl,
-                  autoFocus: true,
-                  elevation: const WidgetStatePropertyAll(0),
-                  hintText: model.texts.containsValue('ok') ? l.searchHintText : l.searchHint,
-                  leading: const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.search)),
+                  autofocus: true,
+                  textInputAction: TextInputAction.search,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                  // A plain field: it tells a screen reader what it is for by its hint.
+                  decoration: searchLook(scheme, Theme.of(context).textTheme).copyWith(
+                    hintText: model.texts.containsValue('ok') ? l.searchHintText : l.searchHint,
+                    prefixIcon: const Padding(padding: EdgeInsets.only(left: 16, right: 10), child: Icon(Icons.search_rounded)),
+                  ),
                   onChanged: search,
                 ),
               ),

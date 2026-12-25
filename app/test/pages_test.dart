@@ -513,6 +513,17 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('the search box has a name for a screen reader', (t) async {
+    final handle = t.ensureSemantics();
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    await t.tap(find.byTooltip('Search'));
+    await t.pump(const Duration(milliseconds: 300));
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+    await close(t, model);
+    handle.dispose();
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

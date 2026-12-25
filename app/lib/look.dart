@@ -234,12 +234,6 @@ ThemeData appTheme(Brightness b) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       contentTextStyle: style(14.5, FontWeight.w500, height: 1.35, color: scheme.onInverseSurface),
     ),
-    searchBarTheme: SearchBarThemeData(
-      backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
-      side: WidgetStatePropertyAll(BorderSide(color: scheme.outlineVariant)),
-      textStyle: WidgetStatePropertyAll(textTheme.bodyLarge),
-      hintStyle: WidgetStatePropertyAll(textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),
-    ),
     dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
     splashFactory: InkSparkle.splashFactory,
@@ -263,6 +257,22 @@ class Mark extends StatelessWidget {
       data: IconThemeData(color: on, size: size * 0.5),
       child: child,
     ),
+  );
+}
+
+/// The look of the search box: a white pill with an outline, as the filters under it.
+InputDecoration searchLook(ColorScheme scheme, TextTheme text) {
+  OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(28),
+    borderSide: BorderSide(color: color, width: width),
+  );
+  return InputDecoration(
+    filled: true,
+    fillColor: scheme.surfaceContainerLow,
+    hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+    contentPadding: const EdgeInsets.symmetric(vertical: 16),
+    enabledBorder: edge(scheme.outlineVariant, 1),
+    focusedBorder: edge(scheme.onSurface, 1.5),
   );
 }
 
