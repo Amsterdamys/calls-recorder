@@ -240,7 +240,19 @@ class _Pulse extends StatefulWidget {
 }
 
 class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+  late final c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+
+  /// "Remove animations" in the phone's accessibility settings: the dot stands still, and
+  /// nothing asks for a new picture sixty times a second.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      c.value = 0;
+    } else if (!c.isAnimating) {
+      c.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -250,8 +262,6 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    // "Remove animations" in the phone's accessibility settings: the dot stands still.
-    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
     return FadeTransition(opacity: Tween(begin: 1.0, end: 0.35).animate(c), child: widget.child);
   }
 }

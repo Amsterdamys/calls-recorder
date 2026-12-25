@@ -583,6 +583,22 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('with animations removed nothing moves during a recording', (t) async {
+    final raw = state(paired: true, up: true)..['inCall'] = true;
+    raw['helper'] = <String, dynamic>{'build': 1, 'checkOk': true, 'recording': true, 'session': {'hadAudio': true, 'silentMs': 0, 'recordedMs': 65000, 'bothSides': true}};
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    var model = await show(t, 'en', raw, (m) => HomePage(model: m));
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('1:05'), findsOneWidget);
+    expect(t.hasRunningAnimations, isFalse);
+    await close(t, model);
+    t.platformDispatcher.clearAccessibilityFeaturesTestValue();
+    model = await show(t, 'en', raw, (m) => HomePage(model: m));
+    expect(t.hasRunningAnimations, isTrue);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
