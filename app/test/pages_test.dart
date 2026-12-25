@@ -7,6 +7,7 @@ import 'package:callrec/home.dart';
 import 'package:callrec/l10n/l.dart';
 import 'package:callrec/lang.dart';
 import 'package:callrec/look.dart';
+import 'package:callrec/motion.dart';
 import 'package:callrec/settings.dart';
 import 'package:callrec/setup.dart';
 import 'package:callrec/status_page.dart';
@@ -657,6 +658,20 @@ void main() {
       await t.pump(const Duration(seconds: 1));
       expect(soon == ink(), removed);
       expect(ink(), isNot(before));
+      await close(t, model);
+    }
+  });
+
+  testWidgets('the picture of the empty list moves once, and not at all with animations removed', (t) async {
+    for (final removed in [false, true]) {
+      t.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: removed);
+      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m), recs: const []);
+      expect(find.byType(TwoVoices), findsOneWidget);
+      expect(t.hasRunningAnimations, !removed);
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      expect(t.hasRunningAnimations, isFalse);
       await close(t, model);
     }
   });

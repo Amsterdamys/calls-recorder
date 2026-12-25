@@ -34,3 +34,64 @@ class Grow extends StatelessWidget {
       ? child
       : AnimatedSize(duration: const Duration(milliseconds: 240), curve: _ease, alignment: Alignment.topCenter, child: child);
 }
+
+/// The picture of an empty list: a conversation, in the two colours of the app. One side says
+/// something, then the other answers. It happens once and stays as a still picture.
+class TwoVoices extends StatefulWidget {
+  const TwoVoices({super.key, required this.first, required this.second});
+  final Color first, second;
+
+  @override
+  State<TwoVoices> createState() => _TwoVoicesState();
+}
+
+class _TwoVoicesState extends State<TwoVoices> with SingleTickerProviderStateMixin {
+  late final c = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      c.value = 1;
+    } else if (c.isDismissed) {
+      c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: const Size(116, 56), painter: _Voices(c, widget.first, widget.second)),
+  );
+}
+
+class _Voices extends CustomPainter {
+  _Voices(this.t, this.first, this.second) : super(repaint: t);
+  final Animation<double> t;
+  final Color first, second;
+
+  static const _heights = [0.35, 0.7, 1.0, 0.55, 0.3, 0.45, 0.85, 0.6, 0.95, 0.4];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const width = 6.0;
+    final step = (size.width - width) / (_heights.length - 1);
+    for (final (i, h) in _heights.indexed) {
+      // Each bar starts a little after the one before it, from a dot to its height.
+      final own = _ease.transform(((t.value - i * 0.06) / 0.4).clamp(0.0, 1.0));
+      final tall = width + (size.height * h - width) * own;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(i * step, (size.height - tall) / 2, width, tall), const Radius.circular(width / 2)),
+        Paint()..color = i < 5 ? first : second,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Voices old) => old.first != first || old.second != second;
+}

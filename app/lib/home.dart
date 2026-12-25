@@ -692,7 +692,10 @@ class _Empty extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 56, color: scheme.outline),
+          if (why == Why.none)
+            TwoVoices(first: Look.of(context).incoming.strong, second: Look.of(context).outgoing.strong)
+          else
+            Icon(icon, size: 56, color: scheme.outline),
           const SizedBox(height: 16),
           Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
