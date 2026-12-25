@@ -60,7 +60,7 @@ class GuardService : Service() {
         nm = getSystemService(NotificationManager::class.java)
         badge = Badge(this)
         channels()
-        val n = statusNotification("Call Recorder", t(R.string.g_starting), R.drawable.ic_stat_armed)
+        val n = statusNotification("Call Recorder", t(R.string.g_starting), R.drawable.ic_stat_armed, R.color.neutral)
         try {
             startForeground(ID_STATUS, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } catch (t: Throwable) {
@@ -219,7 +219,13 @@ class GuardService : Service() {
             }
         }
 
-        postStatus(statusTitle, statusText, icon, now)
+        // Green says that recording works, and nothing else is green.
+        val color = when {
+            icon == R.drawable.ic_stat_warn -> R.color.alert
+            icon == R.drawable.ic_stat_rec || h.armed -> R.color.brand
+            else -> R.color.neutral
+        }
+        postStatus(statusTitle, statusText, icon, color, now)
         return when {
             inCall || pendingResultSince != 0L -> 1000L
             enabled && !h.armed -> 2500L
@@ -254,18 +260,18 @@ class GuardService : Service() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 
-    private fun statusNotification(title: String, text: String, icon: Int): Notification =
+    private fun statusNotification(title: String, text: String, icon: Int, color: Int): Notification =
         Notification.Builder(this, CH_STATUS).setSmallIcon(icon).setContentTitle(title).setContentText(text)
             .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).setContentIntent(open())
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-            .setColor(getColor(if (icon == R.drawable.ic_stat_warn) R.color.alert else R.color.brand)).build()
+            .setColor(getColor(color)).build()
 
-    private fun postStatus(title: String, text: String, icon: Int, now: Long) {
-        val key = "$title|$text|$icon"
+    private fun postStatus(title: String, text: String, icon: Int, color: Int, now: Long) {
+        val key = "$title|$text|$icon|$color"
         // Re-post regularly: Android lets the user swipe the status away, it must come back.
         if (key == lastStatusText && now - lastStatusPost < 30000) return
         lastStatusText = key; lastStatusPost = now
-        try { nm.notify(ID_STATUS, statusNotification(title, text, icon)) } catch (_: Throwable) { }
+        try { nm.notify(ID_STATUS, statusNotification(title, text, icon, color)) } catch (_: Throwable) { }
     }
 
     /** A page of the phone's settings, as the target of a button in a notification. */
@@ -295,7 +301,7 @@ class GuardService : Service() {
             )
             // Its own group: folded in with the status notification, a tap would open the app
             // without saying which call to show.
-            nm.notify(id, Notification.Builder(this, CH_SAVED).setSmallIcon(R.drawable.ic_stat_armed).setContentTitle(title)
+            nm.notify(id, Notification.Builder(this, CH_SAVED).setSmallIcon(R.drawable.ic_stat_armed).setColor(getColor(R.color.brand)).setContentTitle(title)
                 .setContentText(text).setContentIntent(target).setAutoCancel(true).setTimeoutAfter(60000).setGroup("saved").build())
         } catch (_: Throwable) { }
     }
