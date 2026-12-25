@@ -368,6 +368,19 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a list of choices tells a screen reader which one is chosen', (t) async {
+    final handle = t.ensureSemantics();
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => SettingsPage(model: m));
+    await t.tap(find.text('Language'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    Finder choice(String name) => find.descendant(of: find.byType(SimpleDialog), matching: find.text(name));
+    expect(t.getSemantics(choice('Same as the phone')), isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true));
+    expect(t.getSemantics(choice('English')), isSemantics(isChecked: false, hasCheckedState: true));
+    await close(t, model);
+    handle.dispose();
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

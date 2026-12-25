@@ -17,10 +17,17 @@ Future<T?> pickOne<T>(BuildContext context, String title, Map<T, String> options
     title: Text(title),
     children: [
       for (final e in options.entries)
-        ListTile(
-          leading: Icon(e.key == current ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded),
-          title: Text(e.value),
-          onTap: () => Navigator.pop(c, e.key),
+        // A screen reader says which one is chosen, not only the drawing.
+        MergeSemantics(
+          child: Semantics(
+            inMutuallyExclusiveGroup: true,
+            checked: e.key == current,
+            child: ListTile(
+              leading: Icon(e.key == current ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded),
+              title: Text(e.value),
+              onTap: () => Navigator.pop(c, e.key),
+            ),
+          ),
         ),
     ],
   ),
