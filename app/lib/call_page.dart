@@ -67,6 +67,7 @@ class _CallPageState extends State<CallPage> {
     if (!mounted) return;
     setState(() {
       transcript = t;
+      speaking = widget.player.positionStream.map(lineAt).distinct();
       notes = n;
       loaded = true;
       if (t != null) asked = false;
@@ -115,6 +116,17 @@ class _CallPageState extends State<CallPage> {
     // Android 13 and newer confirm a copy with their own panel.
     if (!mounted || (widget.model.health?.sdk ?? 0) >= 33) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(said), duration: const Duration(seconds: 2)));
+  }
+
+  /// Which sentence is being said, as a stream that speaks only when that changes: the sound
+  /// moves on many times a second, the page has nothing new to draw until the next sentence.
+  Stream<int>? speaking;
+
+  int lineAt(Duration pos) {
+    final lines = transcript?.lines ?? const <TextLine>[];
+    // The last one that has begun, unless it has been silent for a while since.
+    final now = lines.lastIndexWhere((l) => l.at <= pos);
+    return now >= 0 && pos > lines[now].at + lines[now].length + const Duration(seconds: 2) ? -1 : now;
   }
 
   void jump(TextLine line) {
@@ -250,16 +262,11 @@ class _CallPageState extends State<CallPage> {
     if (!loaded) {
       body = const Center(child: CircularProgressIndicator());
     } else if (t != null && t.lines.isNotEmpty) {
-      body = StreamBuilder<Duration>(
-        stream: widget.player.positionStream,
+      body = StreamBuilder<int>(
+        stream: speaking,
+        initialData: lineAt(widget.player.position),
         builder: (context, snap) {
-          final pos = snap.data ?? Duration.zero;
-          // The line being spoken: the last one that has begun.
-          var now = -1;
-          for (var i = 0; i < t.lines.length; i++) {
-            if (t.lines[i].at <= pos) now = i;
-          }
-          if (now >= 0 && pos > t.lines[now].at + t.lines[now].length + const Duration(seconds: 2)) now = -1;
+          final now = snap.data ?? -1;
           return ListView.builder(
             padding: EdgeInsets.fromLTRB(12, 4, 12, 24 + MediaQuery.paddingOf(context).bottom),
             itemCount: t.lines.length + 2,
