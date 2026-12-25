@@ -69,7 +69,8 @@ class _StatusPageState extends State<StatusPage> {
                       ok: paired || connected,
                       title: l.itemSetup,
                       detail: paired || connected ? l.itemSetupOk : l.itemSetupNo,
-                      fix: paired || connected ? null : l.actionSetUp,
+                      // The panel above already has the button that starts it.
+                      fix: paired || connected || h.enabled ? null : l.actionSetUp,
                       onFix: openConnect,
                     ),
                     Item(
@@ -84,7 +85,7 @@ class _StatusPageState extends State<StatusPage> {
                           : startError,
                       // Until the setup is done there is nothing to judge here yet.
                       pending: !paired && !connected,
-                      fix: paired && !connected ? fix?.label : null,
+                      fix: paired && !connected && !h.enabled ? fix?.label : null,
                       onFix: fix?.run,
                     ),
                     Item(

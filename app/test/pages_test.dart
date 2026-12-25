@@ -564,6 +564,12 @@ void main() {
     expect(n.open, ['None of the cards works?']);
   });
 
+  testWidgets('the repair of a stopped recorder is one button on the Status page', (t) async {
+    final model = await show(t, 'en', state(paired: true, startError: longError, kind: 'wifi'), (m) => StatusPage(model: m));
+    expect(find.text('Open Wi-Fi settings'), findsOneWidget);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
