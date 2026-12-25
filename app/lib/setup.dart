@@ -172,7 +172,7 @@ class _SetupPageState extends State<SetupPage> {
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
-                runSpacing: 4,
+                runSpacing: 8,
                 children: [
                   go(Icons.open_in_new_rounded, l.s3Button, () => Api.fix('wirelessDebugging')),
                   if (debugging == null) OutlinedButton(onPressed: () => setState(() => debuggingConfirmed = true), child: Text(l.s3Confirm)),
@@ -288,7 +288,7 @@ class _SetupPageState extends State<SetupPage> {
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  runSpacing: 4,
+                  runSpacing: 8,
                   children: [
                     // The button that removes the cause comes first; trying again is the second choice.
                     if (h.kind == 'wifi')
@@ -340,7 +340,7 @@ class _SetupPageState extends State<SetupPage> {
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
-                runSpacing: 4,
+                runSpacing: 8,
                 children: [
                   FilledButton.icon(
                     onPressed: () => Api.fix(honor ? 'autoLaunch' : 'appSettings'),
