@@ -431,7 +431,7 @@ class _CallPageState extends State<CallPage> {
                           IconButton(
                             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                             color: look.on,
-                            icon: const Icon(Icons.expand_more_rounded),
+                            icon: const BackButtonIcon(),
                             onPressed: () => Navigator.pop(context),
                           ),
                           const Spacer(),
