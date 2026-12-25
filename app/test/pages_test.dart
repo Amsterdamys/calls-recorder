@@ -624,6 +624,16 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('an error of the setup is read out when it appears', (t) async {
+    final handle = t.ensureSemantics();
+    for (final raw in [state(pairingActive: true, pairError: 'That code did not match.'), state(paired: true, startError: 'That code did not match.')]) {
+      final model = await show(t, 'en', raw, (m) => SetupPage(model: m));
+      expect(t.getSemantics(find.text('That code did not match.')), isSemantics(isLiveRegion: true));
+      await close(t, model);
+    }
+    handle.dispose();
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

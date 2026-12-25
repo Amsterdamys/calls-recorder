@@ -188,7 +188,13 @@ class _SetupPageState extends State<SetupPage> {
           step(SetupStep.pair, l.s4Title, [
             if (!active) ...[
               Text(l.s4Text, style: tt.bodyMedium),
-              if (pairError.isNotEmpty) ...[const SizedBox(height: 10), Text(pairError, style: tt.bodySmall?.copyWith(color: scheme.error))],
+              if (pairError.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(pairError, style: tt.bodySmall?.copyWith(color: scheme.error)),
+                ),
+              ],
               const SizedBox(height: 12),
               go(null, l.s4Button, Api.pairStart),
             ] else ...[
@@ -224,7 +230,13 @@ class _SetupPageState extends State<SetupPage> {
                   ],
                 ),
               ],
-              if (pairError.isNotEmpty) ...[const SizedBox(height: 10), Text(pairError, style: tt.bodySmall?.copyWith(color: scheme.error))],
+              if (pairError.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(pairError, style: tt.bodySmall?.copyWith(color: scheme.error)),
+                ),
+              ],
               const SizedBox(height: 14),
               FilledButton.icon(onPressed: () => Api.fix('developerOptions'), icon: const Icon(Icons.open_in_new_rounded, size: 18), label: Text(l.s3Button)),
               const SizedBox(height: 4),
@@ -289,7 +301,10 @@ class _SetupPageState extends State<SetupPage> {
                   ],
                 )
               else ...[
-                Text(startError, style: tt.bodyMedium?.copyWith(color: scheme.error)),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(startError, style: tt.bodyMedium?.copyWith(color: scheme.error)),
+                ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
