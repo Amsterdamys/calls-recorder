@@ -44,7 +44,12 @@ class _StatusPageState extends State<StatusPage> {
       listenable: widget.model,
       builder: (context, _) {
         final h = widget.model.health;
-        if (h == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        if (h == null) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l.statusTitle)),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
         final paired = h.paired;
         final connected = h.helperUp;
         final checked = h.helper['checkOk'] == true;

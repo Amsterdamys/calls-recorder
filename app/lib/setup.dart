@@ -95,7 +95,12 @@ class _SetupPageState extends State<SetupPage> {
       listenable: widget.model,
       builder: (context, _) {
         final h = widget.model.health;
-        if (h == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        if (h == null) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l.setupTitle)),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
         final link = h.link;
         final debugging = link['wirelessDebugging'];
         final canToggle = link['canToggle'] == true;

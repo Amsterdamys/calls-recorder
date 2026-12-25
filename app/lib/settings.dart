@@ -96,7 +96,12 @@ class SettingsPage extends StatelessWidget {
       listenable: model,
       builder: (context, _) {
         final h = model.health;
-        if (h == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        if (h == null) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l.settings)),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
         final p = h.prefs;
         final quality = (p['quality'] as num?)?.toInt() ?? 64;
         final keep = (p['autoDeleteDays'] as num?)?.toInt() ?? 0;
