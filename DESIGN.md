@@ -213,6 +213,7 @@ The setup step to do now is the one card with an outline. No one-sided bars.
 - **Group card:** rows of one topic on one card, no dividers.
 - **Page of a call:** the player in the strong tone of the call fills the top, with the phone's clock and battery drawn in the colour that shows on it. Below it each sentence of the transcript is a card with its time in the strong tone; the sentence being played has a 2 dp outline in that tone.
 - **Found line:** under a row that the search found by what was said: the time in the strong tone, then the sentence with the searched words on a filled mark of that tone. At most three per call.
+- **Launcher icon:** five rounded bars, the sound of two voices, in two greens (#0E7C66, #35C29B) on a mint ground (#D3F4E6), with the coral-red dot of a recording (#FF5A5F). It is the one place with its own colours: light and cheerful on a home screen, and nothing like the icons of the phone's maker.
 - **Buttons:** primary is ink, 48 dp high. Red only for the repair of a failed check. A plain choice is underlined text.
 
 ## Do's and Don'ts

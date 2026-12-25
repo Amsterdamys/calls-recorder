@@ -10,7 +10,7 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 ## Download
 
-[apk/CallRecorder-1.4.0.apk](apk/CallRecorder-1.4.0.apk) (23 MB) — open the link and press "Download raw file".
+[apk/CallRecorder-1.4.1.apk](apk/CallRecorder-1.4.1.apk) (23 MB) — open the link and press "Download raw file".
 
 No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
 
@@ -28,7 +28,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.4.0.apk` from the link above and open it.
+1. Download `CallRecorder-1.4.1.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
