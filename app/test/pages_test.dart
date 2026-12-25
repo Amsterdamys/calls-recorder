@@ -437,6 +437,22 @@ void main() {
     expect(sounding(null), isFalse);
   });
 
+  testWidgets('the speed on the button is the speed of the player, also when the bar is new', (t) async {
+    final player = AudioPlayer();
+    final rec = Api.parseRecordings(jsonEncode(recordings)).first;
+    Widget bar(Key key) => PlayerBar(key: key, player: player, recording: rec, onClose: () {});
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => Scaffold(body: bar(const Key('list'))));
+    expect(find.text('1×'), findsOneWidget);
+    await t.tap(find.byTooltip('Playback speed'));
+    await t.pump();
+    await t.pump();
+    expect(find.text('1.5×'), findsOneWidget);
+    await t.pumpWidget(MaterialApp(theme: appTheme(Brightness.light), localizationsDelegates: L.localizationsDelegates, home: Scaffold(body: bar(const Key('page')))));
+    await t.pump();
+    expect(find.text('1.5×'), findsOneWidget);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

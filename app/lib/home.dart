@@ -971,7 +971,6 @@ class PlayerBar extends StatefulWidget {
 
 class _PlayerBarState extends State<PlayerBar> {
   double? dragging;
-  double speed = 1;
   var steady = SteadyPosition();
   StreamSubscription<bool>? _playing;
 
@@ -1010,16 +1009,11 @@ class _PlayerBarState extends State<PlayerBar> {
     p.seek(t);
   }
 
-  void cycleSpeed() {
-    setState(
-      () => speed = switch (speed) {
-        1 => 1.5,
-        1.5 => 2,
-        _ => 1,
-      },
-    );
-    p.setSpeed(speed);
-  }
+  void cycleSpeed() => p.setSpeed(switch (p.speed) {
+    1 => 1.5,
+    1.5 => 2,
+    _ => 1,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1063,7 +1057,12 @@ class _PlayerBarState extends State<PlayerBar> {
         child: TextButton(
           style: TextButton.styleFrom(foregroundColor: fg),
           onPressed: cycleSpeed,
-          child: Text('${speed == speed.roundToDouble() ? speed.toInt() : speed}×'),
+          // Asked of the player: it keeps its speed when this bar is closed or the page of the call opens.
+          child: StreamBuilder<double>(
+            stream: p.speedStream,
+            initialData: p.speed,
+            builder: (_, s) => Text('${s.data == s.data!.roundToDouble() ? s.data!.toInt() : s.data}×'),
+          ),
         ),
       ),
     );
