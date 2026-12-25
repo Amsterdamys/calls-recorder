@@ -50,6 +50,9 @@ class LRu extends L {
       'Расшифровка и заметки тоже удалятся. Это нельзя отменить.';
 
   @override
+  String get deleteFailed => 'Не удалено: телефон не разрешил.';
+
+  @override
   String copied(String number) {
     return 'Скопировано: $number';
   }

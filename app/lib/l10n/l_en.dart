@@ -50,6 +50,9 @@ class LEn extends L {
       'The transcript and the notes are deleted too. This cannot be undone.';
 
   @override
+  String get deleteFailed => 'Not deleted. The phone did not allow it.';
+
+  @override
   String copied(String number) {
     return 'Copied $number';
   }

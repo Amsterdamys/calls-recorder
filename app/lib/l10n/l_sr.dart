@@ -50,6 +50,9 @@ class LSr extends L {
       'Brišu se i transkript i beleške. To se ne može poništiti.';
 
   @override
+  String get deleteFailed => 'Nije izbrisano. Telefon to nije dozvolio.';
+
+  @override
   String copied(String number) {
     return 'Kopirano: $number';
   }

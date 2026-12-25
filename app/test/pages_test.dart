@@ -480,6 +480,24 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('a recording that could not be deleted is not passed over in silence', (t) async {
+    final raw = state(paired: true, up: true);
+    final model = await show(t, 'en', raw, (m) => HomePage(model: m));
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('callrec'), (call) async {
+      return switch (call.method) { 'state' => jsonEncode(raw), 'recordings' => jsonEncode(recordings), 'delete' => false, _ => null };
+    });
+    await t.longPress(find.text('Unknown number'));
+    await t.pump();
+    await t.tap(find.byTooltip('Delete'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text('Delete'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Not deleted. The phone did not allow it.'), findsOneWidget);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

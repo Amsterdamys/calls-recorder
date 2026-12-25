@@ -32,6 +32,10 @@ T = {
         'The transcript and the notes are deleted too. This cannot be undone.',
         'Расшифровка и заметки тоже удалятся. Это нельзя отменить.',
         'Brišu se i transkript i beleške. To se ne može poništiti.'),
+    'deleteFailed': (
+        'Not deleted. The phone did not allow it.',
+        'Не удалено: телефон не разрешил.',
+        'Nije izbrisano. Telefon to nije dozvolio.'),
     'copied': ('Copied {number}', 'Скопировано: {number}', 'Kopirano: {number}'),
     'searchHint': ('Name or number', 'Имя или номер', 'Ime ili broj'),
     'filterAll': ('All', 'Все', 'Svi'),

@@ -13,6 +13,7 @@
   "deleteTitle": "Izbrisati snimak?",
   "deleteFinal": "To se ne može poništiti.",
   "deleteWithText": "Brišu se i transkript i beleške. To se ne može poništiti.",
+  "deleteFailed": "Nije izbrisano. Telefon to nije dozvolio.",
   "copied": "Kopirano: {number}",
   "searchHint": "Ime ili broj",
   "filterAll": "Svi",

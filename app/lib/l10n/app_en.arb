@@ -13,6 +13,7 @@
   "deleteTitle": "Delete recording?",
   "deleteFinal": "This cannot be undone.",
   "deleteWithText": "The transcript and the notes are deleted too. This cannot be undone.",
+  "deleteFailed": "Not deleted. The phone did not allow it.",
   "copied": "Copied {number}",
   "@copied": {
     "placeholders": {

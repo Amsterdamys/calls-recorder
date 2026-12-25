@@ -122,6 +122,19 @@ class _HomePageState extends State<HomePage> {
 
   void toggle(Recording r) => setState(() => selected.contains(r.key) ? selected.remove(r.key) : selected.add(r.key));
 
+  /// Deletes one recording; false when the phone did not let it go.
+  Future<bool> erase(Recording r) async {
+    try {
+      return await Api.delete(r);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void tellNotDeleted() {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.of(context).deleteFailed)));
+  }
+
   /// What goes with the recordings, and that it is for good.
   String deleteWarning(List<Recording> items) {
     final written = items.any((r) => model.texts[r.key] == 'ok');
@@ -133,10 +146,12 @@ class _HomePageState extends State<HomePage> {
     final items = picked;
     if (items.isEmpty) return;
     if (!await confirm(context, l.deleteManyTitle(items.length), deleteWarning(items), l.delete, deletes: true)) return;
+    var all = true;
     for (final r in items) {
       if (current?.key == r.key) await closePlayer();
-      await Api.delete(r);
+      all = await erase(r) && all;
     }
+    if (!all) tellNotDeleted();
     if (mounted) setState(selected.clear);
     await model.reload();
   }
@@ -249,7 +264,7 @@ class _HomePageState extends State<HomePage> {
     final what = '${r.titleOr(l.unknownNumber)} · ${dayLabel(r.start, l)}, ${timeLabel(context, r.start)}';
     if (!await confirm(context, l.deleteTitle, '$what\n\n${deleteWarning([r])}', l.delete, deletes: true)) return;
     if (current?.key == r.key) await closePlayer();
-    await Api.delete(r);
+    if (!await erase(r)) tellNotDeleted();
     await model.reload();
   }
 

@@ -177,6 +177,12 @@ abstract class L {
   /// **'The transcript and the notes are deleted too. This cannot be undone.'**
   String get deleteWithText;
 
+  /// No description provided for @deleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted. The phone did not allow it.'**
+  String get deleteFailed;
+
   /// No description provided for @copied.
   ///
   /// In en, this message translates to:
