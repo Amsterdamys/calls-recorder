@@ -706,7 +706,7 @@ class LRu extends L {
   String get deleteOld => 'Удалять старые записи';
 
   @override
-  String get deleteOldD => 'Отмеченные записи не удаляются';
+  String get deleteOldD => 'Отмеченные записи не удаляются.';
 
   @override
   String get deleteOldAsk =>

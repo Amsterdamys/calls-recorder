@@ -702,7 +702,7 @@ class LEn extends L {
   String get deleteOld => 'Delete old recordings';
 
   @override
-  String get deleteOldD => 'Starred recordings are always kept';
+  String get deleteOldD => 'Starred recordings are always kept.';
 
   @override
   String get deleteOldAsk =>

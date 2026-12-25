@@ -204,7 +204,7 @@
   "mbPerMinute": "Oko {mb} MB po minutu. Važi od sledećeg poziva.",
   "secStorage": "Čuvanje",
   "deleteOld": "Briši stare snimke",
-  "deleteOldD": "Označeni snimci se uvek čuvaju",
+  "deleteOldD": "Označeni snimci se uvek čuvaju.",
   "deleteOldAsk": "Stariji su od roka koji ste izabrali. Sa njima se brišu i transkripti i beleške, i to se ne može poništiti. Ubuduće se snimci te starosti brišu sami.",
   "never": "Nikad",
   "after30": "Posle 30 dana",

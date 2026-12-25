@@ -553,7 +553,10 @@ T = {
         'Oko {mb} MB po minutu. Važi od sledećeg poziva.'),
     'secStorage': ('Storage', 'Хранение', 'Čuvanje'),
     'deleteOld': ('Delete old recordings', 'Удалять старые записи', 'Briši stare snimke'),
-    'deleteOldD': ('Starred recordings are always kept', 'Отмеченные записи не удаляются', 'Označeni snimci se uvek čuvaju'),
+    'deleteOldD': (
+        'Starred recordings are always kept.',
+        'Отмеченные записи не удаляются.',
+        'Označeni snimci se uvek čuvaju.'),
     'deleteOldAsk': (
         'They are older than the time you chose. Their transcripts and notes go with them, and this cannot be undone. From now on recordings of that age are deleted by themselves.',
         'Они старше выбранного срока. Вместе с ними удаляются расшифровки и заметки, вернуть их нельзя. Дальше записи такого возраста будут удаляться сами.',

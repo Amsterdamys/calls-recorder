@@ -705,7 +705,7 @@ class LSr extends L {
   String get deleteOld => 'Briši stare snimke';
 
   @override
-  String get deleteOldD => 'Označeni snimci se uvek čuvaju';
+  String get deleteOldD => 'Označeni snimci se uvek čuvaju.';
 
   @override
   String get deleteOldAsk =>

@@ -1326,7 +1326,7 @@ abstract class L {
   /// No description provided for @deleteOldD.
   ///
   /// In en, this message translates to:
-  /// **'Starred recordings are always kept'**
+  /// **'Starred recordings are always kept.'**
   String get deleteOldD;
 
   /// No description provided for @deleteOldAsk.
