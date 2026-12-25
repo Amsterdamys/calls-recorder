@@ -292,6 +292,25 @@ class Heading extends StatelessWidget {
   );
 }
 
+/// A choice that is not the main one: underlined words, in line with the text over them.
+class QuietLink extends StatelessWidget {
+  const QuietLink(this.text, {super.key, required this.onPressed});
+  final String text;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    style: TextButton.styleFrom(
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(48, 48),
+      alignment: Alignment.centerLeft,
+      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(decoration: TextDecoration.underline),
+    ),
+    onPressed: onPressed,
+    child: Text(text),
+  );
+}
+
 /// A group of rows on one card, as on the Status and Settings pages.
 class Group extends StatelessWidget {
   const Group({super.key, required this.children, this.padding = const EdgeInsets.symmetric(horizontal: 12)});

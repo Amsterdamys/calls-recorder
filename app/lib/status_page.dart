@@ -168,6 +168,14 @@ class _StatusPageState extends State<StatusPage> {
                         fix: p['battery'] == true ? null : l.allow,
                         onFix: () => Api.fix('battery'),
                       ),
+                      if (allGranted)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 54),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: QuietLink(l.typeHide, onPressed: () => setState(() => showPermissions = false)),
+                          ),
+                        ),
                     ],
                   ),
                 if (h.missingExtras.isNotEmpty) ...[
@@ -284,16 +292,7 @@ class Item extends StatelessWidget {
                 if (fix != null && quiet)
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(48, 48),
-                        foregroundColor: scheme.onSurface,
-                        textStyle: tt.labelLarge?.copyWith(decoration: TextDecoration.underline),
-                      ),
-                      onPressed: onFix,
-                      child: Text(fix!),
-                    ),
+                    child: QuietLink(fix!, onPressed: onFix),
                   )
                 else if (fix != null) ...[
                   const SizedBox(height: 10),

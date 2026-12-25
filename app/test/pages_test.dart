@@ -209,6 +209,9 @@ void main() {
         await t.tap(find.text(l.permsShow));
         await t.pump();
         expect(find.text(l.permBattery), findsOneWidget);
+        await t.tap(find.text(l.typeHide));
+        await t.pump();
+        expect(find.text(l.permBattery), findsNothing);
         await close(t, model);
       });
     }
