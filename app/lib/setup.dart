@@ -790,10 +790,7 @@ class _Download extends StatelessWidget {
                 child: Text(checking ? l.speechChecking : l.speechDownloading(megabytes(done), megabytes(total)), style: tt.labelLarge),
               ),
               const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(minHeight: 6, value: !checking && total > 0 ? done / total : null),
-              ),
+              ThinProgress(value: !checking && total > 0 ? done / total : null, height: 6),
               const SizedBox(height: 8),
               if (!checking) OutlinedButton(onPressed: onCancel, child: Text(l.cancel)),
             ]

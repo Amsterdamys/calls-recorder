@@ -202,10 +202,7 @@ class _CallPageState extends State<CallPage> {
       Widget? action;
       if (h?.notesCurrent == r.key) {
         words = l.notesWorking;
-        action = ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: LinearProgressIndicator(minHeight: 4, color: tone.strong, backgroundColor: tone.strong.withValues(alpha: 0.25)),
-        );
+        action = ThinProgress(color: tone.strong);
       } else if (askedNotes) {
         words = l.textQueued;
       } else if (n != null && !n.failed) {
@@ -381,10 +378,7 @@ class _CallPageState extends State<CallPage> {
         words = l.textWorking(h!.textPercent);
         action = SizedBox(
           width: 220,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: LinearProgressIndicator(value: h.textPercent / 100, minHeight: 4, color: tone.strong),
-          ),
+          child: ThinProgress(value: h.textPercent / 100, color: tone.strong),
         );
       } else if (!ready) {
         words = h?.text['unsupported'] == true ? l.speechUnsupported : l.textOff;

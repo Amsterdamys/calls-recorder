@@ -922,15 +922,7 @@ class _Tile extends StatelessWidget {
                             children: [
                               Text(busy!.text, style: soft),
                               const SizedBox(height: 5),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(2),
-                                child: LinearProgressIndicator(
-                                  value: busy!.part,
-                                  minHeight: 4,
-                                  color: tone.strong,
-                                  backgroundColor: tone.strong.withValues(alpha: 0.25),
-                                ),
-                              ),
+                              ThinProgress(value: busy!.part, color: tone.strong),
                             ],
                           ),
                         ),

@@ -199,16 +199,6 @@ ThemeData appTheme(Brightness b) {
         textStyle: textTheme.labelLarge,
       ),
     ),
-    chipTheme: ChipThemeData(
-      backgroundColor: scheme.surfaceContainerLow,
-      selectedColor: scheme.primary,
-      side: BorderSide(color: scheme.outlineVariant),
-      shape: const StadiumBorder(),
-      showCheckmark: false,
-      labelStyle: textTheme.labelLarge,
-      secondaryLabelStyle: textTheme.labelLarge?.copyWith(color: scheme.onPrimary),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-    ),
     // A switch that is on is green: it is the same statement as "recording works".
     switchTheme: SwitchThemeData(
       trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? look.ok : scheme.surfaceContainerHighest),
@@ -276,6 +266,22 @@ InputDecoration searchLook(ColorScheme scheme, TextTheme text) {
     contentPadding: const EdgeInsets.symmetric(vertical: 16),
     enabledBorder: edge(scheme.outlineVariant, 1),
     focusedBorder: edge(scheme.onSurface, 1.5),
+  );
+}
+
+/// How far something is: a thin rounded line. Without [value] it only shows that work goes on.
+class ThinProgress extends StatelessWidget {
+  const ThinProgress({super.key, this.value, this.color, this.height = 4});
+  final double? value;
+
+  /// The tone of the call it belongs to; the accent of the app when it belongs to none.
+  final Color? color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(height / 2),
+    child: LinearProgressIndicator(value: value, minHeight: height, color: color, backgroundColor: color?.withValues(alpha: 0.25)),
   );
 }
 

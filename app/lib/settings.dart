@@ -346,10 +346,7 @@ class _BackupRowsState extends State<BackupRows> {
       children: [
         Text(text),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: LinearProgressIndicator(value: part, minHeight: 4),
-        ),
+        ThinProgress(value: part),
       ],
     );
     return Column(
@@ -411,10 +408,7 @@ class BusyLine extends StatelessWidget {
     children: [
       Text(text),
       const SizedBox(height: 8),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(2),
-        child: LinearProgressIndicator(value: part, minHeight: 4),
-      ),
+      ThinProgress(value: part),
     ],
   );
 }
