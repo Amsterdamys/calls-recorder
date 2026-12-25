@@ -135,6 +135,9 @@ class LSr extends L {
   String get semStarred => 'Označeno';
 
   @override
+  String get semSelect => 'Izaberi';
+
+  @override
   String get menuCall => 'Pozovi';
 
   @override

@@ -135,6 +135,9 @@ class LRu extends L {
   String get semStarred => 'Отмечено';
 
   @override
+  String get semSelect => 'Выбрать';
+
+  @override
   String get menuCall => 'Позвонить';
 
   @override

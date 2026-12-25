@@ -47,6 +47,7 @@
   "semIncoming": "Incoming call",
   "semOutgoing": "Outgoing call",
   "semStarred": "Starred",
+  "semSelect": "Select",
   "menuCall": "Call",
   "dialFailed": "No phone app was found on this phone.",
   "menuCopy": "Copy number",

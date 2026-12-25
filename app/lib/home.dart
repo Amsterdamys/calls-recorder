@@ -755,6 +755,9 @@ class _Tile extends StatelessWidget {
               onLongPress: onLongPress,
               child: Semantics(
                 selected: selected,
+                // What the two gestures do, for someone who hears the row.
+                onTapHint: selecting ? null : (active ? null : l.play),
+                onLongPressHint: selecting ? null : l.semSelect,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 11, 0, 11),
                   child: Column(

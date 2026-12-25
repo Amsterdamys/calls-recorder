@@ -135,6 +135,9 @@ class LEn extends L {
   String get semStarred => 'Starred';
 
   @override
+  String get semSelect => 'Select';
+
+  @override
   String get menuCall => 'Call';
 
   @override

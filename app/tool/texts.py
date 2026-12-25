@@ -67,6 +67,10 @@ T = {
     'semIncoming': ('Incoming call', 'Входящий звонок', 'Dolazni poziv'),
     'semOutgoing': ('Outgoing call', 'Исходящий звонок', 'Odlazni poziv'),
     'semStarred': ('Starred', 'Отмечено', 'Označeno'),
+    'semSelect': (
+        'Select',
+        'Выбрать',
+        'Izaberi'),
     'menuCall': ('Call', 'Позвонить', 'Pozovi'),
     'dialFailed': (
         'No phone app was found on this phone.',

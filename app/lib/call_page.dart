@@ -268,9 +268,7 @@ class _CallPageState extends State<CallPage> {
                       padding: const EdgeInsets.fromLTRB(8, 4, 0, 0),
                       child: Row(
                         children: [
-                          Expanded(
-                            child: Heading(l.textTitle, padding: EdgeInsets.zero),
-                          ),
+                          Expanded(child: Heading(l.textTitle, padding: EdgeInsets.zero)),
                           if (h?.speechReady == true)
                             IconButton(
                               tooltip: l.textAgain,
@@ -300,43 +298,47 @@ class _CallPageState extends State<CallPage> {
                     side: i == now ? BorderSide(color: tone.strong, width: 2.5) : BorderSide(color: scheme.outlineVariant),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => jump(line),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: 46,
-                            child: Text(
-                              clock(line.at),
-                              style: tt.labelMedium?.copyWith(
-                                color: tone.strong,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: const [FontFeature.tabularFigures()],
-                                height: 1.6,
+                  child: Semantics(
+                    selected: i == now,
+                    onTapHint: l.play,
+                    child: InkWell(
+                      onTap: () => jump(line),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 46,
+                              child: Text(
+                                clock(line.at),
+                                style: tt.labelMedium?.copyWith(
+                                  color: tone.strong,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                  height: 1.6,
+                                ),
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Said once, where the speaker changes.
-                                if (line.who != 0 && (i == 0 || t.lines[i - 1].who != line.who))
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 2, bottom: 2),
-                                    child: Text(
-                                      line.who == 1 ? l.textYou : r.titleOr(l.textOther),
-                                      style: tt.labelMedium?.copyWith(color: line.who == 1 ? scheme.onSurface : tone.strong, fontWeight: FontWeight.w700),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Said once, where the speaker changes.
+                                  if (line.who != 0 && (i == 0 || t.lines[i - 1].who != line.who))
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2, bottom: 2),
+                                      child: Text(
+                                        line.who == 1 ? l.textYou : r.titleOr(l.textOther),
+                                        style: tt.labelMedium?.copyWith(color: line.who == 1 ? scheme.onSurface : tone.strong, fontWeight: FontWeight.w700),
+                                      ),
                                     ),
-                                  ),
-                                Text(line.text, style: tt.bodyLarge),
-                              ],
+                                  Text(line.text, style: tt.bodyLarge),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

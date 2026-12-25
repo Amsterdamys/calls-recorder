@@ -339,6 +339,12 @@ abstract class L {
   /// **'Starred'**
   String get semStarred;
 
+  /// No description provided for @semSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get semSelect;
+
   /// No description provided for @menuCall.
   ///
   /// In en, this message translates to:
