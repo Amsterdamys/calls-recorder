@@ -524,6 +524,23 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the words of a search can be cleared, and the search closed by its name', (t) async {
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    await t.tap(find.byTooltip('Search'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byTooltip('Clear'), findsNothing);
+    await t.enterText(find.byType(TextField), 'zzz');
+    await t.pump();
+    expect(find.text('Unknown number'), findsNothing);
+    await t.tap(find.byTooltip('Clear'));
+    await t.pump();
+    expect(find.text('Unknown number'), findsOneWidget);
+    await t.tap(find.byTooltip('Close the search'));
+    await t.pump();
+    expect(find.byType(TextField), findsNothing);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

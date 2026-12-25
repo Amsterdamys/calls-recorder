@@ -79,6 +79,12 @@ class LSr extends L {
   String get search => 'Pretraga';
 
   @override
+  String get searchClose => 'Zatvori pretragu';
+
+  @override
+  String get searchClear => 'Obriši';
+
+  @override
   String get emptyIncoming => 'Nema dolaznih poziva';
 
   @override

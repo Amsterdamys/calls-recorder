@@ -231,6 +231,18 @@ abstract class L {
   /// **'Search'**
   String get search;
 
+  /// No description provided for @searchClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the search'**
+  String get searchClose;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClear;
+
   /// No description provided for @emptyIncoming.
   ///
   /// In en, this message translates to:

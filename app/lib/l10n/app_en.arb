@@ -29,6 +29,8 @@
   "showAll": "Show all",
   "showStarred": "Show starred only",
   "search": "Search",
+  "searchClose": "Close the search",
+  "searchClear": "Clear",
   "emptyIncoming": "No incoming calls here",
   "emptyOutgoing": "No outgoing calls here",
   "emptyNoMatch": "Nothing matches",

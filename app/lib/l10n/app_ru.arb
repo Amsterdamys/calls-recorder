@@ -22,6 +22,8 @@
   "showAll": "Показать все",
   "showStarred": "Показать только отмеченные",
   "search": "Поиск",
+  "searchClose": "Закрыть поиск",
+  "searchClear": "Очистить",
   "emptyIncoming": "Входящих звонков нет",
   "emptyOutgoing": "Исходящих звонков нет",
   "emptyNoMatch": "Ничего не найдено",

@@ -79,6 +79,12 @@ class LEn extends L {
   String get search => 'Search';
 
   @override
+  String get searchClose => 'Close the search';
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
   String get emptyIncoming => 'No incoming calls here';
 
   @override

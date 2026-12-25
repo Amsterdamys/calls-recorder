@@ -79,6 +79,12 @@ class LRu extends L {
   String get search => 'Поиск';
 
   @override
+  String get searchClose => 'Закрыть поиск';
+
+  @override
+  String get searchClear => 'Очистить';
+
+  @override
   String get emptyIncoming => 'Входящих звонков нет';
 
   @override

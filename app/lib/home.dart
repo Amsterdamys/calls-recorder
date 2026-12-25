@@ -344,6 +344,19 @@ class _HomePageState extends State<HomePage> {
                   decoration: searchLook(scheme, Theme.of(context).textTheme).copyWith(
                     hintText: model.texts.containsValue('ok') ? l.searchHintText : l.searchHint,
                     prefixIcon: const Padding(padding: EdgeInsets.only(left: 16, right: 10), child: Icon(Icons.search_rounded)),
+                    suffixIcon: query.isEmpty
+                        ? null
+                        : Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: IconButton(
+                              tooltip: l.searchClear,
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () {
+                                searchCtl.clear();
+                                search('');
+                              },
+                            ),
+                          ),
                   ),
                   onChanged: search,
                 ),
@@ -480,7 +493,7 @@ class _HomePageState extends State<HomePage> {
                   actions: [
                     if (h != null) StatusButton(health: h, onOpen: openSetup),
                     IconButton(
-                      tooltip: l.search,
+                      tooltip: searching ? l.searchClose : l.search,
                       icon: Icon(searching ? Icons.search_off_rounded : Icons.search_rounded),
                       onPressed: () => searching ? closeSearch() : setState(() => searching = true),
                     ),

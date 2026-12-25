@@ -22,6 +22,8 @@
   "showAll": "Prikaži sve",
   "showStarred": "Prikaži samo označene",
   "search": "Pretraga",
+  "searchClose": "Zatvori pretragu",
+  "searchClear": "Obriši",
   "emptyIncoming": "Nema dolaznih poziva",
   "emptyOutgoing": "Nema odlaznih poziva",
   "emptyNoMatch": "Nema rezultata",

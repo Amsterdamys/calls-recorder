@@ -45,6 +45,14 @@ T = {
     'showAll': ('Show all', 'Показать все', 'Prikaži sve'),
     'showStarred': ('Show starred only', 'Показать только отмеченные', 'Prikaži samo označene'),
     'search': ('Search', 'Поиск', 'Pretraga'),
+    'searchClose': (
+        'Close the search',
+        'Закрыть поиск',
+        'Zatvori pretragu'),
+    'searchClear': (
+        'Clear',
+        'Очистить',
+        'Obriši'),
     'emptyIncoming': ('No incoming calls here', 'Входящих звонков нет', 'Nema dolaznih poziva'),
     'emptyOutgoing': ('No outgoing calls here', 'Исходящих звонков нет', 'Nema odlaznih poziva'),
     'emptyNoMatch': ('Nothing matches', 'Ничего не найдено', 'Nema rezultata'),
