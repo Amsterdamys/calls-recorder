@@ -850,22 +850,19 @@ class _Tile extends StatelessWidget {
                       if (busy != null)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(_textAt, 4, 14, 4),
-                          child: Row(
+                          // The bar goes under the words: beside them it cut off the number.
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Flexible(
-                                child: Text(busy!.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: soft),
-                              ),
-                              const SizedBox(width: 10),
-                              SizedBox(
-                                width: 72,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(2),
-                                  child: LinearProgressIndicator(
-                                    value: busy!.part,
-                                    minHeight: 4,
-                                    color: tone.strong,
-                                    backgroundColor: tone.strong.withValues(alpha: 0.25),
-                                  ),
+                              Text(busy!.text, style: soft),
+                              const SizedBox(height: 5),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(2),
+                                child: LinearProgressIndicator(
+                                  value: busy!.part,
+                                  minHeight: 4,
+                                  color: tone.strong,
+                                  backgroundColor: tone.strong.withValues(alpha: 0.25),
                                 ),
                               ),
                             ],
