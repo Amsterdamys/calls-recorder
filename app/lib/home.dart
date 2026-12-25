@@ -464,7 +464,11 @@ class _HomePageState extends State<HomePage> {
                 leading: IconButton(tooltip: l.close, icon: const Icon(Icons.close_rounded), onPressed: () => setState(selected.clear)),
                 title: Text(l.selectedCount(picked.length)),
                 actions: [
-                  IconButton(tooltip: l.menuStar, icon: const Icon(Icons.star_outline_rounded), onPressed: starPicked),
+                  // The same words and icons as in the menu of one recording.
+                  if (picked.every((r) => r.star))
+                    IconButton(tooltip: l.menuUnstar, icon: const Icon(Icons.star_outline_rounded), onPressed: starPicked)
+                  else
+                    IconButton(tooltip: l.menuStar, icon: const Icon(Icons.star_rounded), onPressed: starPicked),
                   IconButton(tooltip: l.menuShare, icon: const Icon(Icons.share_rounded), onPressed: sharePicked),
                   IconButton(tooltip: l.delete, icon: const Icon(Icons.delete_outline_rounded), onPressed: removePicked),
                   const SizedBox(width: 4),

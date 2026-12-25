@@ -541,6 +541,17 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('the star over ticked recordings says whether it gives or takes', (t) async {
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    await t.longPress(find.text('Aleksandar Jovanović Petrović (posao)'));
+    await t.pump();
+    expect(find.byTooltip('Remove star'), findsOneWidget);
+    await t.tap(find.text('Unknown number'));
+    await t.pump();
+    expect(find.byTooltip('Star'), findsOneWidget);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
