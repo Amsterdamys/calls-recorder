@@ -275,7 +275,8 @@ class GuardService : Service() {
 
     private fun alert(id: Int, title: String, text: String, action: String? = null, target: PendingIntent? = null) {
         try {
-            val b = Notification.Builder(this, CH_ALERT).setSmallIcon(R.drawable.ic_stat_warn).setContentTitle(title)
+            // Its own group: folded in with the status, the button that removes the cause is not visible.
+            val b = Notification.Builder(this, CH_ALERT).setGroup("alert").setSmallIcon(R.drawable.ic_stat_warn).setContentTitle(title)
                 .setContentText(text).setStyle(Notification.BigTextStyle().bigText(text)).setColor(getColor(R.color.alert))
                 .setContentIntent(open()).setAutoCancel(true).setCategory(Notification.CATEGORY_ALARM)
             if (action != null && target != null) b.addAction(Notification.Action.Builder(null, action, target).build())
