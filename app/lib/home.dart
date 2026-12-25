@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -516,7 +517,11 @@ class DirectionChips extends StatelessWidget {
         final labels = [for (final c in chips) wide(c.$2)];
         // The sides, the dots, the gaps, and the outline of the two chips that are not chosen.
         final around = 6 * _side + 2 * (_dot + _dotGap) + 2 * _gap + 4;
-        final fit = ((box.maxWidth - around) / labels.reduce((a, b) => a + b)).clamp(0.1, 1.0);
+        final room = box.maxWidth - around, sum = labels.reduce((a, b) => a + b);
+        var fit = (room / sum).clamp(0.1, 1.0);
+        // "All" is a short word: its chip stays 48 wide, and the other two share the rest.
+        const least = 48 - 2 * _side;
+        if (labels.first * fit < least) fit = min(fit, (room - least) / (sum - labels.first)).clamp(0.1, 1.0);
         return Row(
           children: [
             for (final (i, (d, label, dot)) in chips.indexed) ...[
@@ -557,6 +562,7 @@ class _Chip extends StatelessWidget {
             widthFactor: 1,
             child: Container(
               height: 40,
+              constraints: const BoxConstraints(minWidth: 48),
               padding: const EdgeInsets.symmetric(horizontal: DirectionChips._side),
               decoration: ShapeDecoration(
                 color: selected ? scheme.primary : scheme.surfaceContainerLow,
@@ -564,6 +570,7 @@ class _Chip extends StatelessWidget {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (dot != null) ...[
                     Container(
@@ -859,7 +866,7 @@ class _Tile extends StatelessWidget {
                         onTap: onHit == null ? null : () => onHit!(hit),
                         borderRadius: BorderRadius.circular(8),
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 44),
+                          constraints: const BoxConstraints(minHeight: 48),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 5),
                             child: Row(

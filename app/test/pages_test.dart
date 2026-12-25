@@ -421,6 +421,15 @@ void main() {
     }
   });
 
+  testWidgets('everything on the main screen is large enough for a finger', (t) async {
+    final handle = t.ensureSemantics();
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await close(t, model);
+    handle.dispose();
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
