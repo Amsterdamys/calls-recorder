@@ -599,6 +599,16 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('the first screen of the setup has one main button', (t) async {
+    var model = await show(t, 'en', state(dev: false, wifi: false, debugging: false, perms: false), (m) => SetupPage(model: m));
+    expect(find.byWidgetPredicate((w) => w is FilledButton), findsOneWidget);
+    expect(find.ancestor(of: find.text('Allow'), matching: find.byWidgetPredicate((w) => w is FilledButton)), findsOneWidget);
+    await close(t, model);
+    model = await show(t, 'en', state(dev: false, wifi: false, debugging: false), (m) => SetupPage(model: m));
+    expect(find.ancestor(of: find.text('Open About phone'), matching: find.byWidgetPredicate((w) => w is FilledButton)), findsOneWidget);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

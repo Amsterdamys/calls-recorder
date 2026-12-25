@@ -141,6 +141,15 @@ class _SetupPageState extends State<SetupPage> {
           ),
         );
 
+        // While the page still asks for notifications, that is the one filled button on it.
+        final asking = h.perms['notifications'] != true && !active;
+        Widget go(IconData? icon, String text, VoidCallback onPressed) {
+          final mark = icon == null ? null : Icon(icon, size: 18);
+          return asking
+              ? OutlinedButton.icon(onPressed: onPressed, icon: mark, label: Text(text))
+              : FilledButton.icon(onPressed: onPressed, icon: mark, label: Text(text));
+        }
+
         final steps = <Widget>[
           step(SetupStep.developer, l.s1Title, [
             _Line(n: '1', text: l.s1a),
@@ -148,19 +157,19 @@ class _SetupPageState extends State<SetupPage> {
             _Line(n: '3', text: l.s1c),
             _Note(l.s1Hint),
             const SizedBox(height: 12),
-            FilledButton.icon(onPressed: () => Api.fix('aboutPhone'), icon: const Icon(Icons.open_in_new_rounded, size: 18), label: Text(l.s1Button)),
+            go(Icons.open_in_new_rounded, l.s1Button, () => Api.fix('aboutPhone')),
           ]),
           step(SetupStep.wifi, l.s2Title, [
             Text(l.s2Text, style: tt.bodyMedium),
             const SizedBox(height: 12),
-            FilledButton.icon(onPressed: () => Api.fix('wifi'), icon: const Icon(Icons.wifi_rounded, size: 18), label: Text(l.s2Button)),
+            go(Icons.wifi_rounded, l.s2Button, () => Api.fix('wifi')),
           ]),
           step(SetupStep.debugging, l.s3Title, [
             if (debugging == false && canToggle) ...[
               // After a first setup the app may flip the switch itself.
               Text(l.s3CanToggle, style: tt.bodyMedium),
               const SizedBox(height: 12),
-              FilledButton(onPressed: () => Api.fix('wirelessDebugging'), child: Text(l.turnOn)),
+              go(null, l.turnOn, () => Api.fix('wirelessDebugging')),
             ] else ...[
               _Line(n: '1', text: l.s3a),
               _Line(n: '2', text: l.s3b),
@@ -172,11 +181,7 @@ class _SetupPageState extends State<SetupPage> {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  FilledButton.icon(
-                    onPressed: () => Api.fix('wirelessDebugging'),
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(l.s3Button),
-                  ),
+                  go(Icons.open_in_new_rounded, l.s3Button, () => Api.fix('wirelessDebugging')),
                   if (debugging == null) OutlinedButton(onPressed: () => setState(() => debuggingConfirmed = true), child: Text(l.s3Confirm)),
                 ],
               ),
@@ -187,7 +192,7 @@ class _SetupPageState extends State<SetupPage> {
               Text(l.s4Text, style: tt.bodyMedium),
               if (pairError.isNotEmpty) ...[const SizedBox(height: 10), Text(pairError, style: tt.bodySmall?.copyWith(color: scheme.error))],
               const SizedBox(height: 12),
-              FilledButton(onPressed: () => Api.pairStart(), child: Text(l.s4Button)),
+              go(null, l.s4Button, Api.pairStart),
             ] else ...[
               _Line(n: '1', text: l.s4a),
               _Line(n: '2', text: l.s4b),
@@ -502,7 +507,7 @@ class _SetupPageState extends State<SetupPage> {
                     ),
                   const SizedBox(height: 6),
                   // Asked first: with notifications on, the next thing to tap follows the user into the phone's settings.
-                  if (h.perms['notifications'] != true && !active)
+                  if (asking)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Material(
