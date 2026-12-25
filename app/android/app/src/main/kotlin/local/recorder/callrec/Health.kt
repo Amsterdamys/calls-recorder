@@ -14,6 +14,14 @@ object Health {
     /** [kind] says what would fix a recorder that is down: "wifi", "debugging", "trust" or "other". */
     data class State(val armed: Boolean, val code: String, val title: String, val detail: String, val helper: JSONObject?, val kind: String = "")
 
+    /** What the recorder reports about a failed check is technical and English; this is the text for the user. */
+    fun reason(raw: String): Int = when {
+        // First: the path in this one has the word "storage" in it.
+        "cannot write" in raw -> R.string.h_why_folder
+        "storage" in raw || "ENOSPC" in raw -> R.string.h_why_storage
+        else -> R.string.h_why_audio
+    }
+
     fun compute(c: Context): State {
         val st = HelperClient.status()
         if (!Prefs.enabled(c)) return State(false, "off", c.t(R.string.h_off_t), c.t(R.string.h_off_d), st)
@@ -29,8 +37,8 @@ object Health {
             return State(false, "helper_down", c.t(R.string.h_down_t), why, null, kind.ifEmpty { "other" })
         }
         val boot = st.optString("bootError")
-        if (boot.isNotEmpty()) return State(false, "helper_error", c.t(R.string.h_error_t), boot, st)
-        if (st.has("checkOk") && !st.optBoolean("checkOk")) return State(false, "check_failed", c.t(R.string.h_check_t), st.optString("checkDetail"), st)
+        if (boot.isNotEmpty()) return State(false, "helper_error", c.t(R.string.h_error_t), c.t(reason(boot)), st)
+        if (st.has("checkOk") && !st.optBoolean("checkOk")) return State(false, "check_failed", c.t(R.string.h_check_t), c.t(reason(st.optString("checkDetail"))), st)
         if (!st.has("checkOk")) return State(false, "checking", c.t(R.string.h_checking_t), c.t(R.string.h_checking_d), st)
         return State(true, "armed", c.t(R.string.h_armed_t), c.t(R.string.h_armed_d), st)
     }

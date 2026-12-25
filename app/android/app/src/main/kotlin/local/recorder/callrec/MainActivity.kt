@@ -87,7 +87,8 @@ class MainActivity : FlutterActivity() {
             GuardService.start(this)
             true
         }
-        "selfCheck" -> (HelperClient.selfCheck(true) ?: JSONObject().put("ok", false).put("detail", t(R.string.l_not_connected))).toString()
+        "selfCheck" -> (HelperClient.selfCheck(true)?.also { if (!it.optBoolean("ok")) it.put("detail", t(Health.reason(it.optString("detail")))) }
+            ?: JSONObject().put("ok", false).put("detail", t(R.string.l_not_connected))).toString()
         "fix" -> { main.post { fix(call.argument<String>("what")!!) }; true }
         "pairStart" -> {
             // The code is typed into a notification, so that has to be allowed first.
@@ -126,7 +127,10 @@ class MainActivity : FlutterActivity() {
         return JSONObject()
             .put("armed", h.armed).put("code", h.code).put("title", h.title).put("detail", h.detail).put("kind", h.kind)
             .put("open", openStart).put("sdk", Build.VERSION.SDK_INT)
-            .put("helper", h.helper ?: JSONObject.NULL)
+            .put("helper", h.helper?.let { st ->
+                // A copy: the guard reads the same object. The reason goes to the page in the user's words.
+                if (st.has("checkOk") && !st.optBoolean("checkOk")) JSONObject(st.toString()).put("checkDetail", t(Health.reason(st.optString("checkDetail")))) else st
+            } ?: JSONObject.NULL)
             .put("inCall", am.mode == AudioManager.MODE_IN_CALL)
             .put("guard", GuardService.running)
             .put("link", Link.json(this))

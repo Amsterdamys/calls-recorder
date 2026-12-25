@@ -211,7 +211,7 @@ class GuardService : Service() {
                         if (r.optBoolean("bothSides")) t(R.string.g_saved_both) else t(R.string.g_saved), r.optLong("startedAt")
                     )
                 } else {
-                    alert(ID_SAVED, t(R.string.g_not_saved_t), r.optString("error").ifEmpty { t(R.string.g_no_audio_captured) })
+                    alert(ID_SAVED, t(R.string.g_not_saved_t), r.optString("error").let { t(if (it.isEmpty()) R.string.g_no_audio_captured else Health.reason(it)) })
                 }
             } else if (now - pendingResultSince > 25000) {
                 pendingResultSince = 0L

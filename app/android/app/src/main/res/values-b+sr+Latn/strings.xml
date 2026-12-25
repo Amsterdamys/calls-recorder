@@ -13,6 +13,9 @@
     <string name="h_down_t">Snimanje ne radi</string>
     <string name="h_error_t">Pokretanje snimanja nije uspelo</string>
     <string name="h_check_t">Zvuk poziva nije dostupan</string>
+    <string name="h_why_storage">Telefon je skoro pun. Oslobodite prostor i pozivi će se ponovo snimati.</string>
+    <string name="h_why_folder">Nije moguće čuvati u fascikli „Recordings/CallRecorder“. Restartujte telefon.</string>
+    <string name="h_why_audio">Telefon ne daje zvuk poziva. Restartujte ga. Ako ne pomogne, ovaj telefon blokira ovaj način.</string>
     <string name="h_checking_t">Provera zvuka poziva</string>
     <string name="h_checking_d">U toku je prva provera…</string>
     <string name="h_armed_t">Spremno za snimanje</string>

@@ -14,6 +14,9 @@
     <string name="h_down_t">Recorder is not running</string>
     <string name="h_error_t">Recorder failed to start</string>
     <string name="h_check_t">Call audio is not available</string>
+    <string name="h_why_storage">The phone is almost full. Free some space, then calls are recorded again.</string>
+    <string name="h_why_folder">The recorder cannot write to its folder “Recordings/CallRecorder”. Restart the phone.</string>
+    <string name="h_why_audio">The phone does not give out the sound of calls. Restart it. If that does not help, this phone blocks the method.</string>
     <string name="h_checking_t">Checking call audio</string>
     <string name="h_checking_d">Running the first check…</string>
     <string name="h_armed_t">Ready to record</string>
