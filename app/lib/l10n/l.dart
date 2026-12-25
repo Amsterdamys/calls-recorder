@@ -1329,6 +1329,12 @@ abstract class L {
   /// **'Starred recordings are always kept'**
   String get deleteOldD;
 
+  /// No description provided for @deleteOldAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'They are older than the time you chose. Their transcripts and notes go with them, and this cannot be undone. From now on recordings of that age are deleted by themselves.'**
+  String get deleteOldAsk;
+
   /// No description provided for @never.
   ///
   /// In en, this message translates to:

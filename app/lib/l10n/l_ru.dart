@@ -709,6 +709,10 @@ class LRu extends L {
   String get deleteOldD => 'Отмеченные записи не удаляются';
 
   @override
+  String get deleteOldAsk =>
+      'Они старше выбранного срока. Вместе с ними удаляются расшифровки и заметки, вернуть их нельзя. Дальше записи такого возраста будут удаляться сами.';
+
+  @override
   String get never => 'Никогда';
 
   @override

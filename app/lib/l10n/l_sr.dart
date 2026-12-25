@@ -708,6 +708,10 @@ class LSr extends L {
   String get deleteOldD => 'Označeni snimci se uvek čuvaju';
 
   @override
+  String get deleteOldAsk =>
+      'Stariji su od roka koji ste izabrali. Sa njima se brišu i transkripti i beleške, i to se ne može poništiti. Ubuduće se snimci te starosti brišu sami.';
+
+  @override
   String get never => 'Nikad';
 
   @override

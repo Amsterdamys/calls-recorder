@@ -705,6 +705,10 @@ class LEn extends L {
   String get deleteOldD => 'Starred recordings are always kept';
 
   @override
+  String get deleteOldAsk =>
+      'They are older than the time you chose. Their transcripts and notes go with them, and this cannot be undone. From now on recordings of that age are deleted by themselves.';
+
+  @override
   String get never => 'Never';
 
   @override

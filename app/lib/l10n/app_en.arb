@@ -282,6 +282,7 @@
   "secStorage": "Storage",
   "deleteOld": "Delete old recordings",
   "deleteOldD": "Starred recordings are always kept",
+  "deleteOldAsk": "They are older than the time you chose. Their transcripts and notes go with them, and this cannot be undone. From now on recordings of that age are deleted by themselves.",
   "never": "Never",
   "after30": "After 30 days",
   "after90": "After 90 days",

@@ -213,6 +213,35 @@ void main() {
       });
     }
 
+    testWidgets('$lang, settings: deleting old recordings says what goes before anything goes', (t) async {
+      final raw = state(paired: true, up: true);
+      (raw['prefs'] as Map)['autoDeleteDays'] = 0;
+      final model = await show(t, lang, raw, (m) => SettingsPage(model: m));
+      final sent = <MethodCall>[];
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('callrec'), (call) async {
+        sent.add(call);
+        return switch (call.method) { 'state' => jsonEncode(raw), 'recordings' => jsonEncode(recordings), _ => null };
+      });
+      Future<void> choose(String answer) async {
+        await t.tap(find.text(l.deleteOld));
+        await t.pump(const Duration(milliseconds: 300));
+        await t.tap(find.text(l.after30));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 300));
+        // One of the three is older than 30 days and has no star.
+        expect(find.text(l.deleteManyTitle(1)), findsOneWidget);
+        await t.tap(find.text(answer));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 300));
+      }
+
+      await choose(l.cancel);
+      expect(sent.where((c) => c.method == 'setPref'), isEmpty);
+      await choose(l.delete);
+      expect(sent.where((c) => c.method == 'setPref').single.arguments, {'key': 'autoDeleteDays', 'value': 30});
+      await close(t, model);
+    });
+
     testWidgets('$lang, settings: undoing the setup is explained', (t) async {
       final model = await show(t, lang, state(paired: true, up: true), (m) => SettingsPage(model: m));
       await t.tap(find.text(l.undoSetup));

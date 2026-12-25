@@ -62,6 +62,15 @@ class InfoButton extends StatelessWidget {
   }
 }
 
+/// The recordings that "Delete old recordings" takes away when it is set to [days].
+List<Recording> olderThan(List<Recording> all, int days) {
+  final limit = DateTime.now().subtract(Duration(days: days));
+  return [
+    for (final r in all)
+      if (!r.star && r.start.isBefore(limit)) r,
+  ];
+}
+
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.model});
   final AppModel model;
@@ -207,7 +216,11 @@ class SettingsPage extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () async {
                         final v = await pickOne(context, l.deleteOld, keepChoices, keepChoices.containsKey(keep) ? keep : 0);
-                        if (v != null) await set('autoDeleteDays', v);
+                        if (v == null || v == keep || !context.mounted) return;
+                        // The older recordings go within a second of the choice, so what goes is said first.
+                        final gone = v == 0 ? 0 : olderThan(model.recordings, v).length;
+                        if (gone > 0 && !await confirm(context, l.deleteManyTitle(gone), l.deleteOldAsk, l.delete, deletes: true)) return;
+                        await set('autoDeleteDays', v);
                       },
                     ),
                     ListTile(

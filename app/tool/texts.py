@@ -554,6 +554,10 @@ T = {
     'secStorage': ('Storage', 'Хранение', 'Čuvanje'),
     'deleteOld': ('Delete old recordings', 'Удалять старые записи', 'Briši stare snimke'),
     'deleteOldD': ('Starred recordings are always kept', 'Отмеченные записи не удаляются', 'Označeni snimci se uvek čuvaju'),
+    'deleteOldAsk': (
+        'They are older than the time you chose. Their transcripts and notes go with them, and this cannot be undone. From now on recordings of that age are deleted by themselves.',
+        'Они старше выбранного срока. Вместе с ними удаляются расшифровки и заметки, вернуть их нельзя. Дальше записи такого возраста будут удаляться сами.',
+        'Stariji su od roka koji ste izabrali. Sa njima se brišu i transkripti i beleške, i to se ne može poništiti. Ubuduće se snimci te starosti brišu sami.'),
     'never': ('Never', 'Никогда', 'Nikad'),
     'after30': ('After 30 days', 'Через 30 дней', 'Posle 30 dana'),
     'after90': ('After 90 days', 'Через 90 дней', 'Posle 90 dana'),
