@@ -676,6 +676,17 @@ void main() {
     }
   });
 
+  testWidgets('a star pops when it is given, not when it is only shown', (t) async {
+    Widget star(bool on) => MaterialApp(home: StarMark(on: on, color: const Color(0xFF000000), label: 'Starred'));
+    await t.pumpWidget(star(true));
+    expect(t.hasRunningAnimations, isFalse);
+    await t.pumpWidget(star(false));
+    await t.pumpWidget(star(true));
+    expect(t.hasRunningAnimations, isTrue);
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

@@ -95,3 +95,41 @@ class _Voices extends CustomPainter {
   @override
   bool shouldRepaint(_Voices old) => old.first != first || old.second != second;
 }
+
+/// The star of a recording. It pops when it is given, not when the row merely scrolls in.
+class StarMark extends StatefulWidget {
+  const StarMark({super.key, required this.on, required this.color, required this.label});
+  final bool on;
+  final Color color;
+  final String label;
+
+  @override
+  State<StarMark> createState() => _StarMarkState();
+}
+
+class _StarMarkState extends State<StarMark> with SingleTickerProviderStateMixin {
+  late final c = AnimationController(vsync: this, duration: const Duration(milliseconds: 220), value: 1);
+
+  @override
+  void didUpdateWidget(StarMark old) {
+    super.didUpdateWidget(old);
+    if (widget.on && !old.on && !MediaQuery.disableAnimationsOf(context)) c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.on
+      ? Padding(
+          padding: const EdgeInsets.only(left: 5),
+          child: ScaleTransition(
+            scale: c.drive(Tween(begin: 0.4, end: 1.0).chain(CurveTween(curve: _ease))),
+            child: Icon(Icons.star_rounded, size: 20, color: widget.color, semanticLabel: widget.label),
+          ),
+        )
+      : const SizedBox.shrink();
+}

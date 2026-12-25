@@ -858,11 +858,7 @@ class _Tile extends StatelessWidget {
                                     Flexible(
                                       child: Text(r.titleOr(l.unknownNumber), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
                                     ),
-                                    if (r.star)
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 5),
-                                        child: Icon(Icons.star_rounded, size: 20, color: tone.strong, semanticLabel: l.semStarred),
-                                      ),
+                                    StarMark(on: r.star, color: tone.strong, label: l.semStarred),
                                   ],
                                 ),
                                 // The number is shown whole: where it does not fit beside the time it
