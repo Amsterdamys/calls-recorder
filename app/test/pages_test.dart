@@ -609,6 +609,21 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('“Pair” waits for the code and the port', (t) async {
+    final model = await show(t, 'en', state(pairingActive: true), (m) => SetupPage(model: m));
+    await t.tap(find.text('Type the code here instead'));
+    await t.pump();
+    bool on() => t.widget<FilledButton>(find.ancestor(of: find.text('Pair'), matching: find.byType(FilledButton))).enabled;
+    expect(on(), isFalse);
+    await t.enterText(find.byType(TextField).first, '123456');
+    await t.pump();
+    expect(on(), isFalse);
+    await t.enterText(find.byType(TextField).last, '40111');
+    await t.pump();
+    expect(on(), isTrue);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

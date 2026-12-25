@@ -235,6 +235,7 @@ class _SetupPageState extends State<SetupPage> {
                       flex: 3,
                       child: TextField(
                         controller: code,
+                        onChanged: (_) => setState(() {}),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
                         decoration: InputDecoration(labelText: l.pairingCode, border: const OutlineInputBorder()),
@@ -246,6 +247,7 @@ class _SetupPageState extends State<SetupPage> {
                         flex: 2,
                         child: TextField(
                           controller: port,
+                          onChanged: (_) => setState(() {}),
                           keyboardType: TextInputType.number,
                           inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
                           decoration: InputDecoration(
@@ -261,7 +263,11 @@ class _SetupPageState extends State<SetupPage> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                FilledButton.tonal(onPressed: busy ? null : () => submit(foundPort), child: Text(l.pair)),
+                // Not before there is something to send: six digits, and the port when it was not found.
+                FilledButton.tonal(
+                  onPressed: busy || code.text.length < 6 || (foundPort <= 0 && port.text.isEmpty) ? null : () => submit(foundPort),
+                  child: Text(l.pair),
+                ),
               ],
             ],
           ], doneNote: l.s4Done),
