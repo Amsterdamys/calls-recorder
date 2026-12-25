@@ -719,6 +719,9 @@ class _Tile extends StatelessWidget {
   /// Null when the number of the call is not known.
   final VoidCallback? onCopy, onCall;
 
+  /// Where the text of a row begins: after the round mark.
+  static const _textAt = 38.0 + 12;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -746,113 +749,131 @@ class _Tile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ListTile(
-              contentPadding: const EdgeInsets.only(left: 12),
-              horizontalTitleGap: 12,
-              minVerticalPadding: 10,
+            // The whole row takes the tap, the lines under the name as well.
+            InkWell(
               onTap: onTap,
               onLongPress: onLongPress,
-              selected: selected,
-              leading: Mark(
-                color: selected ? scheme.onSurface : tone.strong,
-                on: selected ? scheme.surface : look.on,
-                child: selected
-                    ? const Icon(Icons.check_rounded)
-                    : active
-                    ? StreamBuilder<bool>(
-                        stream: player.playingStream,
-                        builder: (_, s) => Icon(s.data == true ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                      )
-                    : Icon(dirIcon, semanticLabel: r.incoming ? l.semIncoming : (r.outgoing ? l.semOutgoing : null)),
-              ),
-              title: Text(r.titleOr(l.unknownNumber), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    [
-                      timeLabel(context, r.start),
-                      if (r.duration > Duration.zero) clock(r.duration),
-                      if (r.name.isNotEmpty && r.number.isNotEmpty) r.number,
-                    ].join('  ·  '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    // On a tinted row the second line is the ink itself, thinned: a grey would go muddy.
-                    style: soft,
-                  ),
-                  if (topic.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(
-                        topic,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: tt.bodyMedium?.copyWith(color: scheme.onSurface),
-                      ),
-                    ),
-                  if (busy != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6, bottom: 2),
-                      child: Row(
+              child: Semantics(
+                selected: selected,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 11, 0, 11),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         children: [
-                          Flexible(
-                            child: Text(busy!.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: soft),
+                          Mark(
+                            color: selected ? scheme.onSurface : tone.strong,
+                            on: selected ? scheme.surface : look.on,
+                            child: selected
+                                ? const Icon(Icons.check_rounded)
+                                : active
+                                ? StreamBuilder<bool>(
+                                    stream: player.playingStream,
+                                    builder: (_, s) => Icon(s.data == true ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                                  )
+                                : Icon(dirIcon, semanticLabel: r.incoming ? l.semIncoming : (r.outgoing ? l.semOutgoing : null)),
                           ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 72,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(2),
-                              child: LinearProgressIndicator(
-                                value: busy!.part,
-                                minHeight: 4,
-                                color: tone.strong,
-                                backgroundColor: tone.strong.withValues(alpha: 0.25),
-                              ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(r.titleOr(l.unknownNumber), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
+                                    ),
+                                    if (r.star)
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 5),
+                                        child: Icon(Icons.star_rounded, size: 20, color: tone.strong, semanticLabel: l.semStarred),
+                                      ),
+                                  ],
+                                ),
+                                // The number is shown whole: where it does not fit beside the time it
+                                // takes the next line. On a tinted row the second line is the ink
+                                // itself, thinned: a grey would go muddy.
+                                Wrap(
+                                  spacing: 12,
+                                  children: [
+                                    Text([timeLabel(context, r.start), if (r.duration > Duration.zero) clock(r.duration)].join('  ·  '), style: soft),
+                                    if (r.name.isNotEmpty && r.number.isNotEmpty) Text(r.number, maxLines: 1, overflow: TextOverflow.ellipsis, style: soft),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
+                          // The call has been written down: the mark opens its page.
+                          if (hasText && !selecting)
+                            IconButton(
+                              tooltip: l.textTitle,
+                              icon: Icon(Icons.notes_rounded, color: scheme.onSurface),
+                              onPressed: onText,
+                            ),
+                          // While several are being ticked, the actions are in the bar at the top.
+                          if (selecting)
+                            const SizedBox(width: 48, height: 48)
+                          else
+                            PopupMenuButton<String>(
+                              icon: Icon(Icons.more_vert_rounded, color: scheme.onSurface),
+                              onSelected: (v) => switch (v) {
+                                'star' => onStar(),
+                                'share' => onShare(),
+                                'copy' => onCopy?.call(),
+                                'call' => onCall?.call(),
+                                _ => onDelete(),
+                              },
+                              itemBuilder: (_) => [
+                                if (onCall != null) PopupMenuItem(value: 'call', child: _MenuRow(Icons.call_rounded, l.menuCall)),
+                                PopupMenuItem(
+                                  value: 'star',
+                                  child: _MenuRow(r.star ? Icons.star_outline_rounded : Icons.star_rounded, r.star ? l.menuUnstar : l.menuStar),
+                                ),
+                                if (onCopy != null) PopupMenuItem(value: 'copy', child: _MenuRow(Icons.copy_rounded, l.menuCopy)),
+                                PopupMenuItem(value: 'share', child: _MenuRow(Icons.share_rounded, l.menuShare)),
+                                PopupMenuItem(value: 'delete', child: _MenuRow(Icons.delete_outline_rounded, l.delete)),
+                              ],
+                            ),
                         ],
                       ),
-                    ),
-                ],
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (r.star) Icon(Icons.star_rounded, size: 22, color: tone.strong, semanticLabel: l.semStarred),
-                  // The call has been written down: the mark opens its page.
-                  if (hasText && !selecting)
-                    IconButton(
-                      tooltip: l.textTitle,
-                      icon: Icon(Icons.notes_rounded, color: scheme.onSurface),
-                      onPressed: onText,
-                    ),
-                  // While several are being ticked, the actions are in the bar at the top.
-                  if (selecting)
-                    const SizedBox(width: 48, height: 48)
-                  else
-                    PopupMenuButton<String>(
-                      icon: Icon(Icons.more_vert_rounded, color: scheme.onSurface),
-                      onSelected: (v) => switch (v) {
-                        'star' => onStar(),
-                        'share' => onShare(),
-                        'copy' => onCopy?.call(),
-                        'call' => onCall?.call(),
-                        _ => onDelete(),
-                      },
-                      itemBuilder: (_) => [
-                        if (onCall != null) PopupMenuItem(value: 'call', child: _MenuRow(Icons.call_rounded, l.menuCall)),
-                        PopupMenuItem(
-                          value: 'star',
-                          child: _MenuRow(r.star ? Icons.star_outline_rounded : Icons.star_rounded, r.star ? l.menuUnstar : l.menuStar),
+                      if (topic.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(_textAt, 1, 14, 2),
+                          child: Text(
+                            topic,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodyMedium?.copyWith(color: scheme.onSurface),
+                          ),
                         ),
-                        if (onCopy != null) PopupMenuItem(value: 'copy', child: _MenuRow(Icons.copy_rounded, l.menuCopy)),
-                        PopupMenuItem(value: 'share', child: _MenuRow(Icons.share_rounded, l.menuShare)),
-                        PopupMenuItem(value: 'delete', child: _MenuRow(Icons.delete_outline_rounded, l.delete)),
-                      ],
-                    ),
-                ],
+                      if (busy != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(_textAt, 4, 14, 4),
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(busy!.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: soft),
+                              ),
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                width: 72,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(2),
+                                  child: LinearProgressIndicator(
+                                    value: busy!.part,
+                                    minHeight: 4,
+                                    color: tone.strong,
+                                    backgroundColor: tone.strong.withValues(alpha: 0.25),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
             if (hits.isNotEmpty)

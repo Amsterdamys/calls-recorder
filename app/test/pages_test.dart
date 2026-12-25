@@ -511,7 +511,7 @@ void main() {
 
   testWidgets('on a tablet the content keeps a readable width', (t) async {
     var model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m), width: 1280);
-    expect(t.getSize(find.byType(ListTile).first).width, lessThanOrEqualTo(640));
+    expect(t.getSize(find.ancestor(of: find.text('Aleksandar Jovanović Petrović (posao)'), matching: find.byType(Material)).first).width, lessThanOrEqualTo(640));
     await close(t, model);
     final l = lookupL(localeFor('en'));
     model = await show(t, 'en', state(dev: false, wifi: false, debugging: false), (m) => SetupPage(model: m), width: 1280);
@@ -523,7 +523,7 @@ void main() {
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
     t.view.physicalSize = const Size(800, 360);
     await t.pump();
-    await t.tap(find.byType(ListTile).first);
+    await t.tap(find.text('Aleksandar Jovanović Petrović (posao)'));
     await t.pump(const Duration(milliseconds: 400));
     expect(t.getSize(find.byType(PlayerBar)).height, lessThan(100));
     expect(find.byTooltip('Play'), findsOneWidget);
