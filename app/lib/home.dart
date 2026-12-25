@@ -485,28 +485,57 @@ class DirectionChips extends StatelessWidget {
   final Direction value;
   final ValueChanged<Direction> onChanged;
 
+  static const _gap = 6.0, _side = 14.0, _dot = 9.0, _dotGap = 8.0;
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     final look = Look.of(context);
-    Widget chip(Direction d, String label, [Color? dot]) => Flexible(
-      child: _Chip(label: label, dot: dot, selected: value == d, onTap: () => onChanged(d)),
-    );
-    return Row(
-      children: [
-        chip(Direction.all, l.filterAll),
-        const SizedBox(width: 6),
-        chip(Direction.incoming, l.filterIncoming, look.incoming.strong),
-        const SizedBox(width: 6),
-        chip(Direction.outgoing, l.filterOutgoing, look.outgoing.strong),
-      ],
+    final style = Theme.of(context).textTheme.labelLarge;
+    final chips = [
+      (Direction.all, l.filterAll, null),
+      (Direction.incoming, l.filterIncoming, look.incoming.strong),
+      (Direction.outgoing, l.filterOutgoing, look.outgoing.strong),
+    ];
+    double wide(String text) {
+      final p = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final w = p.width;
+      p.dispose();
+      return w.ceilToDouble();
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The three labels have one size. Where they do not fit side by side they get
+        // smaller together; the chips stay large enough for a finger.
+        final labels = [for (final c in chips) wide(c.$2)];
+        // The sides, the dots, the gaps, and the outline of the two chips that are not chosen.
+        final around = 6 * _side + 2 * (_dot + _dotGap) + 2 * _gap + 4;
+        final fit = ((box.maxWidth - around) / labels.reduce((a, b) => a + b)).clamp(0.1, 1.0);
+        return Row(
+          children: [
+            for (final (i, (d, label, dot)) in chips.indexed) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              _Chip(label: label, width: labels[i] * fit, dot: dot, selected: value == d, onTap: () => onChanged(d)),
+            ],
+          ],
+        );
+      },
     );
   }
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, required this.onTap, this.dot});
+  const _Chip({required this.label, required this.width, required this.selected, required this.onTap, this.dot});
   final String label;
+
+  /// The room for the label: its own width, or less when the three do not fit.
+  final double width;
   final bool selected;
   final VoidCallback onTap;
   final Color? dot;
@@ -528,7 +557,7 @@ class _Chip extends StatelessWidget {
             widthFactor: 1,
             child: Container(
               height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
+              padding: const EdgeInsets.symmetric(horizontal: DirectionChips._side),
               decoration: ShapeDecoration(
                 color: selected ? scheme.primary : scheme.surfaceContainerLow,
                 shape: StadiumBorder(side: selected ? BorderSide.none : BorderSide(color: scheme.outlineVariant)),
@@ -538,13 +567,14 @@ class _Chip extends StatelessWidget {
                 children: [
                   if (dot != null) ...[
                     Container(
-                      width: 9,
-                      height: 9,
+                      width: DirectionChips._dot,
+                      height: DirectionChips._dot,
                       decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DirectionChips._dotGap),
                   ],
-                  Flexible(
+                  SizedBox(
+                    width: width,
                     child: DefaultTextStyle.merge(
                       style: tt.labelLarge?.copyWith(color: selected ? scheme.onPrimary : scheme.onSurface),
                       child: OneLine(label),

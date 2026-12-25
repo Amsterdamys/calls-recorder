@@ -403,6 +403,24 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('the three filters have labels of one size and stay large enough to hit', (t) async {
+    for (final lang in languages.keys) {
+      final l = lookupL(localeFor(lang));
+      for (final (width, scale) in [(320.0, 1.0), (320.0, 1.3), (360.0, 1.0), (360.0, 1.3), (412.0, 1.0)]) {
+        final model = await show(t, lang, state(paired: true, up: true), (m) => HomePage(model: m), scale: scale, width: width);
+        double drawn(String label) {
+          final box = t.renderObject<RenderBox>(find.text(label));
+          return (box.localToGlobal(box.size.bottomLeft(Offset.zero)) - box.localToGlobal(Offset.zero)).dy;
+        }
+
+        final sizes = [for (final label in [l.filterAll, l.filterIncoming, l.filterOutgoing]) drawn(label)];
+        expect(sizes.reduce(max) - sizes.reduce(min), lessThan(1), reason: '$lang $width $scale $sizes');
+        expect(t.takeException(), isNull);
+        await close(t, model);
+      }
+    }
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
