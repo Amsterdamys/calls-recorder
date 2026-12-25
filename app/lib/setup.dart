@@ -228,20 +228,15 @@ class _SetupPageState extends State<SetupPage> {
               ],
               if (pairError.isNotEmpty) ...[const SizedBox(height: 10), Text(pairError, style: tt.bodySmall?.copyWith(color: scheme.error))],
               const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  FilledButton.icon(
-                    onPressed: () => Api.fix('developerOptions'),
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(l.s3Button),
-                  ),
-                  TextButton(onPressed: () => setState(() => typeHere = !typeHere), child: Text(typeHere ? l.typeHide : l.typeHere)),
-                ],
+              FilledButton.icon(onPressed: () => Api.fix('developerOptions'), icon: const Icon(Icons.open_in_new_rounded, size: 18), label: Text(l.s3Button)),
+              const SizedBox(height: 4),
+              // On a line of its own, right above the fields that it opens and closes.
+              TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
+                onPressed: () => setState(() => typeHere = !typeHere),
+                child: Text(typeHere ? l.typeHide : l.typeHere),
               ),
               if (typeHere) ...[
-                const SizedBox(height: 8),
                 Text(l.typeHereHint, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                 const SizedBox(height: 10),
                 Row(
