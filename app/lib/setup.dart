@@ -78,6 +78,13 @@ class _SetupPageState extends State<SetupPage> {
     await widget.model.refresh();
   }
 
+  /// Notes on, and the download of the second model.
+  Future<void> getNotes() async {
+    await Api.setPref('notes', true);
+    await Api.notesStart();
+    await widget.model.refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -107,8 +114,7 @@ class _SetupPageState extends State<SetupPage> {
         final working = now.index >= SetupStep.keep.index;
         final honor = h.maker == 'honor' || h.maker == 'huawei';
         final speech = h.speech;
-        final speechState = speech['state'] as String? ?? 'missing';
-        final speechMb = TextRows.mb((speech['total'] as num?) ?? 0);
+        final speechMb = megabytes((speech['total'] as num?) ?? 0);
         follow(now);
 
         // [doneNote] and [waitNote] are the one line under a step that is not the open one.
@@ -369,44 +375,45 @@ class _SetupPageState extends State<SetupPage> {
               _Point(icon: Icons.tune_rounded, text: l.s8Optional),
               _Note(l.s8Languages),
               const SizedBox(height: 12),
-              if (speechState == 'downloading' || speechState == 'checking') ...[
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    speechState == 'checking' ? l.speechChecking : l.speechDownloading(TextRows.mb((speech['done'] as num?) ?? 0), speechMb),
-                    style: tt.labelLarge,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    minHeight: 6,
-                    value: speechState == 'downloading' && ((speech['total'] as num?) ?? 0) > 0
-                        ? ((speech['done'] as num?) ?? 0) / (speech['total'] as num)
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (speechState == 'downloading') OutlinedButton(onPressed: Api.speechCancel, child: Text(l.cancel)),
-              ] else ...[
-                if (speechState == 'failed')
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(switch (speech['why']) {
-                      'space' => l.speechFailedSpace,
-                      'damaged' => l.speechFailedDamaged,
-                      _ => l.speechFailedNetwork,
-                    }, style: tt.bodySmall?.copyWith(color: scheme.error)),
-                  ),
-                FilledButton.icon(onPressed: getSpeech, icon: const Icon(Icons.download_rounded, size: 18), label: Text(l.s8Button(speechMb))),
-                skip(l.s8Skip, () => remember('textSkipped')),
-              ],
+              _Download(
+                model: speech,
+                noSpace: l.speechFailedSpace,
+                onStart: getSpeech,
+                onCancel: Api.speechCancel,
+                later: skip(l.s8Skip, () => remember('textSkipped')),
+              ),
             ],
             doneNote: h.speechReady ? l.s8Done : l.s8Skipped,
             waitNote: l.s8Waits,
             skipped: !h.speechReady,
             reopen: () => remember('textSkipped', false),
+          ),
+          step(
+            SetupStep.notes,
+            l.s9Title,
+            [
+              Text(l.s9Text, style: tt.bodyMedium),
+              const SizedBox(height: 12),
+              _Point(icon: Icons.download_rounded, text: l.s9What(megabytes((h.notesModel['total'] as num?) ?? 0))),
+              if (h.notesName.isNotEmpty) _Point(icon: Icons.memory_rounded, text: l.s8Model(h.notesName)),
+              _Point(icon: Icons.money_off_rounded, text: l.s8Free),
+              _Point(icon: Icons.lock_outline_rounded, text: l.s8Private),
+              _Point(icon: Icons.tune_rounded, text: l.s8Optional),
+              _Note(l.s9Mistakes),
+              const SizedBox(height: 12),
+              _Download(
+                model: h.notesModel,
+                noSpace: l.notesFailedSpace,
+                onStart: getNotes,
+                onCancel: Api.notesCancel,
+                later: skip(l.s8Skip, () => remember('notesSkipped')),
+              ),
+            ],
+            doneNote: h.notesReady ? l.s9Done : (h.notes['unsupported'] == true ? l.notesUnsupported : l.s9Skipped),
+            waitNote: l.s9Waits,
+            skipped: !h.notesReady,
+            // Without transcripts there is nothing to write notes from: that step comes first.
+            reopen: h.notes['unsupported'] == true || !h.speechReady ? null : () => remember('notesSkipped', false),
           ),
         ];
 
@@ -460,6 +467,7 @@ class _SetupPageState extends State<SetupPage> {
                     heading(l.moreSteps),
                     steps[SetupStep.keep.index],
                     steps[SetupStep.text.index],
+                    steps[SetupStep.notes.index],
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(l.setupLater)),
@@ -728,6 +736,57 @@ class _Point extends StatelessWidget {
           Expanded(child: Text(text, style: tt.bodyMedium)),
         ],
       ),
+    );
+  }
+}
+
+/// The end of a step that offers a model: the button with the size, or how far the download is.
+class _Download extends StatelessWidget {
+  const _Download({required this.model, required this.noSpace, required this.onStart, required this.onCancel, required this.later});
+  final Map<String, dynamic> model;
+  final String noSpace;
+  final VoidCallback onStart, onCancel;
+
+  /// The quiet way past the step.
+  final Widget later;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final tt = Theme.of(context).textTheme;
+    final state = model['state'] as String? ?? 'missing';
+    final total = (model['total'] as num?) ?? 0;
+    final done = (model['done'] as num?) ?? 0;
+    final checking = state == 'checking';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: checking || state == 'downloading'
+          ? [
+              Semantics(
+                liveRegion: true,
+                child: Text(checking ? l.speechChecking : l.speechDownloading(megabytes(done), megabytes(total)), style: tt.labelLarge),
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(minHeight: 6, value: !checking && total > 0 ? done / total : null),
+              ),
+              const SizedBox(height: 8),
+              if (!checking) OutlinedButton(onPressed: onCancel, child: Text(l.cancel)),
+            ]
+          : [
+              if (state == 'failed')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(switch (model['why']) {
+                    'space' => noSpace,
+                    'damaged' => l.speechFailedDamaged,
+                    _ => l.speechFailedNetwork,
+                  }, style: tt.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+                ),
+              FilledButton.icon(onPressed: onStart, icon: const Icon(Icons.download_rounded, size: 18), label: Text(l.s8Button(megabytes(total)))),
+              later,
+            ],
     );
   }
 }

@@ -332,7 +332,7 @@ class LEn extends L {
 
   @override
   String stepOf(int n) {
-    return 'Step $n of 8';
+    return 'Step $n of 9';
   }
 
   @override
@@ -596,6 +596,34 @@ class LEn extends L {
       'Optional: the text of your calls, written on this phone.';
 
   @override
+  String get s9Title => 'Notes of calls (optional)';
+
+  @override
+  String get s9Text =>
+      'Call Recorder can also read each transcript and write short notes: what the call was about, the facts worth keeping, what has to be done, and questions that were left open.';
+
+  @override
+  String s9What(int mb) {
+    return 'For this the app needs a second model, a language model: one download of $mb MB, best over Wi-Fi.';
+  }
+
+  @override
+  String get s9Mistakes =>
+      'It can miss things or get them wrong. For anything important, listen to the recording. The phone gets warm while it works.';
+
+  @override
+  String get s9Done =>
+      'Notes are on. They appear after the transcript of a call.';
+
+  @override
+  String get s9Skipped =>
+      'Not downloaded. You can do it any time in Settings → Notes.';
+
+  @override
+  String get s9Waits =>
+      'Optional: topic, facts and to-dos of each call. Needs transcripts.';
+
+  @override
   String get recordCalls => 'Record calls';
 
   @override
@@ -689,7 +717,8 @@ class LEn extends L {
   String get backupAll => 'Back up everything';
 
   @override
-  String get backupAllD => 'All recordings, transcripts and stars in one file.';
+  String get backupAllD =>
+      'All recordings, transcripts, notes and stars in one file.';
 
   @override
   String backupLast(String date) {
@@ -853,6 +882,101 @@ class LEn extends L {
 
   @override
   String get textCopied => 'Transcript copied';
+
+  @override
+  String get secNotes => 'Notes';
+
+  @override
+  String get notesOn => 'Write notes of calls';
+
+  @override
+  String get notesOnD =>
+      'Topic, facts, to-dos and open questions, on this phone, after each transcript';
+
+  @override
+  String get notesModel => 'Language model';
+
+  @override
+  String get notesNeedText =>
+      'Notes are written from transcripts. For new calls, turn on “Transcribe calls” too.';
+
+  @override
+  String get notesUnsupported =>
+      'This phone cannot run the language model. It needs at least 6 GB of memory.';
+
+  @override
+  String get notesFailedSpace =>
+      'Not enough free space. The language model takes 2.5 GB.';
+
+  @override
+  String get notesAskTitle => 'Download the language model?';
+
+  @override
+  String notesAskText(int mb) {
+    return 'Notes are written on this phone, and nothing is sent anywhere. For that a language model is downloaded once: $mb MB, best over Wi-Fi. It is free. It can miss things or get them wrong.';
+  }
+
+  @override
+  String get notesDeleteTitle => 'Delete the language model?';
+
+  @override
+  String get notesDeleteText =>
+      'New calls will get no notes. The notes you already have stay.';
+
+  @override
+  String notesOlder(int n) {
+    return 'Transcripts without notes: $n';
+  }
+
+  @override
+  String get notesOlderD =>
+      'The phone works hard and gets warm. Best done while it is charging.';
+
+  @override
+  String get notesDo => 'Write notes';
+
+  @override
+  String notesWaiting(int n) {
+    return 'Writing notes. Calls left: $n';
+  }
+
+  @override
+  String get notesWorking => 'Writing notes…';
+
+  @override
+  String get notesTitle => 'Notes';
+
+  @override
+  String get notesFacts => 'Facts';
+
+  @override
+  String get notesTodo => 'To do';
+
+  @override
+  String get notesOpen => 'Left open';
+
+  @override
+  String get notesNote =>
+      'Written on this phone by a language model. Check anything important in the recording.';
+
+  @override
+  String get notesNone => 'Too little was said in this call for notes.';
+
+  @override
+  String get notesFailed => 'The notes of this call could not be written.';
+
+  @override
+  String get notesSetUp => 'Set up notes';
+
+  @override
+  String get notesOffer =>
+      'Topic, facts and to-dos can be written from this transcript.';
+
+  @override
+  String get notesCopy => 'Copy the notes';
+
+  @override
+  String get notesCopied => 'Notes copied';
 
   @override
   String get searchHintText => 'Name, number or words from a call';

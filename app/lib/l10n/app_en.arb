@@ -126,7 +126,7 @@
   "setupIntroDone": "After a restart of the phone Call Recorder reconnects by itself, once the phone is unlocked and on Wi-Fi.",
   "legalNote": "In many places it is illegal to record a call without telling the other person. Check the law where you live.",
   "namesDiffer": "The names of these settings can differ a little from phone to phone.",
-  "stepOf": "Step {n} of 8",
+  "stepOf": "Step {n} of 9",
   "@stepOf": {
     "placeholders": {
       "n": {
@@ -229,6 +229,20 @@
   "s8Done": "Transcripts are on. The text of a call appears about a minute after it.",
   "s8Skipped": "Not downloaded. You can do it any time in Settings → Transcripts.",
   "s8Waits": "Optional: the text of your calls, written on this phone.",
+  "s9Title": "Notes of calls (optional)",
+  "s9Text": "Call Recorder can also read each transcript and write short notes: what the call was about, the facts worth keeping, what has to be done, and questions that were left open.",
+  "s9What": "For this the app needs a second model, a language model: one download of {mb} MB, best over Wi-Fi.",
+  "@s9What": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "s9Mistakes": "It can miss things or get them wrong. For anything important, listen to the recording. The phone gets warm while it works.",
+  "s9Done": "Notes are on. They appear after the transcript of a call.",
+  "s9Skipped": "Not downloaded. You can do it any time in Settings → Notes.",
+  "s9Waits": "Optional: topic, facts and to-dos of each call. Needs transcripts.",
   "recordCalls": "Record calls",
   "recordCallsD": "Every call, automatically",
   "secCalls": "During and after calls",
@@ -272,7 +286,7 @@
   "afterYear": "After a year",
   "folder": "Folder",
   "backupAll": "Back up everything",
-  "backupAllD": "All recordings, transcripts and stars in one file.",
+  "backupAllD": "All recordings, transcripts, notes and stars in one file.",
   "backupLast": "Last backup: {date}.",
   "@backupLast": {
     "placeholders": {
@@ -403,6 +417,54 @@
   "textSetUp": "Set up transcripts",
   "textCopy": "Copy the transcript",
   "textCopied": "Transcript copied",
+  "secNotes": "Notes",
+  "notesOn": "Write notes of calls",
+  "notesOnD": "Topic, facts, to-dos and open questions, on this phone, after each transcript",
+  "notesModel": "Language model",
+  "notesNeedText": "Notes are written from transcripts. For new calls, turn on “Transcribe calls” too.",
+  "notesUnsupported": "This phone cannot run the language model. It needs at least 6 GB of memory.",
+  "notesFailedSpace": "Not enough free space. The language model takes 2.5 GB.",
+  "notesAskTitle": "Download the language model?",
+  "notesAskText": "Notes are written on this phone, and nothing is sent anywhere. For that a language model is downloaded once: {mb} MB, best over Wi-Fi. It is free. It can miss things or get them wrong.",
+  "@notesAskText": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "notesDeleteTitle": "Delete the language model?",
+  "notesDeleteText": "New calls will get no notes. The notes you already have stay.",
+  "notesOlder": "Transcripts without notes: {n}",
+  "@notesOlder": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notesOlderD": "The phone works hard and gets warm. Best done while it is charging.",
+  "notesDo": "Write notes",
+  "notesWaiting": "Writing notes. Calls left: {n}",
+  "@notesWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notesWorking": "Writing notes…",
+  "notesTitle": "Notes",
+  "notesFacts": "Facts",
+  "notesTodo": "To do",
+  "notesOpen": "Left open",
+  "notesNote": "Written on this phone by a language model. Check anything important in the recording.",
+  "notesNone": "Too little was said in this call for notes.",
+  "notesFailed": "The notes of this call could not be written.",
+  "notesSetUp": "Set up notes",
+  "notesOffer": "Topic, facts and to-dos can be written from this transcript.",
+  "notesCopy": "Copy the notes",
+  "notesCopied": "Notes copied",
   "searchHintText": "Name, number or words from a call",
   "backupFileName": "Call Recorder backup {date}",
   "@backupFileName": {

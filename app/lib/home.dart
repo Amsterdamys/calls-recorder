@@ -276,7 +276,13 @@ class _HomePageState extends State<HomePage> {
       listenable: model,
       builder: (context, _) {
         final h = model.health;
-        final items = filterRecordings(model.recordings, direction: direction, starredOnly: starredOnly, query: query, said: hits.keys.toSet());
+        final items = filterRecordings(
+          model.recordings,
+          direction: direction,
+          starredOnly: starredOnly,
+          query: query,
+          said: {...hits.keys, ...topicsWith(model.topics, query)},
+        );
 
         final slivers = <Widget>[
           // Shown only during a call and when calls would not be recorded; otherwise the icon in the bar is enough.
@@ -296,7 +302,7 @@ class _HomePageState extends State<HomePage> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                child: SetupReminder(next: h.keepSettled ? l.s8Title : l.nextKeepTitle, onOpen: openConnect),
+                child: SetupReminder(next: !h.keepSettled ? l.nextKeepTitle : (h.textSettled ? l.s9Title : l.s8Title), onOpen: openConnect),
               ),
             ),
           if (searching)
@@ -385,6 +391,7 @@ class _HomePageState extends State<HomePage> {
                   onShare: () => SharePlus.instance.share(ShareParams(files: [XFile(r.path)])),
                   onCopy: r.number.isEmpty ? null : () => copyNumber(r),
                   hasText: model.texts[r.key] == 'ok',
+                  topic: model.topics[r.key] ?? '',
                   working: h != null && h.textCurrent == r.key ? h.textPercent : null,
                   hits: query.trim().isEmpty ? const [] : (hits[r.key] ?? const []),
                   query: query,
@@ -604,6 +611,7 @@ class _Tile extends StatelessWidget {
     required this.onShare,
     required this.onCopy,
     this.hasText = false,
+    this.topic = '',
     this.working,
     this.hits = const [],
     this.query = '',
@@ -616,6 +624,9 @@ class _Tile extends StatelessWidget {
   /// The call has a transcript; [working] is how far the phone is with writing one, in percent.
   final bool hasText;
   final int? working;
+
+  /// What the call was about, from its notes; empty when it has none.
+  final String topic;
 
   /// The lines of the transcript that hold the words searched for.
   final List<TextLine> hits;
@@ -693,6 +704,16 @@ class _Tile extends StatelessWidget {
                     // On a tinted row the second line is the ink itself, thinned: a grey would go muddy.
                     style: soft,
                   ),
+                  if (topic.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        topic,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.bodyMedium?.copyWith(color: scheme.onSurface),
+                      ),
+                    ),
                   if (working != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 6, bottom: 2),

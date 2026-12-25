@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- Only for the phone's own loopback address: Wireless debugging and the recording helper. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- To finish a transcript, notes or a download while the screen is off. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- The app grants this to itself through ADB, to turn Wireless debugging on after a restart. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions"/>
@@ -49,6 +51,12 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Monitors that phone calls are being recorded" />
         </service>
+        <!-- The language model that writes the notes. In a process of its own: when the phone runs
+             out of memory it can end this one, and the app itself stays. -->
+        <service android:name=".NotesService" android:exported="false" android:process=":notes" />
+        <!-- The phone's graphics processor, which that model runs on where there is one it can use. -->
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

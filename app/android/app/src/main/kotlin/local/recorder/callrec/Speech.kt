@@ -13,156 +13,28 @@ import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
-import org.json.JSONObject
 import java.io.File
-import java.io.RandomAccessFile
-import java.net.HttpURLConnection
-import java.net.URL
 import java.nio.ByteOrder
-import java.security.MessageDigest
 
 /**
- * The speech model that writes the transcripts. It is not part of the app: it is downloaded
- * once, when the user turns transcripts on, and from then on everything runs on the phone.
+ * The speech model that writes the transcripts.
  *
  * NVIDIA Parakeet TDT 0.6b v3, as packaged for sherpa-onnx. Of the models tried on English,
  * Serbian and Russian speech at telephone quality it was the most accurate and the fastest.
- *
- * The files come from one fixed revision of the model's repository and each is checked against
- * its SHA-256, so every phone gets exactly the files that were tested. (The same model as one
- * archive on GitHub is smaller, but that archive is rebuilt upstream now and then, which
- * changes its bytes.)
+ * (The same model as one archive on GitHub is smaller, but that archive is rebuilt upstream
+ * now and then, which changes its bytes.)
  */
-object SpeechModel {
-    private const val TAG = "CallRecSpeech"
-    const val NAME = "parakeet-v3"
-    /** As shown to the user: the maker, the name and the version. */
-    const val TITLE = "NVIDIA Parakeet TDT 0.6B v3"
-    private const val SOURCE =
-        "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/"
-
-    private class Part(val name: String, val size: Long, val sha256: String)
-
-    private val FILES = listOf(
+object SpeechModel : DownloadedModel(
+    "parakeet-v3", "NVIDIA Parakeet TDT 0.6B v3", "speech",
+    "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/",
+    listOf(
         Part("tokens.txt", 93939, "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"),
         Part("joiner.int8.onnx", 6355277, "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98"),
         Part("decoder.int8.onnx", 11845274, "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5"),
         Part("encoder.int8.onnx", 653312901, "75746d7d8c3c386eb12e4a853f97bc821c577f2635aba078777ed3466c5dfd2f"),
-    )
-    val SIZE = FILES.sumOf { it.size }
-
-    @Volatile private var job = ""      // "", "downloading", "checking"
-    @Volatile private var done = 0L
-    @Volatile private var failed = ""   // "", "network", "space", "damaged"
-    @Volatile private var stop = false
-
-    fun dir(c: Context) = File(c.filesDir, "speech/$NAME")
-    private fun part(c: Context, p: Part) = File(dir(c), p.name + ".part")
-    fun ready(c: Context) = FILES.all { File(dir(c), it.name).length() == it.size }
-    val busy get() = job.isNotEmpty()
-
-    /** What has arrived so far, finished files and the one in progress. */
-    private fun have(c: Context) = FILES.sumOf { p -> File(dir(c), p.name).length().takeIf { it == p.size } ?: part(c, p).length() }
-
-    fun json(c: Context): JSONObject = JSONObject()
-        .put("state", if (job.isNotEmpty()) job else if (ready(c)) "ready" else if (failed.isNotEmpty()) "failed" else "missing")
-        .put("name", TITLE).put("why", failed).put("done", done).put("total", SIZE)
-
-    @Synchronized
-    fun start(c: Context) {
-        if (job.isNotEmpty() || ready(c)) return
-        job = "downloading"; failed = ""; stop = false
-        val app = c.applicationContext
-        done = have(app)
-        Thread({
-            try {
-                fetch(app)
-            } catch (t: Throwable) {
-                Log.w(TAG, "model", t)
-                if (!stop && failed.isEmpty()) failed = "network"
-            }
-            job = ""
-            Transcripts.kick(app, now = true)
-        }, "callrec-model").start()
-    }
-
-    /** Stops the download; what has arrived is kept and the next start goes on from there. */
-    fun cancel() { stop = true }
-
-    fun delete(c: Context) {
-        if (job.isNotEmpty()) return
-        dir(c).deleteRecursively(); failed = ""; done = 0
-    }
-
-
-    private fun fetch(c: Context) {
-        dir(c).mkdirs()
-        if (c.filesDir.usableSpace < SIZE - have(c) + 50_000_000L) { failed = "space"; return }
-        for (p in FILES) {
-            val target = File(dir(c), p.name)
-            if (target.length() == p.size) continue
-            target.delete()
-            val part = part(c, p)
-            if (part.length() > p.size) part.delete()
-            var tries = 0
-            while (part.length() < p.size && !stop) {
-                try {
-                    download(p, part)
-                    tries = 0
-                } catch (e: java.io.IOException) {
-                    if (++tries > 5) throw e
-                    Thread.sleep(3000L * tries)
-                }
-            }
-            if (stop) return
-            job = "checking"
-            if (part.length() != p.size || sha256(part) != p.sha256) {
-                part.delete(); done = have(c); failed = "damaged"; return
-            }
-            if (!part.renameTo(target)) { failed = "space"; return }
-            job = "downloading"
-        }
-    }
-
-    private fun download(p: Part, part: File) {
-        val have = part.length()
-        val con = URL(SOURCE + p.name).openConnection() as HttpURLConnection
-        con.connectTimeout = 20000; con.readTimeout = 30000
-        con.setRequestProperty("User-Agent", "CallRecorder")
-        if (have > 0) con.setRequestProperty("Range", "bytes=$have-")
-        try {
-            val code = con.responseCode
-            if (code != 200 && code != 206) throw java.io.IOException("HTTP $code")
-            RandomAccessFile(part, "rw").use { f ->
-                // A server that ignores the range sends the whole file again.
-                if (code == 200) { f.setLength(0); done -= have } else f.seek(have)
-                con.inputStream.use { input ->
-                    val buf = ByteArray(1 shl 16)
-                    while (!stop) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        f.write(buf, 0, n)
-                        done += n
-                    }
-                }
-            }
-        } finally {
-            con.disconnect()
-        }
-    }
-
-    private fun sha256(f: File): String {
-        val md = MessageDigest.getInstance("SHA-256")
-        f.inputStream().use { input ->
-            val buf = ByteArray(1 shl 16)
-            while (true) {
-                val n = input.read(buf)
-                if (n < 0) break
-                md.update(buf, 0, n)
-            }
-        }
-        return md.digest().joinToString("") { "%02x".format(it) }
-    }
+    ),
+) {
+    override fun onDone(c: Context) = Transcripts.kick(c, now = true)
 }
 
 /** One stretch of speech in a call: when it starts, how long it is, and what was said. */

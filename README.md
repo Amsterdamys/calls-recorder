@@ -10,7 +10,7 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 ## Download
 
-[apk/CallRecorder-1.4.3.apk](apk/CallRecorder-1.4.3.apk) (23 MB) — open the link and press "Download raw file".
+[apk/CallRecorder-1.5.0.apk](apk/CallRecorder-1.5.0.apk) (36 MB) — open the link and press "Download raw file".
 
 No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
 
@@ -28,7 +28,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.4.3.apk` from the link above and open it.
+1. Download `CallRecorder-1.5.0.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
@@ -54,7 +54,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 4. Pull down the notifications. In the **Call Recorder** notification tap **Enter code**, type the six digits and send. If the keyboard shows letters, the digits are behind its **?123** key.
 5. The notification changes to **Recording is on**. Tap it to go back to Call Recorder.
 
-The app now starts the recorder and gives itself the permissions it needs (file access, call log, the REC badge, no battery restrictions). The Setup page then asks for a test call (step 5 below), and after it for two more things: stopping this phone from closing the app, and, if you want them, transcripts. The Status page shows the permissions; if one is still red, tap **Allow** under it.
+The app now starts the recorder and gives itself the permissions it needs (file access, call log, the REC badge, no battery restrictions). The Setup page then asks for a test call (step 5 below), and after it for up to three more things: stopping this phone from closing the app, and, if you want them, transcripts and notes. The Status page shows the permissions; if one is still red, tap **Allow** under it.
 
 If the phone shows the code but Call Recorder keeps saying "Waiting for the code screen", open Settings and Call Recorder side by side in split screen, tap **Type the code here instead** and type the code and the port (the number after the colon under the code).
 
@@ -89,7 +89,11 @@ From here on calls are recorded. Step 7 on the Setup page makes that last: phone
 
 Step 8 offers to write down what is said in each call, so that you can read a call and find it by a word. It needs one download of a speech model (640 MB). It is free, the text is made on the phone and nothing is sent anywhere, and recording works without it. **Not now** leaves it for later: Settings → Transcripts.
 
-If you leave the Setup page before the last two steps are done, the main screen keeps a card that leads back to it, until each step is done or skipped.
+### 8. Notes (optional)
+
+Step 9 comes after transcripts and offers short notes of each call: the topic, a summary, facts, things to do, and questions that were left open. It needs a second download, a language model (Google Gemma 4 E2B, 2.4 GB), and a phone with at least 6 GB of memory; on a smaller phone the step is not offered. It is free too, runs on the phone, and nothing is sent anywhere. **Not now** leaves it for later: Settings → Notes.
+
+If you leave the Setup page before the last steps are done, the main screen keeps a card that leads back to it, until each step is done or skipped.
 
 ### Coming from version 1.0
 
@@ -110,11 +114,11 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
 
 - **Main screen:** the recordings, grouped by day. Tap a recording to play it; the player has a seek bar, 10-second skips and 1× / 1.5× / 2× speed.
   - The colour of a row is the direction of the call: blue came in, sand went out, grey when the phone did not say.
-  - **All / Incoming / Outgoing** above the list chooses which calls are shown. The star next to it shows starred recordings only, and the search icon finds a name, a number, or words that were said in a call (for calls that have a transcript). They work together.
+  - **All / Incoming / Outgoing** above the list chooses which calls are shown. The star next to it shows starred recordings only, and the search icon finds a name, a number, words that were said in a call (for calls that have a transcript), or a topic from the notes. They work together.
   - The menu on each recording has Star, Copy number, Share and Delete.
   - Press and hold a recording to tick several; the bar at the top then stars, shares or deletes all of them.
   - The **status icon** at the top, next to search, says whether calls are being recorded: a green shield when everything is ready, a red warning when not. Tap it for the Status page. A large panel appears on the main screen only during a call and when calls would not be recorded; its button does the thing that helps (for example **Open Wi-Fi settings**).
-- **Page of a call:** the lines button on a recording opens it. The player is at the top; under it is what was said, sentence by sentence, each with its time. Tap a sentence to play from there. The whole text can be copied.
+- **Page of a call:** the lines button on a recording opens it. The player is at the top; under it is what was said, sentence by sentence, each with its time. Tap a sentence to play from there. The whole text can be copied. When the call has notes, they stand above the transcript, and the topic is also shown in the list.
 - **Status page:** the current state at the top, then every condition recording depends on, with a fix button for each, and a "Test call audio now" button.
 - **Back button:** closes the selection, then the player, then the search, and only then leaves the app.
 - **Setup page:** the setup steps and what to do after them. It stays available under Settings → Setup guide.
@@ -126,13 +130,14 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
   - Separate channels (you in one ear, the other person in the other) or mixed
   - Quality: Small, Standard or High (32, 64 or 96 kbit per second). The ⓘ next to these two explains what they change
   - Transcribe calls: writes down what was said in each call, on the phone itself. The first time it asks to download the speech model (640 MB, once; Wi-Fi is the sensible way). After that a transcript appears a minute or so after each call, and "Transcribe them" does the calls recorded earlier. The model can be deleted again from the same place
-  - Back up everything: all recordings with their names, stars and transcripts as one ZIP file, saved where you choose (Downloads, an SD card, a cloud folder)
+  - Write notes of calls: topic, summary, facts, to-dos and open questions, written on the phone out of each transcript. The first time it asks to download the language model (2.4 GB, once). "Write notes" does the calls transcribed earlier
+  - Back up everything: all recordings with their names, stars, transcripts and notes as one ZIP file, saved where you choose (Downloads, an SD card, a cloud folder)
   - Restore from a backup: adds the calls of such a file to this phone, for example a new one. Nothing that is already there is changed or deleted
   - Delete old recordings after 30, 90 or 365 days (starred ones are always kept)
   - Language: same as the phone, English, Srpski or Русский
   - Undo the setup: how to switch Wireless debugging and Developer options off again
 
-Recordings are ordinary `.m4a` files in **Internal storage › Recordings › CallRecorder**, named with the date, time and the contact, for example `2026-05-14 10.30.00 Anna Weber.m4a`. Transcripts are small text files in the hidden folder `.transcripts` next to them.
+Recordings are ordinary `.m4a` files in **Internal storage › Recordings › CallRecorder**, named with the date, time and the contact, for example `2026-05-14 10.30.00 Anna Weber.m4a`. Transcripts are small text files in the hidden folder `.transcripts` next to them, notes in `.notes`.
 
 ## How you know it is recording
 
@@ -159,6 +164,10 @@ The "not recording" warnings have not been triggered in a real call yet, because
 - A transcript does not say who spoke: it is the text of both sides in the order it was said.
 - Beeps and busy signals are left out, but music on hold can come out as words that nobody said.
 - The speech model needs a lot of memory while it works. On a phone that is short of memory Android may close the app in the middle of a transcript; the recorder itself is a separate process and keeps recording, but the status icon is gone until the app is opened. The app notices this: it skips a call it did not survive twice and stops transcribing after three times in a row, until you switch it on again. This was not tried on a real phone yet.
+- Notes can miss things or get them wrong, and they repeat the mistakes of the transcript. They do not name the caller: in tests the model guessed wrong names too often. Check anything important in the recording.
+- Notes in Serbian are the weakest of the three languages: the grammar is often off, and a time can be misread.
+- On Honor (MagicOS) the phone may stop transcripts and notes while its screen is off, and they go on when it is used again. Recording is not affected. Whether allowing the app under "App launch" (step 7) changes this has not been tested.
+- Notes wait while the battery is at 45 °C or warmer.
 - Transcribing was timed on one fast phone (a 10-minute call took about a minute). On a slower phone it takes several times longer. It never runs during a call.
 - The APK is signed with a development key. Android may show a warning when installing it, and a later version must be signed with the same key to install over this one.
 
@@ -186,9 +195,10 @@ Android gives the real call audio only to system apps. The debugging shell (ADB)
 - **Connection** (`Link.kt`, `Adb.kt`, `Mdns.kt`): pairs with Wireless debugging, finds its port, connects, and runs one short script. The script stops an older helper, gives the app its permissions, and starts the recording helper. Then the connection is closed. After a restart the app turns Wireless debugging on by itself and does the same again.
 - **Recording helper** (`app/android/app/src/main/kotlin/local/recorder/callrec/helper/`): a small process that runs as the shell user, separate from the app. It watches for calls by itself, opens the call audio stream, encodes it to AAC and writes it to disk continuously, so a crash loses seconds and not the call. When the call ends it turns the stream into an `.m4a` file. Because it is a separate process, it keeps recording even if Android kills the app.
   The helper also gives the vibration signals and wakes the app when a call starts, because some phones freeze background apps.
-- **App and helper** (`Wire.kt`): they talk over a port on the phone's own loopback address. Every request carries a token that only the two of them know. The app's "Internet" permission is used for this, for Wireless debugging on the same phone, and for one download when you ask for it: the speech model for transcripts. Recordings and transcripts are never sent anywhere.
+- **App and helper** (`Wire.kt`): they talk over a port on the phone's own loopback address. Every request carries a token that only the two of them know. The app's "Internet" permission is used for this, for Wireless debugging on the same phone, and for the downloads you ask for: the speech model for transcripts and the language model for notes. Recordings, transcripts and notes are never sent anywhere.
 - **Guard service** (`GuardService.kt`): a foreground service in the app. It keeps the helper running, runs a self-check every ten minutes, shows the status icon and the in-call badge, and raises the warnings.
 - **Transcripts** (`Speech.kt`, `Transcripts.kt`): the speech model is NVIDIA Parakeet TDT 0.6b v3, run with the sherpa-onnx library that is built into the app. The model's four files are downloaded from one fixed revision on Hugging Face and each is checked against its SHA-256. A recording is decoded, quiet voices are brought up, a small voice detector (bundled) finds where somebody speaks, stretches that are a plain tone are dropped, and each of the others is turned into sentences with their times. One call at a time, in the background, never during a call.
+- **Notes** (`Notes.kt`, `NotesModel.kt`, `NotesService.kt`): the language model is Google Gemma 4 E2B, run with Google's LiteRT-LM library that is built into the app, on the graphics processor when the phone has one the library can use. The model is told the language of the call and answers in a fixed JSON form; a long call is read in parts. It works in a process of its own (`:notes`), so when the phone runs out of memory Android can end that process and the app stays. Never during a call and never together with the speech model.
 - **App screens** (`app/lib/`): Flutter. The recordings list and player, the page of a call, the Setup page, the Status page and Settings.
 - **Languages**: the texts of the screens are in one table, `app/tool/texts.py`, which writes `app/lib/l10n/app_*.arb` (run `python3 tool/texts.py` in `app/` after a change). The texts of notifications and errors are Android resources in `app/android/app/src/main/res/values*/strings.xml`. `lang.dart` and `Lang.kt` choose the language by the same rule. Tests check that every text exists in all three languages and that every page fits on a narrow screen in each of them.
 
@@ -218,6 +228,8 @@ cd android
 - [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) with ONNX Runtime runs the speech model (Apache 2.0 and MIT). Its Android library is in `app/android/app/libs/`.
 - [Silero VAD](https://github.com/snakers4/silero-vad) finds where somebody speaks (MIT). It is bundled as `silero_vad.onnx`.
 - NVIDIA Parakeet TDT 0.6b v3 is the speech model (CC BY 4.0). It is not in the app or in this repository; the app downloads it when you turn transcripts on.
+- [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) runs the language model (Apache 2.0).
+- Google Gemma 4 E2B is the language model (Apache 2.0). The app downloads it when you turn notes on.
 - The typeface is Onest (SIL Open Font License, `app/assets/fonts/OFL.txt`).
 
 ## Repository layout
@@ -230,7 +242,7 @@ app/                 Flutter project
   tool/texts.py      the table those texts are written from
   tool/screenshots.py  takes the screenshots in design/screenshots on an emulator
   android/app/src/main/
-    kotlin/.../      guard service, ADB connection, recordings index, backup, transcripts
+    kotlin/.../      guard service, ADB connection, recordings index, backup, transcripts, notes
     libs/            the speech library (sherpa-onnx), arm64 only
     kotlin/.../helper/   the recording helper that runs with shell rights
     res/values/colors.xml   the colours of notifications, the REC badge and the launch screen

@@ -195,6 +195,8 @@ class SettingsPage extends StatelessWidget {
                 ),
                 header(l.secText),
                 Group(children: [TextRows(model: model)]),
+                header(l.secNotes),
+                Group(children: [NotesRows(model: model)]),
                 header(l.secStorage),
                 Group(
                   children: [
@@ -354,30 +356,129 @@ class _BackupRowsState extends State<BackupRows> {
   }
 }
 
+/// Asks [title] with a yes and a no. A yes that deletes something is in the colour of a warning.
+Future<bool> confirm(BuildContext context, String title, String text, String yes, {bool deletes = false}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(text)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(L.of(c).cancel)),
+          TextButton(
+            style: deletes ? TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error) : null,
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(yes),
+          ),
+        ],
+      ),
+    ) ==
+    true;
+
+/// Megabytes of a one-time download, as shown to the user.
+int megabytes(num bytes) => (bytes / 1048576).round();
+
+/// A line of text with a thin bar under it; with no [part] the bar only shows that work goes on.
+class BusyLine extends StatelessWidget {
+  const BusyLine(this.text, this.part, {super.key});
+  final String text;
+  final double? part;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(text),
+      const SizedBox(height: 8),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: LinearProgressIndicator(value: part, minHeight: 4),
+      ),
+    ],
+  );
+}
+
+/// A button goes under its text, not beside it: beside it a long word in Russian or Serbian
+/// leaves the text no room on a narrow phone.
+Widget _under(Widget text, Widget button) =>
+    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, const SizedBox(height: 10), button, const SizedBox(height: 4)]);
+
+/// One model the app downloads: its maker, name and version, and the one thing that can be done
+/// with it now. [model] is what the Android side reports about it.
+class ModelRow extends StatelessWidget {
+  const ModelRow({
+    super.key,
+    required this.title,
+    required this.model,
+    required this.noSpace,
+    this.unsupported,
+    required this.onDownload,
+    required this.onCancel,
+    required this.onDelete,
+  });
+  final String title, noSpace;
+  final Map<String, dynamic> model;
+
+  /// Why this phone cannot run the model, null when it can.
+  final String? unsupported;
+  final VoidCallback onDownload, onCancel, onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final state = model['state'] as String? ?? 'missing';
+    final name = model['name'] as String? ?? '';
+    final total = megabytes((model['total'] as num?) ?? 0);
+    final done = megabytes((model['done'] as num?) ?? 0);
+
+    // Which model it is stands in every state of the row.
+    Widget named(Widget rest) =>
+        name.isEmpty ? rest : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name), const SizedBox(height: 2), rest]);
+
+    return switch (state) {
+      'downloading' => ListTile(
+        title: Text(title),
+        subtitle: named(
+          _under(BusyLine(l.speechDownloading(done, total), total > 0 ? done / total : null), OutlinedButton(onPressed: onCancel, child: Text(l.cancel))),
+        ),
+      ),
+      'checking' => ListTile(title: Text(title), subtitle: named(BusyLine(l.speechChecking, null))),
+      'ready' => ListTile(
+        title: Text(title),
+        subtitle: named(Text(unsupported ?? l.speechReady)),
+        trailing: IconButton(tooltip: l.delete, icon: const Icon(Icons.delete_outline_rounded), onPressed: onDelete),
+      ),
+      _ when unsupported != null => ListTile(title: Text(title), subtitle: named(Text(unsupported!))),
+      _ => ListTile(
+        title: Text(title),
+        subtitle: named(
+          _under(
+            Text(switch (state == 'failed' ? model['why'] : '') {
+              'network' => l.speechFailedNetwork,
+              'space' => noSpace,
+              'damaged' => l.speechFailedDamaged,
+              _ => l.speechMissing(total),
+            }, style: state == 'failed' ? TextStyle(color: Theme.of(context).colorScheme.error) : null),
+            FilledButton(onPressed: onDownload, child: Text(l.download)),
+          ),
+        ),
+      ),
+    };
+  }
+}
+
+bool _here(Map<String, dynamic> model) => const ['ready', 'downloading', 'checking'].contains(model['state']);
+
 /// The Transcripts rows: the switch, the speech model with its download, and the calls that
-/// were recorded before transcripts were turned on.
+/// have no transcript yet.
 class TextRows extends StatelessWidget {
   const TextRows({super.key, required this.model});
   final AppModel model;
 
-  /// Megabytes of the one-time download, as shown to the user.
-  static int mb(num bytes) => (bytes / 1048576).round();
-
   /// Asks before a download of this size, then starts it and turns transcripts on.
-  Future<void> download(BuildContext context, int size) async {
+  Future<void> download(BuildContext context) async {
     final l = L.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.speechAskTitle),
-        content: Text(l.speechAskText(size)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(l.download)),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    if (!await confirm(context, l.speechAskTitle, l.speechAskText(megabytes((model.health!.speech['total'] as num?) ?? 0)), l.download)) return;
     await Api.speechStart();
     await Api.setPref('text', true);
     await model.refresh();
@@ -385,22 +486,7 @@ class TextRows extends StatelessWidget {
 
   Future<void> remove(BuildContext context) async {
     final l = L.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.speechDeleteTitle),
-        content: Text(l.speechDeleteText),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error),
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    if (!await confirm(context, l.speechDeleteTitle, l.speechDeleteText, l.delete, deletes: true)) return;
     await Api.setPref('text', false);
     // Deleting the model is an answer too: the Setup page does not offer it again.
     await Api.setPref('textSkipped', true);
@@ -411,67 +497,11 @@ class TextRows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final h = model.health!;
-    final speech = h.speech;
-    final state = speech['state'] as String? ?? 'missing';
     final unsupported = h.text['unsupported'] == true;
-    final total = mb((speech['total'] as num?) ?? 0);
-    final done = mb((speech['done'] as num?) ?? 0);
     final waiting = (h.text['waiting'] as num?)?.toInt() ?? 0;
     final missing = (h.text['missing'] as num?)?.toInt() ?? 0;
     final working = h.textCurrent.isNotEmpty;
-
-    Widget busy(String text, double? part) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(text),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: LinearProgressIndicator(value: part, minHeight: 4),
-        ),
-      ],
-    );
-
-    // Which model it is stands in every state of the row.
-    Widget named(Widget rest) =>
-        h.speechName.isEmpty ? rest : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(h.speechName), const SizedBox(height: 2), rest]);
-
-    // A button goes under its text, not beside it: beside it a long word in Russian or
-    // Serbian leaves the text no room on a narrow phone.
-    Widget under(Widget text, Widget button) =>
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, const SizedBox(height: 10), button, const SizedBox(height: 4)]);
-
-    final Widget modelRow = switch (state) {
-      'downloading' => ListTile(
-        title: Text(l.speechModel),
-        subtitle: named(
-          under(busy(l.speechDownloading(done, total), total > 0 ? done / total : null), OutlinedButton(onPressed: Api.speechCancel, child: Text(l.cancel))),
-        ),
-      ),
-      'checking' => ListTile(title: Text(l.speechModel), subtitle: named(busy(l.speechChecking, null))),
-      'ready' => ListTile(
-        title: Text(l.speechModel),
-        subtitle: named(Text(unsupported ? l.speechUnsupported : l.speechReady)),
-        trailing: IconButton(tooltip: l.delete, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => remove(context)),
-      ),
-      _ => ListTile(
-        title: Text(l.speechModel),
-        subtitle: named(
-          under(
-            Text(switch (state == 'failed' ? speech['why'] : '') {
-              'network' => l.speechFailedNetwork,
-              'space' => l.speechFailedSpace,
-              'damaged' => l.speechFailedDamaged,
-              _ => l.speechMissing(total),
-            }, style: state == 'failed' ? TextStyle(color: scheme.error) : null),
-            FilledButton(onPressed: () => download(context, total), child: Text(l.download)),
-          ),
-        ),
-      ),
-    };
-
     return Column(
       children: [
         SwitchListTile(
@@ -480,18 +510,26 @@ class TextRows extends StatelessWidget {
           value: h.textOn,
           // Turning it on without the model starts with the question about the download.
           onChanged: (v) async {
-            if (v && state != 'ready' && state != 'downloading' && state != 'checking') return download(context, total);
+            if (v && !_here(h.speech)) return download(context);
             await Api.setPref('text', v);
             await model.refresh();
           },
         ),
-        modelRow,
-        if (state == 'ready' && !unsupported && (working || waiting > 0))
-          ListTile(title: Text(l.textWaiting(waiting)), subtitle: working ? busy(l.textWorking((h.textOverall * 100).round()), h.textOverall) : null)
-        else if (state == 'ready' && !unsupported && missing > 0)
+        ModelRow(
+          title: l.speechModel,
+          model: h.speech,
+          noSpace: l.speechFailedSpace,
+          unsupported: unsupported ? l.speechUnsupported : null,
+          onDownload: () => download(context),
+          onCancel: Api.speechCancel,
+          onDelete: () => remove(context),
+        ),
+        if (h.speechReady && !unsupported && (working || waiting > 0))
+          ListTile(title: Text(l.textWaiting(waiting)), subtitle: working ? BusyLine(l.textWorking((h.textOverall * 100).round()), h.textOverall) : null)
+        else if (h.speechReady && !unsupported && missing > 0)
           ListTile(
             title: Text(l.textOlder(missing)),
-            subtitle: under(
+            subtitle: _under(
               Text(l.textOlderD),
               FilledButton(
                 onPressed: () async {
@@ -499,6 +537,81 @@ class TextRows extends StatelessWidget {
                   await model.refresh();
                 },
                 child: Text(l.textOlderDo),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The Notes rows: the same, for the language model that reads the transcripts.
+class NotesRows extends StatelessWidget {
+  const NotesRows({super.key, required this.model});
+  final AppModel model;
+
+  Future<void> download(BuildContext context) async {
+    final l = L.of(context);
+    if (!await confirm(context, l.notesAskTitle, l.notesAskText(megabytes((model.health!.notesModel['total'] as num?) ?? 0)), l.download)) return;
+    await Api.notesStart();
+    await Api.setPref('notes', true);
+    await model.refresh();
+  }
+
+  Future<void> remove(BuildContext context) async {
+    final l = L.of(context);
+    if (!await confirm(context, l.notesDeleteTitle, l.notesDeleteText, l.delete, deletes: true)) return;
+    await Api.setPref('notes', false);
+    await Api.setPref('notesSkipped', true);
+    await Api.notesDelete();
+    await model.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final h = model.health!;
+    final unsupported = h.notes['unsupported'] == true;
+    final waiting = (h.notes['waiting'] as num?)?.toInt() ?? 0;
+    final missing = (h.notes['missing'] as num?)?.toInt() ?? 0;
+    final working = h.notesCurrent.isNotEmpty;
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l.notesOn),
+          subtitle: Text(h.notesOn && !h.textOn ? l.notesNeedText : l.notesOnD),
+          value: h.notesOn,
+          onChanged: unsupported && !h.notesOn
+              ? null
+              : (v) async {
+                  if (v && !_here(h.notesModel)) return download(context);
+                  await Api.setPref('notes', v);
+                  await model.refresh();
+                },
+        ),
+        ModelRow(
+          title: l.notesModel,
+          model: h.notesModel,
+          noSpace: l.notesFailedSpace,
+          unsupported: unsupported ? l.notesUnsupported : null,
+          onDownload: () => download(context),
+          onCancel: Api.notesCancel,
+          onDelete: () => remove(context),
+        ),
+        if (h.notesReady && !unsupported && (working || waiting > 0))
+          // One call is read in one go, so until the first is done there is no share to show.
+          ListTile(title: Text(l.notesWaiting(waiting)), subtitle: working ? BusyLine(l.notesWorking, h.notesOverall > 0 ? h.notesOverall : null) : null)
+        else if (h.notesReady && !unsupported && missing > 0)
+          ListTile(
+            title: Text(l.notesOlder(missing)),
+            subtitle: _under(
+              Text(l.notesOlderD),
+              FilledButton(
+                onPressed: () async {
+                  await Api.notesDo('');
+                  await model.refresh();
+                },
+                child: Text(l.notesDo),
               ),
             ),
           ),

@@ -332,7 +332,7 @@ class LSr extends L {
 
   @override
   String stepOf(int n) {
-    return 'Korak $n od 8';
+    return 'Korak $n od 9';
   }
 
   @override
@@ -597,6 +597,34 @@ class LSr extends L {
       'Po želji: tekst vaših poziva, napisan na ovom telefonu.';
 
   @override
+  String get s9Title => 'Beleške o pozivima (po želji)';
+
+  @override
+  String get s9Text =>
+      'Call Recorder može i da pročita svaki transkript i napiše kratke beleške: o čemu je bio poziv, šta vredi zapamtiti, šta treba uraditi i koja pitanja su ostala bez odgovora.';
+
+  @override
+  String s9What(int mb) {
+    return 'Za to je aplikaciji potreban drugi model, jezički: jedno preuzimanje, $mb MB, najbolje preko Wi-Fi mreže.';
+  }
+
+  @override
+  String get s9Mistakes =>
+      'Može nešto da propusti ili pogrešno razume. Sve što je važno proverite na snimku. Telefon se greje dok radi.';
+
+  @override
+  String get s9Done =>
+      'Beleške su uključene. Pojavljuju se posle transkripta poziva.';
+
+  @override
+  String get s9Skipped =>
+      'Nije preuzeto. To možete uraditi bilo kada: Podešavanja → Beleške.';
+
+  @override
+  String get s9Waits =>
+      'Po želji: tema, činjenice i obaveze iz svakog poziva. Potrebni su transkripti.';
+
+  @override
   String get recordCalls => 'Snimaj pozive';
 
   @override
@@ -691,7 +719,8 @@ class LSr extends L {
   String get backupAll => 'Napravi rezervnu kopiju';
 
   @override
-  String get backupAllD => 'Svi snimci, transkripti i zvezdice u jednom fajlu.';
+  String get backupAllD =>
+      'Svi snimci, transkripti, beleške i zvezdice u jednom fajlu.';
 
   @override
   String backupLast(String date) {
@@ -856,6 +885,101 @@ class LSr extends L {
 
   @override
   String get textCopied => 'Transkript je kopiran';
+
+  @override
+  String get secNotes => 'Beleške';
+
+  @override
+  String get notesOn => 'Piši beleške o pozivima';
+
+  @override
+  String get notesOnD =>
+      'Tema, činjenice, obaveze i otvorena pitanja, na ovom telefonu, posle svakog transkripta';
+
+  @override
+  String get notesModel => 'Jezički model';
+
+  @override
+  String get notesNeedText =>
+      'Beleške se pišu iz transkripata. Za nove pozive uključite i „Transkribuj pozive“.';
+
+  @override
+  String get notesUnsupported =>
+      'Ovaj telefon ne može da pokrene jezički model. Potrebno mu je najmanje 6 GB memorije.';
+
+  @override
+  String get notesFailedSpace =>
+      'Nema dovoljno slobodnog prostora. Jezički model zauzima 2,5 GB.';
+
+  @override
+  String get notesAskTitle => 'Preuzeti jezički model?';
+
+  @override
+  String notesAskText(int mb) {
+    return 'Beleške se pišu na ovom telefonu i ništa se nikuda ne šalje. Za to se jednom preuzima jezički model: $mb MB, najbolje preko Wi-Fi mreže. Besplatno je. Može nešto da propusti ili pogrešno razume.';
+  }
+
+  @override
+  String get notesDeleteTitle => 'Izbrisati jezički model?';
+
+  @override
+  String get notesDeleteText =>
+      'Novi pozivi neće dobiti beleške. Beleške koje već imate ostaju.';
+
+  @override
+  String notesOlder(int n) {
+    return 'Transkripata bez beležaka: $n';
+  }
+
+  @override
+  String get notesOlderD =>
+      'Telefon radi punom snagom i greje se. Najbolje je dok se puni.';
+
+  @override
+  String get notesDo => 'Napiši beleške';
+
+  @override
+  String notesWaiting(int n) {
+    return 'Pišu se beleške. Preostalo poziva: $n';
+  }
+
+  @override
+  String get notesWorking => 'Pišu se beleške…';
+
+  @override
+  String get notesTitle => 'Beleške';
+
+  @override
+  String get notesFacts => 'Činjenice';
+
+  @override
+  String get notesTodo => 'Uraditi';
+
+  @override
+  String get notesOpen => 'Ostalo bez odgovora';
+
+  @override
+  String get notesNote =>
+      'Napisao je jezički model na ovom telefonu. Sve što je važno proverite na snimku.';
+
+  @override
+  String get notesNone => 'U ovom pozivu je rečeno premalo za beleške.';
+
+  @override
+  String get notesFailed => 'Beleške o ovom pozivu nisu mogle da se napišu.';
+
+  @override
+  String get notesSetUp => 'Podesi beleške';
+
+  @override
+  String get notesOffer =>
+      'Iz ovog transkripta mogu da se napišu tema, činjenice i obaveze.';
+
+  @override
+  String get notesCopy => 'Kopiraj beleške';
+
+  @override
+  String get notesCopied => 'Beleške su kopirane';
 
   @override
   String get searchHintText => 'Ime, broj ili reči iz poziva';

@@ -334,7 +334,7 @@ class LRu extends L {
 
   @override
   String stepOf(int n) {
-    return 'Шаг $n из 8';
+    return 'Шаг $n из 9';
   }
 
   @override
@@ -598,6 +598,34 @@ class LRu extends L {
       'По желанию: текст ваших звонков, созданный на этом телефоне.';
 
   @override
+  String get s9Title => 'Заметки о звонках (по желанию)';
+
+  @override
+  String get s9Text =>
+      'Call Recorder может также прочитать каждую расшифровку и сделать короткие заметки: о чём был звонок, что важно запомнить, что нужно сделать и какие вопросы остались без ответа.';
+
+  @override
+  String s9What(int mb) {
+    return 'Для этого приложению нужна вторая модель, языковая: одна загрузка, $mb МБ, лучше по Wi-Fi.';
+  }
+
+  @override
+  String get s9Mistakes =>
+      'Она может что-то пропустить или понять неверно. Всё важное проверяйте по записи. Во время работы телефон нагревается.';
+
+  @override
+  String get s9Done =>
+      'Заметки включены. Они появляются после расшифровки звонка.';
+
+  @override
+  String get s9Skipped =>
+      'Не скачано. Это можно сделать в любое время: Настройки → Заметки.';
+
+  @override
+  String get s9Waits =>
+      'По желанию: тема, факты и дела из каждого звонка. Нужны расшифровки.';
+
+  @override
   String get recordCalls => 'Записывать звонки';
 
   @override
@@ -692,7 +720,8 @@ class LRu extends L {
   String get backupAll => 'Сохранить копию всего';
 
   @override
-  String get backupAllD => 'Все записи, расшифровки и отметки в одном файле.';
+  String get backupAllD =>
+      'Все записи, расшифровки, заметки и отметки в одном файле.';
 
   @override
   String backupLast(String date) {
@@ -857,6 +886,101 @@ class LRu extends L {
 
   @override
   String get textCopied => 'Расшифровка скопирована';
+
+  @override
+  String get secNotes => 'Заметки';
+
+  @override
+  String get notesOn => 'Делать заметки о звонках';
+
+  @override
+  String get notesOnD =>
+      'Тема, факты, дела и открытые вопросы, на этом телефоне, после каждой расшифровки';
+
+  @override
+  String get notesModel => 'Языковая модель';
+
+  @override
+  String get notesNeedText =>
+      'Заметки делаются по расшифровкам. Для новых звонков включите и «Расшифровывать звонки».';
+
+  @override
+  String get notesUnsupported =>
+      'Этот телефон не может запустить языковую модель. Ей нужно не меньше 6 ГБ памяти.';
+
+  @override
+  String get notesFailedSpace =>
+      'Не хватает свободного места. Языковая модель занимает 2,5 ГБ.';
+
+  @override
+  String get notesAskTitle => 'Скачать языковую модель?';
+
+  @override
+  String notesAskText(int mb) {
+    return 'Заметки делаются на этом телефоне, и ничего никуда не отправляется. Для этого один раз скачивается языковая модель: $mb МБ, лучше по Wi-Fi. Это бесплатно. Она может что-то пропустить или понять неверно.';
+  }
+
+  @override
+  String get notesDeleteTitle => 'Удалить языковую модель?';
+
+  @override
+  String get notesDeleteText =>
+      'Для новых звонков заметок не будет. Уже готовые заметки останутся.';
+
+  @override
+  String notesOlder(int n) {
+    return 'Расшифровок без заметок: $n';
+  }
+
+  @override
+  String get notesOlderD =>
+      'Телефон сильно нагружается и нагревается. Лучше делать это на зарядке.';
+
+  @override
+  String get notesDo => 'Сделать заметки';
+
+  @override
+  String notesWaiting(int n) {
+    return 'Делаются заметки. Осталось звонков: $n';
+  }
+
+  @override
+  String get notesWorking => 'Делаются заметки…';
+
+  @override
+  String get notesTitle => 'Заметки';
+
+  @override
+  String get notesFacts => 'Факты';
+
+  @override
+  String get notesTodo => 'Сделать';
+
+  @override
+  String get notesOpen => 'Осталось без ответа';
+
+  @override
+  String get notesNote =>
+      'Сделано на этом телефоне языковой моделью. Всё важное проверяйте по записи.';
+
+  @override
+  String get notesNone => 'В этом звонке сказано слишком мало для заметок.';
+
+  @override
+  String get notesFailed => 'Не удалось сделать заметки об этом звонке.';
+
+  @override
+  String get notesSetUp => 'Настроить заметки';
+
+  @override
+  String get notesOffer =>
+      'По этой расшифровке можно записать тему, факты и дела.';
+
+  @override
+  String get notesCopy => 'Скопировать заметки';
+
+  @override
+  String get notesCopied => 'Заметки скопированы';
 
   @override
   String get searchHintText => 'Имя, номер или слова из звонка';

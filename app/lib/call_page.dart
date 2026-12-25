@@ -26,11 +26,12 @@ class CallPage extends StatefulWidget {
 
 class _CallPageState extends State<CallPage> {
   Transcript? transcript;
+  Notes? notes;
   bool loaded = false;
 
   /// The user asked for this call's transcript on this page.
-  bool asked = false;
-  bool? _had;
+  bool asked = false, askedNotes = false;
+  bool? _had, _hadNotes;
 
   Recording get r => widget.recording;
 
@@ -47,24 +48,29 @@ class _CallPageState extends State<CallPage> {
     super.dispose();
   }
 
-  /// The transcript is read again when the phone has just written it.
+  /// The transcript and the notes are read again when the phone has just written them.
   void onModel() {
     final has = widget.model.texts.containsKey(r.key);
-    if (has != _had) load();
+    if (has != _had || widget.model.topics.containsKey(r.key) != _hadNotes) load();
     if (mounted) setState(() {});
   }
 
   Future<void> load() async {
     _had = widget.model.texts.containsKey(r.key);
+    _hadNotes = widget.model.topics.containsKey(r.key);
     Transcript? t;
+    Notes? n;
     try {
       t = await Api.transcript(r.key);
+      n = await Api.notes(r.key);
     } catch (_) {}
     if (!mounted) return;
     setState(() {
       transcript = t;
+      notes = n;
       loaded = true;
       if (t != null) asked = false;
+      if (n != null) askedNotes = false;
     });
   }
 
@@ -77,16 +83,153 @@ class _CallPageState extends State<CallPage> {
     await widget.model.refresh();
   }
 
-  Future<void> copy() async {
-    await Clipboard.setData(ClipboardData(text: transcript!.text));
+  Future<void> askNotes() async {
+    setState(() {
+      askedNotes = true;
+      notes = null;
+    });
+    await Api.notesDo(r.key);
+    await widget.model.refresh();
+  }
+
+  Future<void> copyNotes(L l) {
+    final n = notes!;
+    String part(String title, List<String> lines) => '\n\n$title\n${lines.map((e) => '- $e').join('\n')}';
+    return copy(
+      '${n.topic}\n${n.summary}'
+      '${n.facts.isEmpty ? '' : part(l.notesFacts, n.facts)}'
+      '${n.todo.isEmpty ? '' : part(l.notesTodo, n.todo)}'
+      '${n.open.isEmpty ? '' : part(l.notesOpen, n.open)}',
+      l.notesCopied,
+    );
+  }
+
+  Future<void> copy(String text, String said) async {
+    await Clipboard.setData(ClipboardData(text: text));
     // Android 13 and newer confirm a copy with their own panel.
     if (!mounted || (widget.model.health?.sdk ?? 0) >= 33) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.of(context).textCopied), duration: const Duration(seconds: 2)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(said), duration: const Duration(seconds: 2)));
   }
 
   void jump(TextLine line) {
     widget.player.seek(line.at);
     widget.player.play();
+  }
+
+  /// The notes of the call, or the way to them. Null on a phone that cannot write any.
+  Widget? notesPart(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l = L.of(context);
+    final tone = Look.of(context).tone(r);
+    final h = widget.model.health;
+    final n = notes;
+    final soft = tt.bodySmall?.copyWith(color: scheme.onSurface.withValues(alpha: 0.74));
+
+    Widget part(String title, IconData icon, List<String> lines) => Padding(
+      padding: const EdgeInsets.only(top: 14, right: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: tt.titleSmall?.copyWith(color: tone.strong)),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(icon, size: 18, color: tone.strong),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(line, style: tt.bodyLarge)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+
+    final List<Widget> inside;
+    if (n != null && n.topic.isNotEmpty) {
+      inside = [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(n.topic, style: tt.titleMedium),
+              ),
+            ),
+            IconButton(tooltip: l.notesCopy, icon: const Icon(Icons.copy_rounded), onPressed: () => copyNotes(l)),
+          ],
+        ),
+        if (n.summary.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2, right: 12),
+            child: Text(n.summary, style: tt.bodyMedium),
+          ),
+        if (n.facts.isNotEmpty) part(l.notesFacts, Icons.push_pin_outlined, n.facts),
+        if (n.todo.isNotEmpty) part(l.notesTodo, Icons.arrow_forward_rounded, n.todo),
+        if (n.open.isNotEmpty) part(l.notesOpen, Icons.help_outline_rounded, n.open),
+        Padding(
+          padding: const EdgeInsets.only(top: 14, right: 12),
+          child: Text(l.notesNote, style: soft),
+        ),
+      ];
+    } else {
+      final String words;
+      Widget? action;
+      if (h?.notesCurrent == r.key) {
+        words = l.notesWorking;
+        action = ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: LinearProgressIndicator(minHeight: 4, color: tone.strong, backgroundColor: tone.strong.withValues(alpha: 0.25)),
+        );
+      } else if (askedNotes) {
+        words = l.textQueued;
+      } else if (n != null && !n.failed) {
+        words = l.notesNone;
+      } else if (h == null || h.notes.isEmpty || h.notes['unsupported'] == true) {
+        return null;
+      } else if (!h.notesReady) {
+        words = l.notesOffer;
+        action = OutlinedButton(
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsPage(model: widget.model))),
+          child: Text(l.notesSetUp),
+        );
+      } else {
+        words = n == null ? l.notesOffer : l.notesFailed;
+        action = FilledButton(onPressed: askNotes, child: Text(n == null ? l.notesDo : l.textRetry));
+      }
+      inside = [
+        Padding(
+          padding: const EdgeInsets.only(top: 14, right: 12),
+          child: Semantics(liveRegion: true, child: Text(words, style: tt.bodyMedium)),
+        ),
+        if (action != null) Padding(padding: const EdgeInsets.only(top: 10, right: 12), child: action),
+      ];
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 6),
+          child: Text(l.notesTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+        ),
+        // In the light tint of the call: written about it, not said in it.
+        Material(
+          color: tone.tint,
+          borderRadius: BorderRadius.circular(rowRadius),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 2, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: inside),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -116,8 +259,22 @@ class _CallPageState extends State<CallPage> {
           if (now >= 0 && pos > t.lines[now].at + t.lines[now].length + const Duration(seconds: 2)) now = -1;
           return ListView.builder(
             padding: EdgeInsets.fromLTRB(12, 4, 12, 24 + MediaQuery.paddingOf(context).bottom),
-            itemCount: t.lines.length + 1,
-            itemBuilder: (context, i) {
+            itemCount: t.lines.length + 2,
+            itemBuilder: (context, index) {
+              // First what the call comes down to, then the call word for word.
+              if (index == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ?notesPart(context),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 12, 8, 6),
+                      child: Text(l.textTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                    ),
+                  ],
+                );
+              }
+              final i = index - 1;
               if (i == t.lines.length) {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
@@ -246,7 +403,7 @@ class _CallPageState extends State<CallPage> {
                           ),
                           const Spacer(),
                           if (t != null && t.lines.isNotEmpty)
-                            IconButton(tooltip: l.textCopy, color: look.on, icon: const Icon(Icons.copy_rounded), onPressed: copy),
+                            IconButton(tooltip: l.textCopy, color: look.on, icon: const Icon(Icons.copy_rounded), onPressed: () => copy(t.text, l.textCopied)),
                           IconButton(
                             tooltip: l.menuShare,
                             color: look.on,
@@ -261,13 +418,15 @@ class _CallPageState extends State<CallPage> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(l.textTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+            // Over a transcript this heading scrolls with it, under the notes.
+            if (t == null || t.lines.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(l.textTitle, style: tt.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ),
               ),
-            ),
             Expanded(child: PageBody(child: body)),
           ],
         ),
@@ -288,6 +447,16 @@ String plain(String s) {
     out.write(i < 0 ? ch : to[i]);
   }
   return out.toString();
+}
+
+/// The calls whose topic holds every word of [query].
+Set<String> topicsWith(Map<String, String> topics, String query) {
+  final words = plain(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return const {};
+  return {
+    for (final e in topics.entries)
+      if (words.every(plain(e.value).contains)) e.key,
+  };
 }
 
 /// The words of [query] marked in [text], for a line found by the search.

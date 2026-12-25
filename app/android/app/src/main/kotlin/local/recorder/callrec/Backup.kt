@@ -20,6 +20,7 @@ object Backup {
     private const val RECORDINGS = "recordings/"
     private const val META = "meta/"
     private const val TEXTS = "transcripts/"
+    private const val NOTES = "notes/"
     private val keyRe = Regex("""^\d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.\d{2}$""")
     private val fileRe = Regex("""^(\d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.\d{2})[^/\\]*\.(m4a|aac)$""")
     private const val SMALL = 8 * 1024 * 1024
@@ -33,9 +34,9 @@ object Backup {
 
     /**
      * [meta] is what is known about each call, as stored, by key. [texts] are the transcript
-     * files, named `<key>.json`. [progress] is called after each recording with how many are done.
+     * files, named `<key>.json`, and [notes] the notes of the calls, named the same. [progress] is called after each recording with how many are done.
      */
-    fun write(out: OutputStream, recordings: List<File>, meta: Map<String, String>, texts: List<File>, progress: (Int) -> Unit = {}) {
+    fun write(out: OutputStream, recordings: List<File>, meta: Map<String, String>, texts: List<File>, notes: List<File> = emptyList(), progress: (Int) -> Unit = {}) {
         ZipOutputStream(out.buffered(1 shl 16)).use { zip ->
             zip.putNextEntry(ZipEntry(MARK))
             zip.write("Call Recorder backup, format 1\n".toByteArray())
@@ -46,9 +47,9 @@ object Backup {
                 zip.write(value.toByteArray())
                 zip.closeEntry()
             }
-            for (f in texts) {
+            for ((folder, f) in texts.map { TEXTS to it } + notes.map { NOTES to it }) {
                 if (!keyRe.matches(f.name.removeSuffix(".json")) || !f.isFile) continue
-                zip.putNextEntry(ZipEntry(TEXTS + f.name))
+                zip.putNextEntry(ZipEntry(folder + f.name))
                 f.inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
             }
@@ -68,12 +69,12 @@ object Backup {
 
     /**
      * Adds to [dir] every recording of the backup whose call is not there yet, and to [textDir]
-     * the transcripts that are missing. [putMeta] is called for calls nothing is known about yet.
+     * the transcripts that are missing, to [notesDir] the notes. [putMeta] is called for calls nothing is known about yet.
      * A file that is not one of this app's backups is refused before anything is written.
      */
     fun read(
         input: InputStream, dir: File, textDir: File,
-        hasMeta: (String) -> Boolean, putMeta: (String, String) -> Unit, progress: (Int) -> Unit = {},
+        hasMeta: (String) -> Boolean, putMeta: (String, String) -> Unit, notesDir: File? = null, progress: (Int) -> Unit = {},
     ): Result {
         val r = Result()
         val have = (dir.list() ?: emptyArray()).mapNotNull { keyOf(it) }.toMutableSet()
@@ -113,11 +114,12 @@ object Backup {
                         val key = name.substring(META.length).removeSuffix(".json")
                         if (keyRe.matches(key) && !hasMeta(key)) putMeta(key, small(zip))
                     }
-                    name.startsWith(TEXTS) -> {
-                        val file = name.substring(TEXTS.length)
-                        val target = File(textDir, file)
+                    name.startsWith(TEXTS) || name.startsWith(NOTES) -> {
+                        val file = name.substringAfter('/')
+                        val to = (if (name.startsWith(TEXTS)) textDir else notesDir) ?: continue
+                        val target = File(to, file)
                         if (keyRe.matches(file.removeSuffix(".json")) && file.endsWith(".json") && !target.exists()) {
-                            textDir.mkdirs()
+                            to.mkdirs()
                             target.writeText(small(zip))
                         }
                     }
@@ -160,7 +162,7 @@ object BackupJob {
         val texts = (textDir.listFiles() ?: emptyArray()).toList()
         try {
             val out = c.contentResolver.openOutputStream(to, "wt") ?: throw java.io.IOException("cannot open the file")
-            Backup.write(out, files, known, texts) { done = it }
+            Backup.write(out, files, known, texts, (Notes.dir.listFiles() ?: emptyArray()).toList()) { done = it }
         } catch (t: Throwable) {
             // Half a backup is worse than none: it looks like one.
             try { android.provider.DocumentsContract.deleteDocument(c.contentResolver, to) } catch (_: Throwable) { }
@@ -173,7 +175,7 @@ object BackupJob {
     fun restore(c: Context, from: Uri) = run(c, "restore") {
         val input = c.contentResolver.openInputStream(from) ?: throw java.io.IOException("cannot open the file")
         val sp = meta(c)
-        val r = Backup.read(input, File(Prefs.DIR), textDir, { sp.contains(it) }, { k, v -> sp.edit().putString(k, v).apply() }) { done = it }
+        val r = Backup.read(input, File(Prefs.DIR), textDir, { sp.contains(it) }, { k, v -> sp.edit().putString(k, v).apply() }, Notes.dir) { done = it }
         JSONObject().put("added", r.added).put("skipped", r.skipped)
     }
 

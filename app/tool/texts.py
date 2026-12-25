@@ -190,7 +190,7 @@ T = {
         'The names of these settings can differ a little from phone to phone.',
         'На разных телефонах названия этих настроек могут немного отличаться.',
         'Nazivi ovih podešavanja mogu se malo razlikovati od telefona do telefona.'),
-    'stepOf': ('Step {n} of 8', 'Шаг {n} из 8', 'Korak {n} od 8'),
+    'stepOf': ('Step {n} of 9', 'Шаг {n} из 9', 'Korak {n} od 9'),
 
     's1Title': ('Turn on Developer options', 'Включите раздел «Для разработчиков»', 'Uključite opcije za programere'),
     's1a': (
@@ -442,6 +442,34 @@ T = {
         'Optional: the text of your calls, written on this phone.',
         'По желанию: текст ваших звонков, созданный на этом телефоне.',
         'Po želji: tekst vaših poziva, napisan na ovom telefonu.'),
+    's9Title': ('Notes of calls (optional)', 'Заметки о звонках (по желанию)', 'Beleške o pozivima (po želji)'),
+    's9Text': (
+        'Call Recorder can also read each transcript and write short notes: what the call was about, the facts '
+        'worth keeping, what has to be done, and questions that were left open.',
+        'Call Recorder может также прочитать каждую расшифровку и сделать короткие заметки: о чём был звонок, '
+        'что важно запомнить, что нужно сделать и какие вопросы остались без ответа.',
+        'Call Recorder može i da pročita svaki transkript i napiše kratke beleške: o čemu je bio poziv, šta vredi '
+        'zapamtiti, šta treba uraditi i koja pitanja su ostala bez odgovora.'),
+    's9What': (
+        'For this the app needs a second model, a language model: one download of {mb} MB, best over Wi-Fi.',
+        'Для этого приложению нужна вторая модель, языковая: одна загрузка, {mb} МБ, лучше по Wi-Fi.',
+        'Za to je aplikaciji potreban drugi model, jezički: jedno preuzimanje, {mb} MB, najbolje preko Wi-Fi mreže.'),
+    's9Mistakes': (
+        'It can miss things or get them wrong. For anything important, listen to the recording. The phone gets warm while it works.',
+        'Она может что-то пропустить или понять неверно. Всё важное проверяйте по записи. Во время работы телефон нагревается.',
+        'Može nešto da propusti ili pogrešno razume. Sve što je važno proverite na snimku. Telefon se greje dok radi.'),
+    's9Done': (
+        'Notes are on. They appear after the transcript of a call.',
+        'Заметки включены. Они появляются после расшифровки звонка.',
+        'Beleške su uključene. Pojavljuju se posle transkripta poziva.'),
+    's9Skipped': (
+        'Not downloaded. You can do it any time in Settings → Notes.',
+        'Не скачано. Это можно сделать в любое время: Настройки → Заметки.',
+        'Nije preuzeto. To možete uraditi bilo kada: Podešavanja → Beleške.'),
+    's9Waits': (
+        'Optional: topic, facts and to-dos of each call. Needs transcripts.',
+        'По желанию: тема, факты и дела из каждого звонка. Нужны расшифровки.',
+        'Po želji: tema, činjenice i obaveze iz svakog poziva. Potrebni su transkripti.'),
 
     # ---- Settings ----
     'recordCalls': ('Record calls', 'Записывать звонки', 'Snimaj pozive'),
@@ -526,9 +554,9 @@ T = {
     # ---- backup ----
     'backupAll': ('Back up everything', 'Сохранить копию всего', 'Napravi rezervnu kopiju'),
     'backupAllD': (
-        'All recordings, transcripts and stars in one file.',
-        'Все записи, расшифровки и отметки в одном файле.',
-        'Svi snimci, transkripti i zvezdice u jednom fajlu.'),
+        'All recordings, transcripts, notes and stars in one file.',
+        'Все записи, расшифровки, заметки и отметки в одном файле.',
+        'Svi snimci, transkripti, beleške i zvezdice u jednom fajlu.'),
     'backupLast': ('Last backup: {date}.', 'Последняя копия: {date}.', 'Poslednja kopija: {date}.'),
     'backupNever': ('No backup has been made yet.', 'Копия ещё не делалась.', 'Kopija još nije napravljena.'),
     'backupRunning': ('Saving the backup… {done} of {total}', 'Сохранение копии… {done} из {total}', 'Čuvanje kopije… {done} od {total}'),
@@ -618,6 +646,63 @@ T = {
     'textSetUp': ('Set up transcripts', 'Настроить расшифровки', 'Podesi transkripte'),
     'textCopy': ('Copy the transcript', 'Скопировать расшифровку', 'Kopiraj transkript'),
     'textCopied': ('Transcript copied', 'Расшифровка скопирована', 'Transkript je kopiran'),
+    'secNotes': ('Notes', 'Заметки', 'Beleške'),
+    'notesOn': ('Write notes of calls', 'Делать заметки о звонках', 'Piši beleške o pozivima'),
+    'notesOnD': (
+        'Topic, facts, to-dos and open questions, on this phone, after each transcript',
+        'Тема, факты, дела и открытые вопросы, на этом телефоне, после каждой расшифровки',
+        'Tema, činjenice, obaveze i otvorena pitanja, na ovom telefonu, posle svakog transkripta'),
+    'notesModel': ('Language model', 'Языковая модель', 'Jezički model'),
+    'notesNeedText': (
+        'Notes are written from transcripts. For new calls, turn on “Transcribe calls” too.',
+        'Заметки делаются по расшифровкам. Для новых звонков включите и «Расшифровывать звонки».',
+        'Beleške se pišu iz transkripata. Za nove pozive uključite i „Transkribuj pozive“.'),
+    'notesUnsupported': (
+        'This phone cannot run the language model. It needs at least 6 GB of memory.',
+        'Этот телефон не может запустить языковую модель. Ей нужно не меньше 6 ГБ памяти.',
+        'Ovaj telefon ne može da pokrene jezički model. Potrebno mu je najmanje 6 GB memorije.'),
+    'notesFailedSpace': (
+        'Not enough free space. The language model takes 2.5 GB.',
+        'Не хватает свободного места. Языковая модель занимает 2,5 ГБ.',
+        'Nema dovoljno slobodnog prostora. Jezički model zauzima 2,5 GB.'),
+    'notesAskTitle': ('Download the language model?', 'Скачать языковую модель?', 'Preuzeti jezički model?'),
+    'notesAskText': (
+        'Notes are written on this phone, and nothing is sent anywhere. For that a language model is downloaded once: '
+        '{mb} MB, best over Wi-Fi. It is free. It can miss things or get them wrong.',
+        'Заметки делаются на этом телефоне, и ничего никуда не отправляется. Для этого один раз скачивается языковая '
+        'модель: {mb} МБ, лучше по Wi-Fi. Это бесплатно. Она может что-то пропустить или понять неверно.',
+        'Beleške se pišu na ovom telefonu i ništa se nikuda ne šalje. Za to se jednom preuzima jezički model: {mb} MB, '
+        'najbolje preko Wi-Fi mreže. Besplatno je. Može nešto da propusti ili pogrešno razume.'),
+    'notesDeleteTitle': ('Delete the language model?', 'Удалить языковую модель?', 'Izbrisati jezički model?'),
+    'notesDeleteText': (
+        'New calls will get no notes. The notes you already have stay.',
+        'Для новых звонков заметок не будет. Уже готовые заметки останутся.',
+        'Novi pozivi neće dobiti beleške. Beleške koje već imate ostaju.'),
+    'notesOlder': ('Transcripts without notes: {n}', 'Расшифровок без заметок: {n}', 'Transkripata bez beležaka: {n}'),
+    'notesOlderD': (
+        'The phone works hard and gets warm. Best done while it is charging.',
+        'Телефон сильно нагружается и нагревается. Лучше делать это на зарядке.',
+        'Telefon radi punom snagom i greje se. Najbolje je dok se puni.'),
+    'notesDo': ('Write notes', 'Сделать заметки', 'Napiši beleške'),
+    'notesWaiting': ('Writing notes. Calls left: {n}', 'Делаются заметки. Осталось звонков: {n}', 'Pišu se beleške. Preostalo poziva: {n}'),
+    'notesWorking': ('Writing notes…', 'Делаются заметки…', 'Pišu se beleške…'),
+    'notesTitle': ('Notes', 'Заметки', 'Beleške'),
+    'notesFacts': ('Facts', 'Факты', 'Činjenice'),
+    'notesTodo': ('To do', 'Сделать', 'Uraditi'),
+    'notesOpen': ('Left open', 'Осталось без ответа', 'Ostalo bez odgovora'),
+    'notesNote': (
+        'Written on this phone by a language model. Check anything important in the recording.',
+        'Сделано на этом телефоне языковой моделью. Всё важное проверяйте по записи.',
+        'Napisao je jezički model na ovom telefonu. Sve što je važno proverite na snimku.'),
+    'notesNone': ('Too little was said in this call for notes.', 'В этом звонке сказано слишком мало для заметок.', 'U ovom pozivu je rečeno premalo za beleške.'),
+    'notesFailed': ('The notes of this call could not be written.', 'Не удалось сделать заметки об этом звонке.', 'Beleške o ovom pozivu nisu mogle da se napišu.'),
+    'notesSetUp': ('Set up notes', 'Настроить заметки', 'Podesi beleške'),
+    'notesOffer': (
+        'Topic, facts and to-dos can be written from this transcript.',
+        'По этой расшифровке можно записать тему, факты и дела.',
+        'Iz ovog transkripta mogu da se napišu tema, činjenice i obaveze.'),
+    'notesCopy': ('Copy the notes', 'Скопировать заметки', 'Kopiraj beleške'),
+    'notesCopied': ('Notes copied', 'Заметки скопированы', 'Beleške su kopirane'),
     'searchHintText': ('Name, number or words from a call', 'Имя, номер или слова из звонка', 'Ime, broj ili reči iz poziva'),
     'backupFileName': ('Call Recorder backup {date}', 'Call Recorder копия {date}', 'Call Recorder kopija {date}'),
     'internalStorage': ('Internal storage', 'Внутренняя память', 'Interna memorija'),
@@ -712,6 +797,10 @@ META = {
     'speechMissing': {'placeholders': {'mb': {'type': 'int'}}},
     'speechAskText': {'placeholders': {'mb': {'type': 'int'}}},
     'speechDownloading': {'placeholders': {'done': {'type': 'int'}, 'total': {'type': 'int'}}},
+    's9What': {'placeholders': {'mb': {'type': 'int'}}},
+    'notesAskText': {'placeholders': {'mb': {'type': 'int'}}},
+    'notesOlder': {'placeholders': {'n': {'type': 'int'}}},
+    'notesWaiting': {'placeholders': {'n': {'type': 'int'}}},
     'textOlder': {'placeholders': {'n': {'type': 'int'}}},
     'textWaiting': {'placeholders': {'n': {'type': 'int'}}},
     'textWorking': {'placeholders': {'percent': {'type': 'int'}}},

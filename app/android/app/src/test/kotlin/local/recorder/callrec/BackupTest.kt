@@ -25,9 +25,11 @@ class BackupTest {
         File(phone, "notes.txt").writeText("not a recording")
         val texts = File(phone, ".transcripts").apply { mkdirs() }
         File(texts, "$a.json").writeText("""{"lines":[]}""")
+        val notes = File(phone, ".notes").apply { mkdirs() }
+        File(notes, "$a.json").writeText("""{"topic":"Invoice"}""")
         val out = ByteArrayOutputStream()
         var last = 0
-        Backup.write(out, phone.listFiles()!!.filter { it.isFile }, mapOf(a to """{"star":true,"name":"Anna Weber"}""", "junk" to "{}"), texts.listFiles()!!.toList()) { last = it }
+        Backup.write(out, phone.listFiles()!!.filter { it.isFile }, mapOf(a to """{"star":true,"name":"Anna Weber"}""", "junk" to "{}"), texts.listFiles()!!.toList(), notes.listFiles()!!.toList()) { last = it }
         assertEquals(3, last)
         return out.toByteArray()
     }
@@ -36,7 +38,7 @@ class BackupTest {
         val phone = dir()
         val texts = File(phone, ".transcripts")
         val meta = HashMap<String, String>()
-        val r = Backup.read(ByteArrayInputStream(backup()), phone, texts, { it in meta }, { k, v -> meta[k] = v })
+        val r = Backup.read(ByteArrayInputStream(backup()), phone, texts, { it in meta }, { k, v -> meta[k] = v }, File(phone, ".notes"))
         assertEquals(2, r.added)
         assertEquals(0, r.skipped)
         assertEquals(70000, File(phone, "$a Anna Weber.m4a").length())
@@ -46,6 +48,7 @@ class BackupTest {
         assertEquals("""{"star":true,"name":"Anna Weber"}""", meta[a])
         assertEquals(1, meta.size)
         assertEquals("""{"lines":[]}""", File(texts, "$a.json").readText())
+        assertEquals("""{"topic":"Invoice"}""", File(phone, ".notes/$a.json").readText())
         assertTrue(phone.list()!!.none { it.endsWith(".part") })
     }
 

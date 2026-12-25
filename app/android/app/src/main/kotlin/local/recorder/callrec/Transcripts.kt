@@ -47,6 +47,7 @@ object Transcripts {
     private fun file(key: String) = File(dir, "$key.json")
     private fun cfg(c: Context) = Prefs.sp(c)
     fun enabled(c: Context) = cfg(c).getBoolean("text", false)
+    val busy get() = worker != null
 
     @Volatile private var worker: Thread? = null
     @Volatile private var current = ""
@@ -91,6 +92,8 @@ object Transcripts {
         synchronized(wanted) {
             if (key.isNotEmpty()) {
                 file(key).delete(); wanted += key
+                // They were written out of the old text.
+                Notes.forget(key)
             } else {
                 wanted += recordings().keys.filter { !file(it).isFile }
             }
@@ -138,14 +141,17 @@ object Transcripts {
         // Nothing to look for on a phone where transcripts were never set up.
         if (!SpeechModel.ready(app)) return
         if (next(app, peek = true) == null) return
+        // Two models at once are too much for a phone. The transcript goes first: the notes need it.
+        if (Notes.busy) { Notes.pause(); return }
         synchronized(this) {
             if (worker != null) return
             worker = Thread({
                 Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
-                try { work(app) } catch (t: Throwable) { Log.w(TAG, "work", t) }
+                try { Awake.during(app, "text") { work(app) } } catch (t: Throwable) { Log.w(TAG, "work", t) }
                 current = ""; progress = 0f; size = 0
                 batch.reset()
                 worker = null
+                Notes.kick(app, now = true)
             }, "callrec-text").also { it.start() }
         }
     }
@@ -156,7 +162,9 @@ object Transcripts {
     private fun next(c: Context, peek: Boolean = false): Pair<String, File>? {
         val all = recordings()
         // Transcripts of calls that are gone.
-        if (!peek) for (f in dir.listFiles() ?: emptyArray()) if (f.name.removeSuffix(".json") !in all && f.name.endsWith(".json")) f.delete()
+        if (!peek) for (f in dir.listFiles() ?: emptyArray()) if (f.name.removeSuffix(".json") !in all && f.name.endsWith(".json")) {
+            f.delete(); Notes.forget(f.name.removeSuffix(".json"))
+        }
         val asked = synchronized(wanted) { wanted.retainAll(all.keys); wanted.toList() }
         val since = cfg(c).getLong("textSince", Long.MAX_VALUE)
         val fresh = if (enabled(c)) all.keys.filter { !file(it).isFile && startOf(it) >= since && it !in asked } else emptyList()
@@ -254,7 +262,7 @@ object Transcripts {
     }
 
     private fun save(key: String, lines: List<Line>?) {
-        val o = JSONObject().put("v", 1).put("model", SpeechModel.NAME)
+        val o = JSONObject().put("v", 1).put("model", SpeechModel.id)
         if (lines == null) {
             o.put("failed", true)
         } else {

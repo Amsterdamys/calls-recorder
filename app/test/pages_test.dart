@@ -289,7 +289,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
-    expect(find.text('Step 1 of 8'), findsOneWidget);
+    expect(find.text('Step 1 of 9'), findsOneWidget);
     await close(t, model);
   });
 
@@ -492,13 +492,16 @@ void main() {
   }
 
   /// What the Android side answers once some calls have transcripts.
-  Future<void> answer(WidgetTester t, Map<String, dynamic> Function() raw, {Map<String, String> texts = const {}, List<MethodCall>? sent}) async {
+  Future<void> answer(WidgetTester t, Map<String, dynamic> Function() raw,
+      {Map<String, String> texts = const {}, Map<String, dynamic> notes = const {}, List<MethodCall>? sent}) async {
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('callrec'), (call) async {
       sent?.add(call);
       return switch (call.method) {
         'state' => jsonEncode(raw()),
         'recordings' => jsonEncode(recordings),
         'texts' => jsonEncode(texts),
+        'topics' => jsonEncode({for (final e in notes.entries) e.key: (e.value as Map)['topic'] ?? ''}),
+        'notes' => switch (notes[(call.arguments as Map)['key']]) { null => null, final n => jsonEncode(n) },
         'transcript' => switch (texts[(call.arguments as Map)['key']]) {
           'ok' => jsonEncode({
             'v': 1,
@@ -521,6 +524,17 @@ void main() {
       };
     });
   }
+
+  /// The part about the notes and the language model.
+  Map<String, dynamic> notesState(String model, {String current = '', double overall = 0, int waiting = 0, int missing = 0, String why = '', bool? on, bool unsupported = false}) => {
+        'enabled': on ?? model == 'ready',
+        'unsupported': unsupported,
+        'current': current,
+        'overall': overall,
+        'waiting': waiting,
+        'missing': missing,
+        'model': {'state': model, 'name': 'Google Gemma 4 E2B', 'why': why, 'done': 288 * 1048576, 'total': 2481831936},
+      };
 
   Map<String, dynamic> withText(String lang, {String model = 'ready', String current = '', double progress = 0, double overall = 0, int waiting = 0, int missing = 0, String why = '', bool on = true}) =>
       state(paired: true, up: true, lang: lang)
@@ -670,6 +684,118 @@ void main() {
     await close(t, model);
   });
 
+  const garage = {
+    'topic': 'Car repair at the garage',
+    'summary': 'The garage found a leak and gave a price.',
+    'facts': ['Leak in the cooling system', 'About 180 euros'],
+    'todo': ['Pick the car up on Thursday'],
+    'open': ['Does the timing belt need changing?'],
+  };
+
+  for (final lang in languages.keys) {
+    final l = lookupL(localeFor(lang));
+
+    Future<AppModel> call(WidgetTester t, Map<String, dynamic> notesPart, {Map<String, dynamic> notes = const {}, List<MethodCall>? sent}) async {
+      final raw = withText(lang)..['notes'] = notesPart;
+      final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), recording: Recording(recordings.first)), scale: 1.3, width: 320);
+      await answer(t, () => raw, texts: {'a': 'ok'}, notes: notes, sent: sent);
+      await model.refresh();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      return model;
+    }
+
+    testWidgets('$lang: the page of a call shows its notes above the transcript', (t) async {
+      final model = await call(t, notesState('ready'), notes: {'a': garage});
+      for (final text in ['Car repair at the garage', 'About 180 euros', 'Pick the car up on Thursday', 'Does the timing belt need changing?', l.notesFacts, l.notesTodo, l.notesOpen, l.notesNote]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(t.getTopLeft(find.text(l.notesNote)).dy, lessThan(t.getTopLeft(find.text(l.textTitle)).dy));
+      expect(find.text('Sure, go ahead.'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: without notes the page offers them, says when they are being written, and is silent on a phone that cannot', (t) async {
+      final sent = <MethodCall>[];
+      var model = await call(t, notesState('ready'), sent: sent);
+      await t.tap(find.widgetWithText(FilledButton, l.notesDo));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(sent.singleWhere((c) => c.method == 'notesDo').arguments, {'key': 'a'});
+      expect(find.text(l.textQueued), findsOneWidget);
+      await close(t, model);
+      model = await call(t, notesState('ready', current: 'a'));
+      expect(find.text(l.notesWorking), findsOneWidget);
+      await close(t, model);
+      model = await call(t, notesState('missing'));
+      expect(find.text(l.notesSetUp), findsOneWidget);
+      await close(t, model);
+      model = await call(t, notesState('ready'), notes: {'a': {'failed': true}});
+      expect(find.text(l.notesFailed), findsOneWidget);
+      expect(find.text(l.textRetry), findsOneWidget);
+      await close(t, model);
+      model = await call(t, notesState('ready'), notes: {'a': <String, dynamic>{}});
+      expect(find.text(l.notesNone), findsOneWidget);
+      await close(t, model);
+      model = await call(t, notesState('missing', unsupported: true));
+      expect(find.text(l.notesTitle), findsNothing);
+      expect(find.text('Sure, go ahead.'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: Settings names the language model in every state', (t) async {
+      for (final (part, text) in [
+        (notesState('missing'), l.speechMissing(2367)),
+        (notesState('downloading'), l.speechDownloading(288, 2367)),
+        (notesState('failed', why: 'space'), l.notesFailedSpace),
+        (notesState('missing', unsupported: true), l.notesUnsupported),
+        (notesState('ready', missing: 8), l.notesOlder(8)),
+        (notesState('ready', current: 'a', waiting: 5, overall: 0.4), l.notesWaiting(5)),
+      ]) {
+        final model = await show(t, lang, withText(lang)..['notes'] = part, (m) => SettingsPage(model: m), scale: 1.3, width: 320);
+        expect(find.text(text), findsOneWidget, reason: text);
+        expect(find.text('Google Gemma 4 E2B'), findsOneWidget, reason: text);
+        expect(t.takeException(), isNull);
+        await close(t, model);
+      }
+    });
+  }
+
+  testWidgets('the list shows what a call was about, and the search finds it', (t) async {
+    final raw = withText('en')..['notes'] = notesState('ready');
+    final model = await show(t, 'en', raw, (m) => HomePage(model: m), scale: 1.3, width: 320);
+    await answer(t, () => raw, texts: {'a': 'ok', 'b': 'ok'}, notes: {'b': garage});
+    await model.refresh();
+    await t.pump();
+    expect(find.text('Car repair at the garage'), findsOneWidget);
+    await t.tap(find.byTooltip('Search'));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.enterText(find.byType(TextField), 'garage repair');
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.text('Unknown number'), findsOneWidget);
+    expect(find.textContaining('Aleksandar'), findsNothing);
+    expect(t.takeException(), isNull);
+    await close(t, model);
+  });
+
+  testWidgets('turning notes on asks before the download, and only then starts it', (t) async {
+    final sent = <MethodCall>[];
+    final raw = withText('en')..['notes'] = notesState('missing');
+    final model = await show(t, 'en', raw, (m) => SettingsPage(model: m));
+    await answer(t, () => raw, sent: sent);
+    await t.tap(find.text('Write notes of calls'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Download the language model?'), findsOneWidget);
+    expect(sent.where((c) => c.method == 'notesStart' || c.method == 'setPref'), isEmpty);
+    await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Download')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(sent.where((c) => c.method == 'notesStart').length, 1);
+    expect(sent.singleWhere((c) => c.method == 'setPref').arguments, {'key': 'notes', 'value': true});
+    await close(t, model);
+  });
+
   testWidgets('turning transcripts on asks before the download, and only then starts it', (t) async {
     final sent = <MethodCall>[];
     final model = await show(t, 'en', withText('en', model: 'missing', on: false), (m) => SettingsPage(model: m));
@@ -686,9 +812,10 @@ void main() {
     await close(t, model);
   });
 
-  /// Recording works and the test call is behind: the two steps that are left.
-  Map<String, dynamic> after(String lang, {String maker = 'google', bool keepDone = false, bool keepSkipped = false, bool textSkipped = false, String model = 'missing'}) =>
+  /// Recording works and the test call is behind: the steps that are left.
+  Map<String, dynamic> after(String lang, {String maker = 'google', bool keepDone = false, bool keepSkipped = false, bool textSkipped = false, String model = 'missing', String notes = 'missing'}) =>
       state(paired: true, up: true, callOk: true, lang: lang, maker: maker, keepDone: keepDone, keepSkipped: keepSkipped, textSkipped: textSkipped)
+        ..['notes'] = notesState(notes)
         ..['text'] = {
           'enabled': model == 'ready',
           'unsupported': false,
@@ -743,12 +870,26 @@ void main() {
       await close(t, model);
     });
 
-    testWidgets('$lang: with both steps done or left for later the setup ends, and a step left for later can be opened again', (t) async {
-      final model = await show(t, lang, after(lang, keepSkipped: true, model: 'ready'), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
+    testWidgets('$lang: the notes step names the second model, says what it costs and what it is for', (t) async {
+      final model = await show(t, lang, after(lang, keepDone: true, model: 'ready'), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
+      expect(find.text(l.stepOf(9)), findsOneWidget);
+      for (final text in [l.s9Text, l.s9What(2367), l.s8Model('Google Gemma 4 E2B'), l.s8Free, l.s8Private, l.s8Optional, l.s9Mistakes]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.widgetWithText(FilledButton, l.s8Button(2367)), findsOneWidget);
+      expect(find.widgetWithText(TextButton, l.s8Skip), findsOneWidget);
+      expect(find.text(l.toRecordings), findsNothing);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: with all steps done or left for later the setup ends, and a step left for later can be opened again', (t) async {
+      final model = await show(t, lang, after(lang, keepSkipped: true, model: 'ready', notes: 'ready'), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
       expect(find.widgetWithText(FilledButton, l.toRecordings), findsOneWidget);
       expect(find.text(l.setupLater), findsNothing);
       expect(find.text(l.s7Skipped), findsOneWidget);
       expect(find.text(l.s8Done), findsOneWidget);
+      expect(find.text(l.s9Done), findsOneWidget);
       expect(find.widgetWithText(TextButton, l.stepReopen), findsOneWidget);
       expect(t.takeException(), isNull);
       await close(t, model);

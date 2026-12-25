@@ -14,6 +14,11 @@
 # The speech library: its native code reads and fills these classes by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 
+# The language model library: the same.
+-keep class com.google.ai.edge.litertlm.** { *; }
+-keep class com.google.ai.edge.litert.** { *; }
+-dontwarn com.google.ai.edge.**
+
 # Optional parts of the cryptography libraries that Android does not have.
 -dontwarn javax.naming.**
 -dontwarn org.bouncycastle.**

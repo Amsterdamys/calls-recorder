@@ -690,7 +690,7 @@ abstract class L {
   /// No description provided for @stepOf.
   ///
   /// In en, this message translates to:
-  /// **'Step {n} of 8'**
+  /// **'Step {n} of 9'**
   String stepOf(int n);
 
   /// No description provided for @s1Title.
@@ -1137,6 +1137,48 @@ abstract class L {
   /// **'Optional: the text of your calls, written on this phone.'**
   String get s8Waits;
 
+  /// No description provided for @s9Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes of calls (optional)'**
+  String get s9Title;
+
+  /// No description provided for @s9Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Recorder can also read each transcript and write short notes: what the call was about, the facts worth keeping, what has to be done, and questions that were left open.'**
+  String get s9Text;
+
+  /// No description provided for @s9What.
+  ///
+  /// In en, this message translates to:
+  /// **'For this the app needs a second model, a language model: one download of {mb} MB, best over Wi-Fi.'**
+  String s9What(int mb);
+
+  /// No description provided for @s9Mistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'It can miss things or get them wrong. For anything important, listen to the recording. The phone gets warm while it works.'**
+  String get s9Mistakes;
+
+  /// No description provided for @s9Done.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes are on. They appear after the transcript of a call.'**
+  String get s9Done;
+
+  /// No description provided for @s9Skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded. You can do it any time in Settings → Notes.'**
+  String get s9Skipped;
+
+  /// No description provided for @s9Waits.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: topic, facts and to-dos of each call. Needs transcripts.'**
+  String get s9Waits;
+
   /// No description provided for @recordCalls.
   ///
   /// In en, this message translates to:
@@ -1314,7 +1356,7 @@ abstract class L {
   /// No description provided for @backupAllD.
   ///
   /// In en, this message translates to:
-  /// **'All recordings, transcripts and stars in one file.'**
+  /// **'All recordings, transcripts, notes and stars in one file.'**
   String get backupAllD;
 
   /// No description provided for @backupLast.
@@ -1580,6 +1622,168 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Transcript copied'**
   String get textCopied;
+
+  /// No description provided for @secNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get secNotes;
+
+  /// No description provided for @notesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Write notes of calls'**
+  String get notesOn;
+
+  /// No description provided for @notesOnD.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic, facts, to-dos and open questions, on this phone, after each transcript'**
+  String get notesOnD;
+
+  /// No description provided for @notesModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language model'**
+  String get notesModel;
+
+  /// No description provided for @notesNeedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes are written from transcripts. For new calls, turn on “Transcribe calls” too.'**
+  String get notesNeedText;
+
+  /// No description provided for @notesUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot run the language model. It needs at least 6 GB of memory.'**
+  String get notesUnsupported;
+
+  /// No description provided for @notesFailedSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space. The language model takes 2.5 GB.'**
+  String get notesFailedSpace;
+
+  /// No description provided for @notesAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the language model?'**
+  String get notesAskTitle;
+
+  /// No description provided for @notesAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes are written on this phone, and nothing is sent anywhere. For that a language model is downloaded once: {mb} MB, best over Wi-Fi. It is free. It can miss things or get them wrong.'**
+  String notesAskText(int mb);
+
+  /// No description provided for @notesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the language model?'**
+  String get notesDeleteTitle;
+
+  /// No description provided for @notesDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'New calls will get no notes. The notes you already have stay.'**
+  String get notesDeleteText;
+
+  /// No description provided for @notesOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts without notes: {n}'**
+  String notesOlder(int n);
+
+  /// No description provided for @notesOlderD.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone works hard and gets warm. Best done while it is charging.'**
+  String get notesOlderD;
+
+  /// No description provided for @notesDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Write notes'**
+  String get notesDo;
+
+  /// No description provided for @notesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing notes. Calls left: {n}'**
+  String notesWaiting(int n);
+
+  /// No description provided for @notesWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing notes…'**
+  String get notesWorking;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesTitle;
+
+  /// No description provided for @notesFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Facts'**
+  String get notesFacts;
+
+  /// No description provided for @notesTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get notesTodo;
+
+  /// No description provided for @notesOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Left open'**
+  String get notesOpen;
+
+  /// No description provided for @notesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Written on this phone by a language model. Check anything important in the recording.'**
+  String get notesNote;
+
+  /// No description provided for @notesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Too little was said in this call for notes.'**
+  String get notesNone;
+
+  /// No description provided for @notesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes of this call could not be written.'**
+  String get notesFailed;
+
+  /// No description provided for @notesSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up notes'**
+  String get notesSetUp;
+
+  /// No description provided for @notesOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic, facts and to-dos can be written from this transcript.'**
+  String get notesOffer;
+
+  /// No description provided for @notesCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the notes'**
+  String get notesCopy;
+
+  /// No description provided for @notesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes copied'**
+  String get notesCopied;
 
   /// No description provided for @searchHintText.
   ///

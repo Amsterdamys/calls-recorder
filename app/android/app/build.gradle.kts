@@ -79,5 +79,9 @@ dependencies {
     // GitHub release, cut down to the 64-bit ARM libraries (sha256 of the full file:
     // 1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc).
     implementation(files("libs/sherpa-onnx-2.0.4-arm64.aar"))
+    // Runs the language model that writes the notes of a call, on the phone itself (Apache-2.0).
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
     testImplementation("junit:junit:4.13.2")
+    // The real one: the Android library that unit tests see has it as an empty shell.
+    testImplementation("org.json:json:20240303")
 }

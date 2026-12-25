@@ -34,6 +34,29 @@ class Recording {
 
 enum Direction { all, incoming, outgoing }
 
+/// What the language model wrote about one call. Without a [topic] there was nothing to note;
+/// [failed] when it could not be done.
+class Notes {
+  const Notes({this.topic = '', this.summary = '', this.facts = const [], this.todo = const [], this.open = const [], this.failed = false});
+  final String topic, summary;
+  final List<String> facts, todo, open;
+  final bool failed;
+
+  static Notes? parse(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    final j = (jsonDecode(raw) as Map).cast<String, dynamic>();
+    List<String> list(String k) => [for (final e in (j[k] as List? ?? const [])) '$e'];
+    return Notes(
+      topic: j['topic'] as String? ?? '',
+      summary: j['summary'] as String? ?? '',
+      facts: list('facts'),
+      todo: list('todo'),
+      open: list('open'),
+      failed: j['failed'] == true,
+    );
+  }
+}
+
 /// One stretch of speech in a transcript: when it starts, how long it is, what was said.
 class TextLine {
   const TextLine(this.at, this.length, this.text);
@@ -83,7 +106,7 @@ enum StatusKind { ready, recording, starting, off, problem }
 
 /// The steps of the one-time setup, in the order they have to be done.
 /// Recording works from [keep] on: the two steps after the test call make it last and add transcripts.
-enum SetupStep { developer, wifi, debugging, pair, start, test, keep, text, done }
+enum SetupStep { developer, wifi, debugging, pair, start, test, keep, text, notes, done }
 
 /// The step the user has to do now. Earlier steps are done, later ones have to wait.
 /// [debuggingConfirmed] is the user's word that Wireless debugging is on, for a phone that
@@ -94,6 +117,7 @@ SetupStep setupStep(Health h, {bool debuggingConfirmed = false, bool tested = tr
     if (!tested) return SetupStep.test;
     if (!h.keepSettled) return SetupStep.keep;
     if (!h.textSettled) return SetupStep.text;
+    if (!h.notesSettled) return SetupStep.notes;
     return SetupStep.done;
   }
   // After pairing the app turns the switches on by itself, so they are no longer the user's job.
@@ -143,8 +167,12 @@ class Health {
   /// "not now", or this phone cannot run it.
   bool get textSettled => speechReady || prefs['textSkipped'] == true || text['unsupported'] == true;
 
-  /// How many of those two steps are still open, once recording works.
-  int setupLeft({required bool tested}) => helperUp && tested ? (keepSettled ? 0 : 1) + (textSettled ? 0 : 1) : 0;
+  /// The step that offers notes. They are written from transcripts, so without the speech
+  /// model there is nothing to offer yet.
+  bool get notesSettled => !speechReady || notesReady || prefs['notesSkipped'] == true || notes['unsupported'] == true || text['unsupported'] == true;
+
+  /// How many of those three steps are still open, once recording works.
+  int setupLeft({required bool tested}) => helperUp && tested ? (keepSettled ? 0 : 1) + (textSettled ? 0 : 1) + (notesSettled ? 0 : 1) : 0;
   Map<String, dynamic> get perms => (raw['perms'] as Map?)?.cast<String, dynamic>() ?? const {};
   Map<String, dynamic> get prefs => (raw['prefs'] as Map?)?.cast<String, dynamic>() ?? const {};
 
@@ -160,6 +188,15 @@ class Health {
 
   /// How far the whole queue of calls is, not only the one being written now.
   double get textOverall => ((text['overall'] as num?) ?? 0).toDouble();
+
+  /// Notes: whether they are on, the state of the language model, and the call being read now.
+  Map<String, dynamic> get notes => (raw['notes'] as Map?)?.cast<String, dynamic>() ?? const {};
+  Map<String, dynamic> get notesModel => (notes['model'] as Map?)?.cast<String, dynamic>() ?? const {};
+  bool get notesOn => notes['enabled'] == true;
+  bool get notesReady => notesModel['state'] == 'ready';
+  String get notesCurrent => notes['current'] as String? ?? '';
+  double get notesOverall => ((notes['overall'] as num?) ?? 0).toDouble();
+  String get notesName => notesModel['name'] as String? ?? '';
 
   /// Maker, name and version of the speech model.
   String get speechName => speech['name'] as String? ?? '';
@@ -257,6 +294,16 @@ class Api {
     );
   }
 
+  /// The calls that have notes, by key, each with its topic.
+  static Future<String> topicsRaw() async => await _ch.invokeMethod<String>('topics') ?? '{}';
+  static Future<Notes?> notes(String key) async => Notes.parse(await _ch.invokeMethod<String>('notes', {'key': key}));
+
+  /// Asks for the notes of one call, or with an empty key of every transcript that has none.
+  static Future<void> notesDo(String key) => _ch.invokeMethod('notesDo', {'key': key});
+  static Future<void> notesStart() => _ch.invokeMethod('notesStart');
+  static Future<void> notesCancel() => _ch.invokeMethod('notesCancel');
+  static Future<void> notesDelete() => _ch.invokeMethod('notesDelete');
+
   static Future<void> speechStart() => _ch.invokeMethod('speechStart');
   static Future<void> speechCancel() => _ch.invokeMethod('speechCancel');
   static Future<void> speechDelete() => _ch.invokeMethod('speechDelete');
@@ -285,6 +332,9 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The calls that have a transcript, by key: 'ok', 'empty' when no speech was found, or 'failed'.
   Map<String, String> texts = const {};
+
+  /// The calls that have notes, by key, each with its topic; empty when there was nothing to note.
+  Map<String, String> topics = const {};
   bool loaded = false;
   Timer? _timer;
   int _ticks = 0;
@@ -293,7 +343,7 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
 
   /// What was shown last. The screens are told to redraw only when one of these changes:
   /// asking every second is cheap, drawing every page every second is not.
-  String _stateSeen = '', _listSeen = '', _textsSeen = '', _textCurrent = '';
+  String _stateSeen = '', _listSeen = '', _textsSeen = '', _topicsSeen = '', _textCurrent = '', _notesCurrent = '';
   int _daySeen = -1;
 
   /// The state without the one field that differs on every answer, the helper's clock.
@@ -324,9 +374,10 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
       if (h.langNow.isNotEmpty) lang.value = h.langNow;
       final newResult = h.lastResultAt != _lastResultAt;
       _lastResultAt = h.lastResultAt;
-      // A transcript has just been finished, or the next one begun.
-      final textMoved = h.textCurrent != _textCurrent;
+      // A transcript or the notes of a call have just been finished, or the next ones begun.
+      final textMoved = h.textCurrent != _textCurrent || h.notesCurrent != _notesCurrent;
       _textCurrent = h.textCurrent;
+      _notesCurrent = h.notesCurrent;
       if (!loaded || newResult || textMoved || _ticks % 10 == 0) changed = await reload(notify: false) || changed;
       _ticks++;
       // "Today" and "Yesterday" in the list move on at midnight.
@@ -346,9 +397,12 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final raw = await Api.recordingsRaw();
       final rawTexts = await Api.textsRaw();
-      changed = !loaded || raw != _listSeen || rawTexts != _textsSeen;
+      final rawTopics = await Api.topicsRaw();
+      changed = !loaded || raw != _listSeen || rawTexts != _textsSeen || rawTopics != _topicsSeen;
       if (raw != _listSeen || !loaded) recordings = Api.parseRecordings(raw);
       if (rawTexts != _textsSeen) texts = (jsonDecode(rawTexts) as Map).map((k, v) => MapEntry(k as String, '$v'));
+      if (rawTopics != _topicsSeen) topics = (jsonDecode(rawTopics) as Map).map((k, v) => MapEntry(k as String, '$v'));
+      _topicsSeen = rawTopics;
       _listSeen = raw;
       _textsSeen = rawTexts;
       loaded = true;

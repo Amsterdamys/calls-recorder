@@ -102,7 +102,7 @@ class GuardService : Service() {
             Log.w(TAG, "tick", t)
         }
         // A call that has just been saved gets its transcript without the app being opened.
-        try { Transcripts.kick(this) } catch (t: Throwable) { Log.w(TAG, "transcripts", t) }
+        try { Transcripts.kick(this); Notes.kick(this) } catch (t: Throwable) { Log.w(TAG, "transcripts", t) }
         handler.postDelayed(tickR, delay)
     }
 

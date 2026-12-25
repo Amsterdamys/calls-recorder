@@ -77,10 +77,11 @@ class MainActivity : FlutterActivity() {
         "state" -> state()
         "recordings" -> RecordingIndex.list(this).toString()
         "delete" -> RecordingIndex.delete(this, call.argument<String>("path")!!, call.argument<String>("key")!!)
-            .also { if (it) Transcripts.forget(call.argument<String>("key")!!) }
+            .also { if (it) call.argument<String>("key")!!.let { k -> Transcripts.forget(k); Notes.forget(k) } }
         "star" -> { RecordingIndex.star(this, call.argument<String>("key")!!, call.argument<Boolean>("star")!!); true }
         "setPref" -> {
             if (call.argument<String>("key") == "text") Transcripts.setEnabled(this, call.argument<Any>("value") == true)
+            else if (call.argument<String>("key") == "notes") Notes.setEnabled(this, call.argument<Any>("value") == true)
             else Prefs.set(this, call.argument<String>("key")!!, call.argument<Any>("value"))
             HelperClient.pushConfig()
             GuardService.start(this)
@@ -108,6 +109,12 @@ class MainActivity : FlutterActivity() {
         "speechStart" -> { SpeechModel.start(this); true }
         "speechCancel" -> { SpeechModel.cancel(); true }
         "speechDelete" -> { SpeechModel.delete(this); true }
+        "topics" -> Notes.index()
+        "notes" -> Notes.read(call.argument<String>("key")!!)
+        "notesDo" -> { Notes.request(this, call.argument<String>("key") ?: ""); true }
+        "notesStart" -> { NotesModel.start(this); true }
+        "notesCancel" -> { NotesModel.cancel(); true }
+        "notesDelete" -> { Notes.deleteModel(this); true }
         else -> throw IllegalArgumentException(call.method)
     }
 
@@ -126,6 +133,7 @@ class MainActivity : FlutterActivity() {
             .put("prefs", Prefs.json(this))
             .put("backup", BackupJob.json(this))
             .put("text", Transcripts.json(this))
+            .put("notes", Notes.json(this))
             .put("dir", Prefs.DIR)
             .put("lang", Lang.pref(this))
             .put("langNow", Lang.current(this))

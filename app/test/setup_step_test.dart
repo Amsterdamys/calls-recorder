@@ -9,6 +9,8 @@ Health health({
   bool up = false,
   Map<String, dynamic> prefs = const {},
   String speech = 'missing',
+  String notes = 'missing',
+  bool noNotes = false,
 }) =>
     Health({
       'helper': up ? {'build': 1} : null,
@@ -16,6 +18,10 @@ Health health({
       'prefs': prefs,
       'text': {
         'model': {'state': speech},
+      },
+      'notes': {
+        'unsupported': noNotes,
+        'model': {'state': notes},
       },
     });
 
@@ -74,14 +80,24 @@ void main() {
     expect(setupStep(health(up: true, prefs: {'keepSkipped': true})), SetupStep.text);
     // While the speech model downloads the step stays open.
     expect(setupStep(health(up: true, prefs: {'keepDone': true}, speech: 'downloading')), SetupStep.text);
-    expect(setupStep(health(up: true, prefs: {'keepDone': true}, speech: 'ready')), SetupStep.done);
+    expect(setupStep(health(up: true, prefs: {'keepDone': true}, speech: 'ready')), SetupStep.notes);
     expect(setupStep(health(up: true, prefs: {'keepDone': true, 'textSkipped': true})), SetupStep.done);
+  });
+
+  test('notes are offered once transcripts work, and on a phone that can write them', () {
+    Health after({String notes = 'missing', bool noNotes = false, Map<String, dynamic> more = const {}}) =>
+        health(up: true, prefs: {'keepDone': true, ...more}, speech: 'ready', notes: notes, noNotes: noNotes);
+    expect(setupStep(after(notes: 'downloading')), SetupStep.notes);
+    expect(setupStep(after(notes: 'ready')), SetupStep.done);
+    expect(setupStep(after(more: {'notesSkipped': true})), SetupStep.done);
+    expect(setupStep(after(noNotes: true)), SetupStep.done);
   });
 
   test('the main screen counts the steps that are left, and only once recording works', () {
     expect(health(up: true).setupLeft(tested: true), 2);
     expect(health(up: true, prefs: {'keepSkipped': true}).setupLeft(tested: true), 1);
-    expect(health(up: true, prefs: {'keepDone': true}, speech: 'ready').setupLeft(tested: true), 0);
+    expect(health(up: true, prefs: {'keepDone': true}, speech: 'ready').setupLeft(tested: true), 1);
+    expect(health(up: true, prefs: {'keepDone': true}, speech: 'ready', notes: 'ready').setupLeft(tested: true), 0);
     expect(health(up: true).setupLeft(tested: false), 0);
     expect(health().setupLeft(tested: true), 0);
   });
