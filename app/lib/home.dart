@@ -244,7 +244,7 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l.deleteTitle),
-        content: Text('${r.titleOr(l.unknownNumber)} · ${dayLabel(r.start, l)} ${timeLabel(r.start)}'),
+        content: Text('${r.titleOr(l.unknownNumber)} · ${dayLabel(r.start, l)} ${timeLabel(context, r.start)}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
           // Not the emphasised button: deleting is the choice that cannot be taken back.
@@ -735,7 +735,7 @@ class _Tile extends StatelessWidget {
                 children: [
                   Text(
                     [
-                      timeLabel(r.start),
+                      timeLabel(context, r.start),
                       if (r.duration > Duration.zero) clock(r.duration),
                       if (r.name.isNotEmpty && r.number.isNotEmpty) r.number,
                     ].join('  ·  '),
@@ -1121,7 +1121,7 @@ class _PlayerBarState extends State<PlayerBar> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   title,
-                                  Text('${dayLabel(r.start, l)}, ${timeLabel(r.start)}', style: tt.bodyMedium?.copyWith(color: fg)),
+                                  Text('${dayLabel(r.start, l)}, ${timeLabel(context, r.start)}', style: tt.bodyMedium?.copyWith(color: fg)),
                                 ],
                               ),
                             ),

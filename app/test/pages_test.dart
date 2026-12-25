@@ -392,6 +392,17 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the time of a call follows the clock of the phone, 12 or 24 hours', (t) async {
+    var model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    expect(find.textContaining('8:05 AM'), findsOneWidget);
+    await close(t, model);
+    t.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+    addTearDown(t.platformDispatcher.clearAlwaysUse24HourTestValue);
+    model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    expect(find.textContaining('08:05'), findsOneWidget);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
