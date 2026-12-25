@@ -903,6 +903,9 @@ class LSr extends L {
   String get textNone => 'U ovom pozivu nije pronađen govor.';
 
   @override
+  String get textNotYet => 'Ovaj poziv još nema transkript.';
+
+  @override
   String get textFailed => 'Ovaj poziv nije mogao da se transkribuje.';
 
   @override

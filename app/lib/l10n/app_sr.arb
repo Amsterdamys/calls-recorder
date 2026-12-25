@@ -258,6 +258,7 @@
   "textTitle": "Transkript",
   "textNote": "Transkribovano na ovom telefonu. Moguće su greške.",
   "textNone": "U ovom pozivu nije pronađen govor.",
+  "textNotYet": "Ovaj poziv još nema transkript.",
   "textFailed": "Ovaj poziv nije mogao da se transkribuje.",
   "textRetry": "Pokušaj ponovo",
   "textDo": "Transkribuj ovaj poziv",

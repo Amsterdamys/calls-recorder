@@ -686,6 +686,10 @@ T = {
         'Расшифровано на этом телефоне. Возможны ошибки.',
         'Transkribovano na ovom telefonu. Moguće su greške.'),
     'textNone': ('No speech was found in this call.', 'В этом звонке не найдено речи.', 'U ovom pozivu nije pronađen govor.'),
+    'textNotYet': (
+        'This call has no transcript yet.',
+        'У этого звонка пока нет расшифровки.',
+        'Ovaj poziv još nema transkript.'),
     'textFailed': ('This call could not be transcribed.', 'Этот звонок не удалось расшифровать.', 'Ovaj poziv nije mogao da se transkribuje.'),
     'textRetry': ('Try again', 'Попробовать ещё раз', 'Pokušaj ponovo'),
     'textDo': ('Transcribe this call', 'Расшифровать этот звонок', 'Transkribuj ovaj poziv'),

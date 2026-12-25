@@ -904,6 +904,9 @@ class LRu extends L {
   String get textNone => 'В этом звонке не найдено речи.';
 
   @override
+  String get textNotYet => 'У этого звонка пока нет расшифровки.';
+
+  @override
   String get textFailed => 'Этот звонок не удалось расшифровать.';
 
   @override

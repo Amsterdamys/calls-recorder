@@ -814,7 +814,7 @@ void main() {
       await page(withText(lang), {'a': 'ok'}, 'Sure, go ahead.');
       await page(withText(lang), {'a': 'empty'}, l.textNone);
       await page(withText(lang), {'a': 'failed'}, l.textFailed, button: l.textRetry);
-      await page(withText(lang), {}, l.textNote, button: l.textDo);
+      await page(withText(lang), {}, l.textNotYet, button: l.textDo);
       await page(withText(lang, current: 'a', progress: 0.62), {}, l.textWorking(62));
       await page(withText(lang, model: 'missing', on: false), {}, l.textOff, button: l.textSetUp);
     });

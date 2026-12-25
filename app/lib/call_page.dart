@@ -379,7 +379,7 @@ class _CallPageState extends State<CallPage> {
       } else if (asked || h?.textQueue.contains(r.key) == true) {
         words = l.textQueued;
       } else {
-        words = l.textNote;
+        words = l.textNotYet;
         action = FilledButton(onPressed: ask, child: Text(l.textDo));
       }
       body = SingleChildScrollView(

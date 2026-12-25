@@ -899,6 +899,9 @@ class LEn extends L {
   String get textNone => 'No speech was found in this call.';
 
   @override
+  String get textNotYet => 'This call has no transcript yet.';
+
+  @override
   String get textFailed => 'This call could not be transcribed.';
 
   @override

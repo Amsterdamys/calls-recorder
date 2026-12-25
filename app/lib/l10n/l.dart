@@ -1647,6 +1647,12 @@ abstract class L {
   /// **'No speech was found in this call.'**
   String get textNone;
 
+  /// No description provided for @textNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This call has no transcript yet.'**
+  String get textNotYet;
+
   /// No description provided for @textFailed.
   ///
   /// In en, this message translates to:

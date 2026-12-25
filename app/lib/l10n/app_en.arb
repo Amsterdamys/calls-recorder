@@ -421,6 +421,7 @@
   "textTitle": "Transcript",
   "textNote": "Transcribed on this phone. It can contain mistakes.",
   "textNone": "No speech was found in this call.",
+  "textNotYet": "This call has no transcript yet.",
   "textFailed": "This call could not be transcribed.",
   "textRetry": "Try again",
   "textDo": "Transcribe this call",
