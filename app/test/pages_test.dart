@@ -453,6 +453,22 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('a recording hidden by a filter is not ticked any more', (t) async {
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    await t.longPress(find.text('Unknown number'));
+    await t.pump();
+    await t.tap(find.text('+7 912 345-67-89'));
+    await t.pump();
+    expect(find.text('2 selected'), findsOneWidget);
+    await t.tap(find.text('Outgoing'));
+    await t.pump();
+    expect(find.text('1 selected'), findsOneWidget);
+    await t.tap(find.text('Incoming'));
+    await t.pump();
+    expect(find.textContaining('selected'), findsNothing);
+    await close(t, model);
+  });
+
   testWidgets('the screens are redrawn only when something has changed', (t) async {
     var clock = 0;
     final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));

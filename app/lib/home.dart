@@ -102,6 +102,22 @@ class _HomePageState extends State<HomePage> {
     } catch (_) {}
   }
 
+  /// What the list shows with the filters and the search as they are now.
+  List<Recording> get shown => filterRecordings(
+    model.recordings,
+    direction: direction,
+    starredOnly: starredOnly,
+    query: query,
+    said: {...hits.keys, ...topicsWith(model.topics, query)},
+  );
+
+  /// Changes what the list shows. A recording that is no longer in it is no longer ticked:
+  /// nothing is deleted or shared that the user cannot see.
+  void narrow(VoidCallback change) => setState(() {
+    change();
+    if (selected.isNotEmpty) selected.retainAll({for (final r in shown) r.key});
+  });
+
   List<Recording> get picked => model.recordings.where((r) => selected.contains(r.key)).toList();
 
   void toggle(Recording r) => setState(() => selected.contains(r.key) ? selected.remove(r.key) : selected.add(r.key));
@@ -176,7 +192,7 @@ class _HomePageState extends State<HomePage> {
   /// The search box changed: names and numbers are matched at once, the transcripts a moment
   /// later, when the typing has paused.
   void search(String v) {
-    setState(() {
+    narrow(() {
       query = v;
       if (v.trim().isEmpty) hits = const {};
     });
@@ -185,7 +201,7 @@ class _HomePageState extends State<HomePage> {
     _searching = Timer(const Duration(milliseconds: 250), () async {
       try {
         final found = await Api.searchText(v);
-        if (mounted && query == v) setState(() => hits = found);
+        if (mounted && query == v) narrow(() => hits = found);
       } catch (_) {}
     });
   }
@@ -290,13 +306,7 @@ class _HomePageState extends State<HomePage> {
       listenable: model,
       builder: (context, _) {
         final h = model.health;
-        final items = filterRecordings(
-          model.recordings,
-          direction: direction,
-          starredOnly: starredOnly,
-          query: query,
-          said: {...hits.keys, ...topicsWith(model.topics, query)},
-        );
+        final items = shown;
 
         final slivers = <Widget>[
           // Shown only during a call and when calls would not be recorded; otherwise the icon in the bar is enough.
@@ -340,7 +350,7 @@ class _HomePageState extends State<HomePage> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: DirectionChips(value: direction, onChanged: (v) => setState(() => direction = v)),
+                      child: DirectionChips(value: direction, onChanged: (v) => narrow(() => direction = v)),
                     ),
                     const SizedBox(width: 4),
                     IconButton(
@@ -348,7 +358,7 @@ class _HomePageState extends State<HomePage> {
                       isSelected: starredOnly,
                       icon: const Icon(Icons.star_outline_rounded),
                       selectedIcon: Icon(Icons.star_rounded, color: scheme.onSurface),
-                      onPressed: () => setState(() => starredOnly = !starredOnly),
+                      onPressed: () => narrow(() => starredOnly = !starredOnly),
                     ),
                   ],
                 ),
