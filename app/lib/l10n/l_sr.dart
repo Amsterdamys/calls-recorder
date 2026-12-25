@@ -153,6 +153,9 @@ class LSr extends L {
   String get semProblem => 'Problem';
 
   @override
+  String get semWaits => 'Čeka';
+
+  @override
   String get semIncoming => 'Dolazni poziv';
 
   @override

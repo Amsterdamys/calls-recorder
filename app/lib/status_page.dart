@@ -266,7 +266,10 @@ class Item extends StatelessWidget {
             child: Icon(Icons.check_rounded, size: 17, semanticLabel: l.semOk),
           )
         : pending
-        ? CustomPaint(size: const Size(24, 24), painter: _DashedRing(scheme.outline))
+        ? Semantics(
+            label: l.semWaits,
+            child: CustomPaint(size: const Size(24, 24), painter: _DashedRing(scheme.outline)),
+          )
         : Container(
             width: 24,
             height: 24,

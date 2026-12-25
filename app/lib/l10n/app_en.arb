@@ -52,6 +52,7 @@
   "semDone": "Done",
   "semOk": "In order",
   "semProblem": "Problem",
+  "semWaits": "Waiting",
   "semIncoming": "Incoming call",
   "semOutgoing": "Outgoing call",
   "semStarred": "Starred",

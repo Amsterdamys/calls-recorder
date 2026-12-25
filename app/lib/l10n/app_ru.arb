@@ -45,6 +45,7 @@
   "semDone": "Выполнено",
   "semOk": "В порядке",
   "semProblem": "Проблема",
+  "semWaits": "Ожидает",
   "semIncoming": "Входящий звонок",
   "semOutgoing": "Исходящий звонок",
   "semStarred": "Отмечено",

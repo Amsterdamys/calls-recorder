@@ -153,6 +153,9 @@ class LRu extends L {
   String get semProblem => 'Проблема';
 
   @override
+  String get semWaits => 'Ожидает';
+
+  @override
   String get semIncoming => 'Входящий звонок';
 
   @override

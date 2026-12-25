@@ -96,6 +96,10 @@ T = {
     'semDone': ('Done', 'Выполнено', 'Urađeno'),
     'semOk': ('In order', 'В порядке', 'U redu'),
     'semProblem': ('Problem', 'Проблема', 'Problem'),
+    'semWaits': (
+        'Waiting',
+        'Ожидает',
+        'Čeka'),
     'semIncoming': ('Incoming call', 'Входящий звонок', 'Dolazni poziv'),
     'semOutgoing': ('Outgoing call', 'Исходящий звонок', 'Odlazni poziv'),
     'semStarred': ('Starred', 'Отмечено', 'Označeno'),

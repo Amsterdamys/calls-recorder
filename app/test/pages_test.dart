@@ -367,6 +367,7 @@ void main() {
     model = await show(t, 'en', state(paired: true, startError: longError), (m) => StatusPage(model: m));
     expect(find.bySemanticsLabel(RegExp(r'Problem\s+Recorder running')), findsWidgets);
     expect(find.bySemanticsLabel(RegExp(r'In order\s+One-time setup')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp(r'Waiting\s+Call audio available')), findsWidgets);
     await close(t, model);
     handle.dispose();
   });

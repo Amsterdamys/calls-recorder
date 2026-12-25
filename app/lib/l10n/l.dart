@@ -369,6 +369,12 @@ abstract class L {
   /// **'Problem'**
   String get semProblem;
 
+  /// No description provided for @semWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get semWaits;
+
   /// No description provided for @semIncoming.
   ///
   /// In en, this message translates to:

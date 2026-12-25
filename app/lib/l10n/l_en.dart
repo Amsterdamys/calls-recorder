@@ -153,6 +153,9 @@ class LEn extends L {
   String get semProblem => 'Problem';
 
   @override
+  String get semWaits => 'Waiting';
+
+  @override
   String get semIncoming => 'Incoming call';
 
   @override
