@@ -14,6 +14,7 @@ import 'one_line.dart';
 import 'settings.dart';
 import 'setup.dart';
 import 'status.dart';
+import 'steady.dart';
 import 'status_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -214,9 +215,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> closePlayer() async {
-    await player.stop();
+    // The bar goes at once, the player may take a moment to let go of the file.
     setState(() => current = null);
+    await player.stop();
   }
+
+  void closeSearch() => setState(() {
+    searching = false;
+    query = '';
+    hits = const {};
+    searchCtl.clear();
+  });
 
   Future<void> remove(Recording r) async {
     final l = L.of(context);
@@ -279,6 +288,15 @@ class _HomePageState extends State<HomePage> {
                 onConnect: openConnect,
                 onChanged: model.refresh,
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+              ),
+            ),
+          // Recording works but the setup has a step left: the way back to it stays here until
+          // the step is done or the user says "skip" on the Setup page.
+          if (h != null && !h.needsPanel && !searching && selected.isEmpty && h.setupLeft(tested: h.tested || model.recordings.isNotEmpty) > 0)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                child: SetupReminder(next: h.keepSettled ? l.s8Title : l.nextKeepTitle, onOpen: openConnect),
               ),
             ),
           if (searching)
@@ -394,10 +412,18 @@ class _HomePageState extends State<HomePage> {
               );
 
         return PopScope(
-          // Back leaves the selection first, the app second.
-          canPop: selected.isEmpty,
+          // Back undoes the last thing opened on this page: the selection, the player, the
+          // search. Only when none of them is there does it leave the app.
+          canPop: selected.isEmpty && current == null && !searching,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) setState(selected.clear);
+            if (didPop) return;
+            if (selected.isNotEmpty) {
+              setState(selected.clear);
+            } else if (current != null) {
+              closePlayer();
+            } else {
+              closeSearch();
+            }
           },
           child: Scaffold(
             appBar:
@@ -409,14 +435,7 @@ class _HomePageState extends State<HomePage> {
                     IconButton(
                       tooltip: l.search,
                       icon: Icon(searching ? Icons.search_off_rounded : Icons.search_rounded),
-                      onPressed: () => setState(() {
-                        searching = !searching;
-                        if (!searching) {
-                          query = '';
-                          hits = const {};
-                          searchCtl.clear();
-                        }
-                      }),
+                      onPressed: () => searching ? closeSearch() : setState(() => searching = true),
                     ),
                     IconButton(tooltip: l.settings, icon: const Icon(Icons.settings_outlined), onPressed: openSettings),
                     const SizedBox(width: 4),
@@ -817,13 +836,34 @@ class PlayerBar extends StatefulWidget {
 class _PlayerBarState extends State<PlayerBar> {
   double? dragging;
   double speed = 1;
+  var steady = SteadyPosition();
+  StreamSubscription<bool>? _playing;
 
   AudioPlayer get p => widget.player;
 
   @override
+  void initState() {
+    super.initState();
+    var was = p.playing;
+    _playing = p.playingStream.listen((on) {
+      if (on && !was) steady.started(p.playbackEvent.updatePosition, DateTime.now());
+      was = on;
+    });
+  }
+
+  @override
+  void dispose() {
+    _playing?.cancel();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(PlayerBar old) {
     super.didUpdateWidget(old);
-    if (old.recording.key != widget.recording.key) dragging = null;
+    if (old.recording.key != widget.recording.key) {
+      dragging = null;
+      steady = SteadyPosition();
+    }
   }
 
   void skip(int seconds) {
@@ -918,7 +958,8 @@ class _PlayerBarState extends State<PlayerBar> {
       builder: (context, snap) {
         final total = p.duration ?? r.duration;
         final max = total.inMilliseconds.toDouble().clamp(1.0, double.infinity);
-        final pos = (dragging ?? (snap.data ?? Duration.zero).inMilliseconds.toDouble()).clamp(0.0, max);
+        final counted = steady.next(snap.data ?? Duration.zero, p.playbackEvent.updatePosition, DateTime.now());
+        final pos = (dragging ?? counted.inMilliseconds.toDouble()).clamp(0.0, max);
         final slider = SliderTheme(
           data: SliderTheme.of(context).copyWith(
             trackHeight: 4,
@@ -1030,6 +1071,42 @@ class _PlayerBarState extends State<PlayerBar> {
                     ),
                   ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// On the main screen while a step of the setup is still open: what is left, and the way to it.
+class SetupReminder extends StatelessWidget {
+  const SetupReminder({super.key, required this.next, required this.onOpen});
+
+  /// The title of the step to do next.
+  final String next;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l = L.of(context);
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(cardRadius),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.setupUnfinished, style: tt.titleMedium),
+            const SizedBox(height: 2),
+            Text(next, style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 10),
+            FilledButton(onPressed: onOpen, child: Text(l.setupContinue)),
+          ],
         ),
       ),
     );

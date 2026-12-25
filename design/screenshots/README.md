@@ -22,9 +22,10 @@ samples are dated a day earlier, so one language's set can start with "Yesterday
 | `08`–`10` | Setup step 4 while pairing: waiting, the notification that says what to tap in the phone's settings, typing the code in the app |
 | `11`–`13` | Android's pairing code, then the app's notification open and the code typed |
 | `14` | "Recording is on" notification after pairing |
-| `15`–`16` | The Setup page when done: the top, and the ticked steps below |
+| `15`–`16` | Setup after the test call: step 7 (stop the phone from closing the app) and step 8 (transcripts, optional) |
 | `17` | The step's instruction as a notification over the phone's own settings |
 | `18` | Setup step 6, waiting for the test call |
+| `19` | The reminder on the main screen while a step is left, and the Setup page when everything is done |
 | `20`–`29` | The list: full, a recording's menu, number copied, delete dialog, player, incoming only, starred only, search, nothing found, several recordings ticked |
 | `30`–`32` | Status page: top, the audio test passed, permissions opened |
 | `33`–`37` | Settings: top, bottom, "Delete old recordings" list, "Undo the setup", the Transcripts and Storage sections |
@@ -33,7 +34,7 @@ samples are dated a day earlier, so one language's set can start with "Yesterday
 | `50`–`52` | Not recording (Wi-Fi off and the recorder stopped): the list, the Status page, the warning notification |
 | `53` | The list with recording switched off in Settings |
 
-These are version 1.4.0, the "Two tones" look described in `../../DESIGN.md`. A name ending in
+These are version 1.4.2, the "Two tones" look described in `../../DESIGN.md`. A name ending in
 `-dark` is the same screen in the dark theme. `../compare/` puts a few screens of 1.2.0 next to
 the same screen in 1.1.0, both in the look before this one.
 

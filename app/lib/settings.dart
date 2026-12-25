@@ -38,6 +38,30 @@ Future<void> showLanguagePicker(BuildContext context, AppModel model) async {
   await model.refresh();
 }
 
+/// A small "i" beside a setting that needs more words than its row has room for.
+class InfoButton extends StatelessWidget {
+  const InfoButton({super.key, required this.title, required this.text});
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return IconButton(
+      tooltip: l.infoAbout(title),
+      icon: const Icon(Icons.info_outline_rounded),
+      onPressed: () => showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(child: Text(text)),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(l.close))],
+        ),
+      ),
+    );
+  }
+}
+
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.model});
   final AppModel model;
@@ -119,14 +143,36 @@ class SettingsPage extends StatelessWidget {
                 header(l.secAudio),
                 Group(
                   children: [
-                    SwitchListTile(title: Text(l.stereo), subtitle: Text(l.stereoD), value: p['stereo'] == true, onChanged: (v) => set('stereo', v)),
+                    // Not a SwitchListTile: that one is a single thing to a screen reader, and the
+                    // info button inside it could not be reached.
+                    ListTile(
+                      title: Text(l.stereo),
+                      subtitle: Text(l.stereoD),
+                      onTap: () => set('stereo', p['stereo'] != true),
+                      contentPadding: const EdgeInsets.only(left: 16, right: 24),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          InfoButton(title: l.stereo, text: l.stereoInfo),
+                          Semantics(
+                            label: l.stereo,
+                            child: Switch(value: p['stereo'] == true, onChanged: (v) => set('stereo', v)),
+                          ),
+                        ],
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l.quality, style: Theme.of(context).listTileTheme.titleTextStyle),
-                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(child: Text(l.quality, style: Theme.of(context).listTileTheme.titleTextStyle)),
+                              InfoButton(title: l.quality, text: l.qualityInfo),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
                           SizedBox(
                             width: double.infinity,
                             child: SegmentedButton<int>(
@@ -356,6 +402,8 @@ class TextRows extends StatelessWidget {
     );
     if (ok != true) return;
     await Api.setPref('text', false);
+    // Deleting the model is an answer too: the Setup page does not offer it again.
+    await Api.setPref('textSkipped', true);
     await Api.speechDelete();
     await model.refresh();
   }
@@ -386,6 +434,10 @@ class TextRows extends StatelessWidget {
       ],
     );
 
+    // Which model it is stands in every state of the row.
+    Widget named(Widget rest) =>
+        h.speechName.isEmpty ? rest : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(h.speechName), const SizedBox(height: 2), rest]);
+
     // A button goes under its text, not beside it: beside it a long word in Russian or
     // Serbian leaves the text no room on a narrow phone.
     Widget under(Widget text, Widget button) =>
@@ -394,27 +446,28 @@ class TextRows extends StatelessWidget {
     final Widget modelRow = switch (state) {
       'downloading' => ListTile(
         title: Text(l.speechModel),
-        subtitle: under(
-          busy(l.speechDownloading(done, total), total > 0 ? done / total : null),
-          OutlinedButton(onPressed: Api.speechCancel, child: Text(l.cancel)),
+        subtitle: named(
+          under(busy(l.speechDownloading(done, total), total > 0 ? done / total : null), OutlinedButton(onPressed: Api.speechCancel, child: Text(l.cancel))),
         ),
       ),
-      'checking' => ListTile(title: Text(l.speechModel), subtitle: busy(l.speechChecking, null)),
+      'checking' => ListTile(title: Text(l.speechModel), subtitle: named(busy(l.speechChecking, null))),
       'ready' => ListTile(
         title: Text(l.speechModel),
-        subtitle: Text(unsupported ? l.speechUnsupported : l.speechReady),
+        subtitle: named(Text(unsupported ? l.speechUnsupported : l.speechReady)),
         trailing: IconButton(tooltip: l.delete, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => remove(context)),
       ),
       _ => ListTile(
         title: Text(l.speechModel),
-        subtitle: under(
-          Text(switch (state == 'failed' ? speech['why'] : '') {
-            'network' => l.speechFailedNetwork,
-            'space' => l.speechFailedSpace,
-            'damaged' => l.speechFailedDamaged,
-            _ => l.speechMissing(total),
-          }, style: state == 'failed' ? TextStyle(color: scheme.error) : null),
-          FilledButton(onPressed: () => download(context, total), child: Text(l.download)),
+        subtitle: named(
+          under(
+            Text(switch (state == 'failed' ? speech['why'] : '') {
+              'network' => l.speechFailedNetwork,
+              'space' => l.speechFailedSpace,
+              'damaged' => l.speechFailedDamaged,
+              _ => l.speechMissing(total),
+            }, style: state == 'failed' ? TextStyle(color: scheme.error) : null),
+            FilledButton(onPressed: () => download(context, total), child: Text(l.download)),
+          ),
         ),
       ),
     };
@@ -434,7 +487,7 @@ class TextRows extends StatelessWidget {
         ),
         modelRow,
         if (state == 'ready' && !unsupported && (working || waiting > 0))
-          ListTile(title: Text(l.textWaiting(waiting)), subtitle: working ? busy(l.textWorking(h.textPercent), h.textPercent / 100) : null)
+          ListTile(title: Text(l.textWaiting(waiting)), subtitle: working ? busy(l.textWorking((h.textOverall * 100).round()), h.textOverall) : null)
         else if (state == 'ready' && !unsupported && missing > 0)
           ListTile(
             title: Text(l.textOlder(missing)),

@@ -10,7 +10,7 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 ## Download
 
-[apk/CallRecorder-1.4.1.apk](apk/CallRecorder-1.4.1.apk) (23 MB) — open the link and press "Download raw file".
+[apk/CallRecorder-1.4.3.apk](apk/CallRecorder-1.4.3.apk) (23 MB) — open the link and press "Download raw file".
 
 No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
 
@@ -28,7 +28,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.4.1.apk` from the link above and open it.
+1. Download `CallRecorder-1.4.3.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
@@ -54,7 +54,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 4. Pull down the notifications. In the **Call Recorder** notification tap **Enter code**, type the six digits and send. If the keyboard shows letters, the digits are behind its **?123** key.
 5. The notification changes to **Recording is on**. Tap it to go back to Call Recorder.
 
-The app now starts the recorder and gives itself the permissions it needs (file access, call log, the REC badge, no battery restrictions). The Setup page then asks for the last step, a test call (step 6 below), and after it shows how to stop this phone from closing the app. The Status page shows the permissions; if one is still red, tap **Allow** under it.
+The app now starts the recorder and gives itself the permissions it needs (file access, call log, the REC badge, no battery restrictions). The Setup page then asks for a test call (step 5 below), and after it for two more things: stopping this phone from closing the app, and, if you want them, transcripts. The Status page shows the permissions; if one is still red, tap **Allow** under it.
 
 If the phone shows the code but Call Recorder keeps saying "Waiting for the code screen", open Settings and Call Recorder side by side in split screen, tap **Type the code here instead** and type the code and the port (the number after the colon under the code).
 
@@ -65,18 +65,9 @@ If the phone shows the code but Call Recorder keeps saying "Waiting for the code
 3. Tap the **⋮** menu in the top-right corner, choose **Allow restricted settings**, and confirm with your PIN or fingerprint.
 4. Go back to the Status page and tap **Allow** again.
 
-### 5. Stop the phone from killing the app
+### 5. Make a test call
 
-Phone makers close background apps aggressively. After the setup the app shows the instructions for your phone's maker under "One thing left", until you tap **I have done this**. Do this for **Call Recorder**:
-
-- **Honor / Huawei:** Settings → Apps → App launch → turn off "Manage automatically", then turn on **Auto-launch**, **Secondary launch** and **Run in background**.
-- **Xiaomi:** Settings → Apps → the app → turn on **Autostart**, and set Battery saver to **No restrictions**.
-- **Samsung:** Settings → Apps → the app → Battery → **Unrestricted**.
-- **Other phones:** look for "Battery" in the app's settings page and choose **Unrestricted**.
-
-### 6. Make a test call
-
-This is the last step on the Setup page, which waits for it and ticks it by itself once a call is recorded.
+Step 6 on the Setup page waits for it and ticks itself once a call is recorded.
 
 1. Call any number and talk for 20 seconds.
 2. Within a couple of seconds you feel **one short vibration**: recording has started and audio is arriving.
@@ -84,6 +75,21 @@ This is the last step on the Setup page, which waits for it and ticks it by itse
 4. After you hang up, a "Call recorded" notification appears and the call is listed in the app. Tap it to play, and check that **both** voices are clear.
 
 If the other person is silent or faint in the recording, your phone blocks this method and the app will not work on it.
+
+### 6. Stop the phone from closing the app
+
+From here on calls are recorded. Step 7 on the Setup page makes that last: phone makers close background apps aggressively, and a closed app can no longer show its status icon or warn you. The step shows the instructions for your phone's maker and a button that opens the right page of the phone's settings. Do this for **Call Recorder**, then tap **I have done this**:
+
+- **Honor / Huawei:** Settings → Apps → App launch → turn off "Manage automatically", then turn on **Auto-launch**, **Secondary launch** and **Run in background**.
+- **Xiaomi:** Settings → Apps → the app → turn on **Autostart**, and set Battery saver to **No restrictions**.
+- **Samsung:** Settings → Apps → the app → Battery → **Unrestricted**.
+- **Other phones:** look for "Battery" in the app's settings page and choose **Unrestricted**.
+
+### 7. Transcripts (optional)
+
+Step 8 offers to write down what is said in each call, so that you can read a call and find it by a word. It needs one download of a speech model (640 MB). It is free, the text is made on the phone and nothing is sent anywhere, and recording works without it. **Not now** leaves it for later: Settings → Transcripts.
+
+If you leave the Setup page before the last two steps are done, the main screen keeps a card that leads back to it, until each step is done or skipped.
 
 ### Coming from version 1.0
 
@@ -110,6 +116,7 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
   - The **status icon** at the top, next to search, says whether calls are being recorded: a green shield when everything is ready, a red warning when not. Tap it for the Status page. A large panel appears on the main screen only during a call and when calls would not be recorded; its button does the thing that helps (for example **Open Wi-Fi settings**).
 - **Page of a call:** the lines button on a recording opens it. The player is at the top; under it is what was said, sentence by sentence, each with its time. Tap a sentence to play from there. The whole text can be copied.
 - **Status page:** the current state at the top, then every condition recording depends on, with a fix button for each, and a "Test call audio now" button.
+- **Back button:** closes the selection, then the player, then the search, and only then leaves the app.
 - **Setup page:** the setup steps and what to do after them. It stays available under Settings → Setup guide.
 - **Settings:**
   - Record calls on or off
@@ -117,7 +124,7 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
   - REC badge on the call screen
   - Confirmation notification after each saved call
   - Separate channels (you in one ear, the other person in the other) or mixed
-  - Quality: Small, Standard or High
+  - Quality: Small, Standard or High (32, 64 or 96 kbit per second). The ⓘ next to these two explains what they change
   - Transcribe calls: writes down what was said in each call, on the phone itself. The first time it asks to download the speech model (640 MB, once; Wi-Fi is the sensible way). After that a transcript appears a minute or so after each call, and "Transcribe them" does the calls recorded earlier. The model can be deleted again from the same place
   - Back up everything: all recordings with their names, stars and transcripts as one ZIP file, saved where you choose (Downloads, an SD card, a cloud folder)
   - Restore from a backup: adds the calls of such a file to this phone, for example a new one. Nothing that is already there is changed or deleted
@@ -170,7 +177,7 @@ The "not recording" warnings have not been triggered in a real call yet, because
 | Recordings show "Unknown number" | Grant Call log on the Status page; names appear a few seconds after the call |
 | No REC badge during calls | Grant "Display over other apps" and check the badge setting. The badge never shows while the phone is locked; rely on the vibration there. |
 | A permission switch is greyed out | Allow restricted settings (see step 4) |
-| The status icon disappears | Remove battery restrictions and allow auto-launch (step 5) |
+| The status icon disappears | Remove battery restrictions and allow auto-launch (step 6 above; step 7 on the Setup page) |
 
 ## How it works
 

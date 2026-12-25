@@ -29,7 +29,6 @@ object Link {
     private const val TAG = "CallRecLink"
     private const val HOST = "127.0.0.1"
     private const val CH_PAIR = "pair"
-    private const val ID_PAIR = 10
     const val KEY_CODE = "code"
     private const val WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
     private const val ADB_WIFI_ENABLED = "adb_wifi_enabled"
@@ -44,6 +43,9 @@ object Link {
     @Volatile var pairError = ""; private set
     @Volatile private var pairStartedAt = 0L
     private var pairMdns: Mdns? = null
+
+    /** Which notification of the setup is up. */
+    private val slot = PairSlot()
 
     // Starting the helper.
     @Volatile var starting = false; private set
@@ -441,7 +443,7 @@ object Link {
                     pairError.ifEmpty { c.t(R.string.n_wait_d) }
                 ).setOngoing(true).setOnlyAlertOnce(true)
             }
-            nm.notify(ID_PAIR, b.build())
+            show(nm, b.build(), withField = !pairBusy && pairPort > 0)
         } catch (t: Throwable) {
             Log.w(TAG, "notify", t)
         }
@@ -455,13 +457,23 @@ object Link {
             )
             val b = builder(c, title, text).setOngoing(ongoing).setAutoCancel(true).setContentIntent(open)
             if (timeoutMs > 0) b.setTimeoutAfter(timeoutMs)
-            channel(c).notify(ID_PAIR, b.build())
+            show(channel(c), b.build(), withField = false)
         } catch (t: Throwable) {
             Log.w(TAG, "note", t)
         }
     }
 
+    /** Shows [n] in place of the notification of the setup that is up now, or as a new one, see [PairSlot]. */
+    @Synchronized
+    private fun show(nm: NotificationManager, n: Notification, withField: Boolean) {
+        val id = slot.next(withField)
+        for (old in PairSlot.IDS) if (old != id) nm.cancel(old)
+        nm.notify(id, n)
+    }
+
+    @Synchronized
     private fun cancelPair(c: Context) {
-        try { c.getSystemService(NotificationManager::class.java).cancel(ID_PAIR) } catch (_: Throwable) { }
+        slot.clear()
+        try { c.getSystemService(NotificationManager::class.java).let { nm -> PairSlot.IDS.forEach(nm::cancel) } } catch (_: Throwable) { }
     }
 }

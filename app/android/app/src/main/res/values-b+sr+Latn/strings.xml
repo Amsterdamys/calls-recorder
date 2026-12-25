@@ -35,7 +35,7 @@
     <string name="n_wait_t">Dodirnite „Uparite uređaj pomoću koda za uparivanje“</string>
     <string name="n_wait_d">Prvo dodirnite reči „Bežično otklanjanje grešaka“, a ne prekidač. Zatim se pojavljuje šestocifreni kôd.</string>
     <string name="n_enter_t">Unesite kôd za uparivanje</string>
-    <string name="n_enter_d">Unesite šest cifara koje su sada na ekranu.</string>
+    <string name="n_enter_d">Dodirnite „Unesi kôd“ ili strelicu ↩ i unesite šest cifara sa ekrana.</string>
     <string name="n_enter_action">Unesi kôd</string>
     <string name="n_enter_label">Šest cifara (nalaze se pod tasterom ?123)</string>
     <string name="n_pairing_t">Uparivanje…</string>

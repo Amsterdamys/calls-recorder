@@ -332,7 +332,7 @@ class LEn extends L {
 
   @override
   String stepOf(int n) {
-    return 'Step $n of 6';
+    return 'Step $n of 8';
   }
 
   @override
@@ -487,7 +487,7 @@ class LEn extends L {
 
   @override
   String get keepHonor =>
-      'Honor and Huawei phones close apps that run in the background. Open Settings → Apps → App launch, find Call Recorder, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and “Run in background”.';
+      'Honor and Huawei phones close apps that run in the background. Tap the button below: the list “App launch” opens. Find Call Recorder in it, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and “Run in background”. If another page opens, the list is in Settings → Apps → App launch.';
 
   @override
   String get keepXiaomi =>
@@ -503,6 +503,97 @@ class LEn extends L {
 
   @override
   String get toRecordings => 'Go to the recordings';
+
+  @override
+  String get moreSteps => 'To finish the setup';
+
+  @override
+  String get setupLater => 'Finish later';
+
+  @override
+  String get setupUnfinished => 'The setup is not finished';
+
+  @override
+  String get setupContinue => 'Continue the setup';
+
+  @override
+  String get s7Why =>
+      'Without this the phone can close Call Recorder after a while. Calls are still recorded, but the status icon disappears and the app can no longer warn you when something is wrong.';
+
+  @override
+  String get openAppLaunch => 'Open “App launch”';
+
+  @override
+  String get s7Skip => 'Skip this step';
+
+  @override
+  String get stepReopen => 'Do this step now';
+
+  @override
+  String get semSkipped => 'Skipped';
+
+  @override
+  String get s7Done => 'The phone was told to leave the app running.';
+
+  @override
+  String get s7Skipped =>
+      'Skipped. If the status icon ever disappears, come back to this step.';
+
+  @override
+  String get s7Waits =>
+      'Keeps the phone from closing Call Recorder in the background.';
+
+  @override
+  String get s8Title => 'Transcripts of calls (optional)';
+
+  @override
+  String get s8Text =>
+      'Call Recorder can write down what was said in every call. Then you can read a call, and find it by any word that was said in it.';
+
+  @override
+  String s8What(int mb) {
+    return 'For this the app needs a speech model: one download of $mb MB.';
+  }
+
+  @override
+  String s8Model(String name) {
+    return 'Model: $name';
+  }
+
+  @override
+  String get s8Free => 'Free. No account and no payment.';
+
+  @override
+  String get s8Private =>
+      'Private. The text is written on this phone; no recording and no text is sent anywhere.';
+
+  @override
+  String get s8Optional =>
+      'Optional. Recording works without it, and you can turn it on or off later in Settings.';
+
+  @override
+  String get s8Languages =>
+      'It understands English, Serbian, Russian and other European languages, and it makes mistakes, mostly in names and numbers.';
+
+  @override
+  String s8Button(int mb) {
+    return 'Download $mb MB';
+  }
+
+  @override
+  String get s8Skip => 'Not now';
+
+  @override
+  String get s8Done =>
+      'Transcripts are on. The text of a call appears about a minute after it.';
+
+  @override
+  String get s8Skipped =>
+      'Not downloaded. You can do it any time in Settings → Transcripts.';
+
+  @override
+  String get s8Waits =>
+      'Optional: the text of your calls, written on this phone.';
 
   @override
   String get recordCalls => 'Record calls';
@@ -541,7 +632,20 @@ class LEn extends L {
   String get stereoD => 'You in one ear, the other person in the other';
 
   @override
+  String get stereoInfo =>
+      'A call has two voices: yours and the other person’s.\n\nOff: both voices are mixed together, as you hear them in a call. This suits most people.\n\nOn: each voice is kept apart in the same file. In headphones you hear yourself in one ear and the other person in the other. This helps when both of you talk at the same time, or when one voice is much quieter and you want to make only that one louder in an audio editor. The files are twice as large.\n\nTranscripts are made either way. Applies from the next call.';
+
+  @override
+  String infoAbout(String name) {
+    return 'What is this: $name';
+  }
+
+  @override
   String get quality => 'Quality';
+
+  @override
+  String get qualityInfo =>
+      'How much detail of the sound is kept in the file. More detail sounds clearer and takes more space.\n\nSmall: 32 kbit per second, about 14 MB for an hour of calls.\nStandard: 64 kbit per second, about 29 MB for an hour.\nHigh: 96 kbit per second, about 43 MB for an hour.\n\nWith “Separate channels” on, the files are twice as large.\n\nIf you are not sure, keep Standard. The phone line itself limits the sound, so High makes only a small difference. Calls already recorded do not change.';
 
   @override
   String get qSmall => 'Small';
@@ -806,8 +910,7 @@ class LEn extends L {
   String get s6Skip => 'Skip the test call';
 
   @override
-  String get s6Waits =>
-      'The last step: one call shows whether recording works on this phone.';
+  String get s6Waits => 'One call shows whether recording works on this phone.';
 
   @override
   String get doneTitle => 'Recording is on';

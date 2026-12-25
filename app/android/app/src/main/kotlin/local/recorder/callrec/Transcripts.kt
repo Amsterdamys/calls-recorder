@@ -52,6 +52,10 @@ object Transcripts {
     @Volatile private var current = ""
     @Volatile private var progress = 0f
     @Volatile private var lastScan = 0L
+    /** The queue as a whole: the size of what is left in it, and of the call being written now. */
+    private val batch = BatchProgress()
+    @Volatile private var left = 0L
+    @Volatile private var size = 0L
     @Volatile private var waiting = 0
     @Volatile private var missing = 0
     @Volatile private var unsupported = false
@@ -59,7 +63,8 @@ object Transcripts {
 
     fun json(c: Context): JSONObject = JSONObject()
         .put("enabled", enabled(c)).put("model", SpeechModel.json(c)).put("unsupported", unsupported || cfg(c).getBoolean(BROKEN, false))
-        .put("current", current).put("progress", progress.toDouble()).put("waiting", waiting).put("missing", missing)
+        .put("current", current).put("progress", progress.toDouble())
+        .put("overall", (if (current.isEmpty()) 0f else batch.at(left, size, progress)).toDouble()).put("waiting", waiting).put("missing", missing)
 
     /** The calls that have a transcript, by key: "ok", "empty" when no speech was found, or "failed". */
     fun index(): String {
@@ -90,6 +95,8 @@ object Transcripts {
                 wanted += recordings().keys.filter { !file(it).isFile }
             }
         }
+        // While a call is being written the queue is looked at only after it: count the new ones now.
+        if (worker != null) next(c, peek = true)
         kick(c, now = true)
     }
 
@@ -136,7 +143,8 @@ object Transcripts {
             worker = Thread({
                 Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 try { work(app) } catch (t: Throwable) { Log.w(TAG, "work", t) }
-                current = ""; progress = 0f
+                current = ""; progress = 0f; size = 0
+                batch.reset()
                 worker = null
             }, "callrec-text").also { it.start() }
         }
@@ -154,6 +162,7 @@ object Transcripts {
         val fresh = if (enabled(c)) all.keys.filter { !file(it).isFile && startOf(it) >= since && it !in asked } else emptyList()
         missing = all.keys.count { !file(it).isFile }
         waiting = asked.size + fresh.size
+        left = (asked + fresh).sumOf { all.getValue(it).length() }
         if (!SpeechModel.ready(c) || unsupported || cfg(c).getBoolean(BROKEN, false)) return null
         val key = asked.firstOrNull() ?: fresh.firstOrNull() ?: return null
         return key to all.getValue(key)
@@ -189,7 +198,7 @@ object Transcripts {
                 // A call needs the processor more than a transcript does.
                 if (inCall(c)) { Thread.sleep(5000); continue }
                 val (key, f) = next(c) ?: return
-                current = key; progress = 0f
+                progress = 0f; size = f.length(); current = key
                 val death = afterDeath(cfg(c).getString(TRYING, "")!!, key)
                 if (death.giveUp) {
                     Log.w(TAG, "the app did not survive the speech model three times in a row: transcripts stop")
@@ -199,7 +208,7 @@ object Transcripts {
                 if (death.skipCall) {
                     Log.w(TAG, "the app did not survive $key twice: skipped")
                     save(key, null)
-                    synchronized(wanted) { wanted.remove(key) }
+                    finished(key)
                     continue
                 }
                 note(c, key)
@@ -221,18 +230,27 @@ object Transcripts {
                     Log.w(TAG, "transcribe ${f.name}", t)
                     save(key, null)
                     cfg(c).edit().remove(TRYING).apply()
-                    synchronized(wanted) { wanted.remove(key) }
+                    finished(key)
                     continue
                 }
                 // Interrupted by a call: the same recording is taken again afterwards.
                 if (lines == null) { cfg(c).edit().remove(TRYING).apply(); continue }
                 save(key, lines)
                 cfg(c).edit().remove(TRYING).apply()
-                synchronized(wanted) { wanted.remove(key) }
+                finished(key)
             }
         } finally {
             rec?.close()
         }
+    }
+
+    /** [key] is done, well or not: it leaves the queue and counts in full. */
+    private fun finished(key: String) {
+        synchronized(wanted) { wanted.remove(key) }
+        progress = 0f
+        left = (left - size).coerceAtLeast(0)
+        batch.finished(size)
+        size = 0
     }
 
     private fun save(key: String, lines: List<Line>?) {

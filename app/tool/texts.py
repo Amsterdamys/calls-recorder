@@ -190,7 +190,7 @@ T = {
         'The names of these settings can differ a little from phone to phone.',
         'На разных телефонах названия этих настроек могут немного отличаться.',
         'Nazivi ovih podešavanja mogu se malo razlikovati od telefona do telefona.'),
-    'stepOf': ('Step {n} of 6', 'Шаг {n} из 6', 'Korak {n} od 6'),
+    'stepOf': ('Step {n} of 8', 'Шаг {n} из 8', 'Korak {n} od 8'),
 
     's1Title': ('Turn on Developer options', 'Включите раздел «Для разработчиков»', 'Uključite opcije za programere'),
     's1a': (
@@ -339,15 +339,18 @@ T = {
         'Не дайте телефону закрывать приложение',
         'Sprečite telefon da zatvara aplikaciju'),
     'keepHonor': (
-        'Honor and Huawei phones close apps that run in the background. Open Settings → Apps → App launch, find '
-        'Call Recorder, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and '
-        '“Run in background”.',
-        'Телефоны Honor и Huawei закрывают приложения, работающие в фоне. Откройте Настройки → Приложения → '
-        'Запуск приложений, найдите Call Recorder, выключите «Автоматическое управление», затем включите '
-        '«Автозапуск», «Косвенный запуск» и «Работа в фоновом режиме».',
-        'Telefoni Honor i Huawei zatvaraju aplikacije koje rade u pozadini. Otvorite Podešavanja → Aplikacije → '
-        'Pokretanje aplikacija, pronađite Call Recorder, isključite automatsko upravljanje, zatim uključite '
-        'automatsko pokretanje, sekundarno pokretanje i rad u pozadini.'),
+        'Honor and Huawei phones close apps that run in the background. Tap the button below: the list '
+        '“App launch” opens. Find Call Recorder in it, turn off “Manage automatically”, then turn on '
+        '“Auto-launch”, “Secondary launch” and “Run in background”. If another page opens, the list is in '
+        'Settings → Apps → App launch.',
+        'Телефоны Honor и Huawei закрывают приложения, работающие в фоне. Нажмите кнопку ниже: откроется '
+        'список «Запуск приложений». Найдите в нём Call Recorder, выключите «Автоматическое управление», '
+        'затем включите «Автозапуск», «Косвенный запуск» и «Работа в фоновом режиме». Если откроется другая '
+        'страница, этот список находится в Настройки → Приложения → Запуск приложений.',
+        'Telefoni Honor i Huawei zatvaraju aplikacije koje rade u pozadini. Dodirnite dugme ispod: otvara se '
+        'lista „Pokretanje aplikacija“. Pronađite u njoj Call Recorder, isključite automatsko upravljanje, '
+        'zatim uključite automatsko pokretanje, sekundarno pokretanje i rad u pozadini. Ako se otvori druga '
+        'stranica, lista je u Podešavanja → Aplikacije → Pokretanje aplikacija.'),
     'keepXiaomi': (
         'Xiaomi phones close apps that run in the background. Tap the button below, turn on “Autostart”, '
         'then open “Battery saver” and choose “No restrictions”.',
@@ -374,6 +377,72 @@ T = {
         'aplikacija, uključite ga za Call Recorder.'),
     'toRecordings': ('Go to the recordings', 'Перейти к записям', 'Idi na snimke'),
 
+    # ---- the end of the setup: two steps after recording works ----
+    'moreSteps': ('To finish the setup', 'Чтобы закончить настройку', 'Da završite podešavanje'),
+    'setupLater': ('Finish later', 'Закончить позже', 'Završi kasnije'),
+    'setupUnfinished': ('The setup is not finished', 'Настройка не закончена', 'Podešavanje nije završeno'),
+    'setupContinue': ('Continue the setup', 'Продолжить настройку', 'Nastavi podešavanje'),
+    's7Why': (
+        'Without this the phone can close Call Recorder after a while. Calls are still recorded, but the status '
+        'icon disappears and the app can no longer warn you when something is wrong.',
+        'Без этого телефон может через некоторое время закрыть Call Recorder. Звонки продолжат записываться, '
+        'но значок состояния исчезнет, и приложение не сможет предупредить вас, если что-то пойдёт не так.',
+        'Bez ovoga telefon može posle nekog vremena da zatvori Call Recorder. Pozivi se i dalje snimaju, ali '
+        'ikona statusa nestaje i aplikacija više ne može da vas upozori kada nešto nije u redu.'),
+    'openAppLaunch': ('Open “App launch”', 'Открыть «Запуск приложений»', 'Otvori „Pokretanje aplikacija“'),
+    's7Skip': ('Skip this step', 'Пропустить этот шаг', 'Preskoči ovaj korak'),
+    'stepReopen': ('Do this step now', 'Выполнить этот шаг', 'Uradi ovaj korak sada'),
+    'semSkipped': ('Skipped', 'Пропущено', 'Preskočeno'),
+    's7Done': ('The phone was told to leave the app running.', 'Телефону указано не закрывать приложение.', 'Telefonu je rečeno da ne zatvara aplikaciju.'),
+    's7Skipped': (
+        'Skipped. If the status icon ever disappears, come back to this step.',
+        'Пропущено. Если значок состояния когда-нибудь исчезнет, вернитесь к этому шагу.',
+        'Preskočeno. Ako ikona statusa ikada nestane, vratite se na ovaj korak.'),
+    's7Waits': (
+        'Keeps the phone from closing Call Recorder in the background.',
+        'Чтобы телефон не закрывал Call Recorder в фоне.',
+        'Da telefon ne zatvara Call Recorder u pozadini.'),
+    's8Title': ('Transcripts of calls (optional)', 'Расшифровки звонков (по желанию)', 'Transkripti poziva (po želji)'),
+    's8Text': (
+        'Call Recorder can write down what was said in every call. Then you can read a call, and find it by any '
+        'word that was said in it.',
+        'Call Recorder может записывать текстом то, что было сказано в каждом звонке. Тогда звонок можно '
+        'прочитать и найти по любому слову, которое в нём прозвучало.',
+        'Call Recorder može da zapiše šta je rečeno u svakom pozivu. Tada poziv možete da pročitate i da ga '
+        'pronađete po bilo kojoj reči koja je u njemu izgovorena.'),
+    's8What': (
+        'For this the app needs a speech model: one download of {mb} MB.',
+        'Для этого приложению нужна модель речи: одна загрузка, {mb} МБ.',
+        'Za to je aplikaciji potreban model govora: jedno preuzimanje, {mb} MB.'),
+    's8Model': ('Model: {name}', 'Модель: {name}', 'Model: {name}'),
+    's8Free': ('Free. No account and no payment.', 'Бесплатно. Без учётной записи и без оплаты.', 'Besplatno. Bez naloga i bez plaćanja.'),
+    's8Private': (
+        'Private. The text is written on this phone; no recording and no text is sent anywhere.',
+        'Приватно. Текст создаётся на этом телефоне; ни запись, ни текст никуда не отправляются.',
+        'Privatno. Tekst nastaje na ovom telefonu; ni snimak ni tekst se nikuda ne šalju.'),
+    's8Optional': (
+        'Optional. Recording works without it, and you can turn it on or off later in Settings.',
+        'По желанию. Запись работает и без этого, а включить или выключить расшифровки можно позже в настройках.',
+        'Po želji. Snimanje radi i bez toga, a transkripte možete kasnije da uključite ili isključite u podešavanjima.'),
+    's8Languages': (
+        'It understands English, Serbian, Russian and other European languages, and it makes mistakes, mostly in names and numbers.',
+        'Она понимает русский, английский, сербский и другие европейские языки и иногда ошибается, чаще всего в именах и числах.',
+        'Razume srpski, engleski, ruski i druge evropske jezike, a greši najčešće u imenima i brojevima.'),
+    's8Button': ('Download {mb} MB', 'Скачать {mb} МБ', 'Preuzmi {mb} MB'),
+    's8Skip': ('Not now', 'Не сейчас', 'Ne sada'),
+    's8Done': (
+        'Transcripts are on. The text of a call appears about a minute after it.',
+        'Расшифровки включены. Текст звонка появляется примерно через минуту после него.',
+        'Transkripti su uključeni. Tekst poziva se pojavljuje otprilike minut posle njega.'),
+    's8Skipped': (
+        'Not downloaded. You can do it any time in Settings → Transcripts.',
+        'Не скачано. Это можно сделать в любое время: Настройки → Расшифровки.',
+        'Nije preuzeto. To možete uraditi bilo kada: Podešavanja → Transkripti.'),
+    's8Waits': (
+        'Optional: the text of your calls, written on this phone.',
+        'По желанию: текст ваших звонков, созданный на этом телефоне.',
+        'Po želji: tekst vaših poziva, napisan na ovom telefonu.'),
+
     # ---- Settings ----
     'recordCalls': ('Record calls', 'Записывать звонки', 'Snimaj pozive'),
     'recordCallsD': ('Every call, automatically', 'Каждый звонок, автоматически', 'Svaki poziv, automatski'),
@@ -396,7 +465,49 @@ T = {
         'You in one ear, the other person in the other',
         'Вы в одном ухе, собеседник в другом',
         'Vi u jednom uhu, sagovornik u drugom'),
+    'stereoInfo': (
+        'A call has two voices: yours and the other person’s.\n\n'
+        'Off: both voices are mixed together, as you hear them in a call. This suits most people.\n\n'
+        'On: each voice is kept apart in the same file. In headphones you hear yourself in one ear and the other '
+        'person in the other. This helps when both of you talk at the same time, or when one voice is much quieter '
+        'and you want to make only that one louder in an audio editor. The files are twice as large.\n\n'
+        'Transcripts are made either way. Applies from the next call.',
+        'В звонке два голоса: ваш и собеседника.\n\n'
+        'Выключено: оба голоса смешаны вместе, как вы слышите их при разговоре. Это подходит большинству.\n\n'
+        'Включено: каждый голос хранится отдельно в том же файле. В наушниках вы слышите себя в одном ухе, а '
+        'собеседника в другом. Это помогает, когда вы говорите одновременно или когда один голос намного тише '
+        'и вы хотите усилить только его в аудиоредакторе. Файлы вдвое больше.\n\n'
+        'Расшифровки делаются в обоих случаях. Применяется со следующего звонка.',
+        'U pozivu su dva glasa: vaš i sagovornikov.\n\n'
+        'Isključeno: oba glasa su pomešana, kao što ih čujete u razgovoru. To odgovara većini ljudi.\n\n'
+        'Uključeno: svaki glas se čuva odvojeno u istom fajlu. U slušalicama sebe čujete u jednom uhu, a sagovornika '
+        'u drugom. To pomaže kada oboje govorite u isto vreme ili kada je jedan glas mnogo tiši, pa želite da '
+        'pojačate samo njega u programu za obradu zvuka. Fajlovi su dvostruko veći.\n\n'
+        'Transkripti se prave u oba slučaja. Važi od sledećeg poziva.'),
+    'infoAbout': ('What is this: {name}', 'Что это: {name}', 'Šta je ovo: {name}'),
     'quality': ('Quality', 'Качество', 'Kvalitet'),
+    'qualityInfo': (
+        'How much detail of the sound is kept in the file. More detail sounds clearer and takes more space.\n\n'
+        'Small: 32 kbit per second, about 14 MB for an hour of calls.\n'
+        'Standard: 64 kbit per second, about 29 MB for an hour.\n'
+        'High: 96 kbit per second, about 43 MB for an hour.\n\n'
+        'With “Separate channels” on, the files are twice as large.\n\n'
+        'If you are not sure, keep Standard. The phone line itself limits the sound, so High makes only a small '
+        'difference. Calls already recorded do not change.',
+        'Сколько подробностей звука сохраняется в файле. Чем их больше, тем чище звук и тем больше места он занимает.\n\n'
+        'Низкое: 32 кбит в секунду, около 14 МБ за час разговора.\n'
+        'Обычное: 64 кбит в секунду, около 29 МБ за час.\n'
+        'Высокое: 96 кбит в секунду, около 43 МБ за час.\n\n'
+        'Если включены «Раздельные каналы», файлы вдвое больше.\n\n'
+        'Если не уверены, оставьте «Обычное». Звук ограничивает сама телефонная линия, поэтому «Высокое» даёт лишь '
+        'небольшую разницу. Уже записанные звонки не меняются.',
+        'Koliko detalja zvuka se čuva u fajlu. Što je više detalja, zvuk je jasniji i zauzima više prostora.\n\n'
+        'Nizak: 32 kbit u sekundi, oko 14 MB za sat razgovora.\n'
+        'Standardan: 64 kbit u sekundi, oko 29 MB za sat.\n'
+        'Visok: 96 kbit u sekundi, oko 43 MB za sat.\n\n'
+        'Kada su uključeni „Odvojeni kanali“, fajlovi su dvostruko veći.\n\n'
+        'Ako niste sigurni, ostavite „Standardan“. Zvuk ograničava sama telefonska linija, pa „Visok“ donosi samo malu '
+        'razliku. Već snimljeni pozivi se ne menjaju.'),
     'qSmall': ('Small', 'Низкое', 'Nizak'),
     'qStandard': ('Standard', 'Обычное', 'Standardan'),
     'qHigh': ('High', 'Высокое', 'Visok'),
@@ -548,9 +659,9 @@ T = {
     's6Skipped': ('Skipped.', 'Пропущено.', 'Preskočeno.'),
     's6Skip': ('Skip the test call', 'Пропустить пробный звонок', 'Preskoči probni poziv'),
     's6Waits': (
-        'The last step: one call shows whether recording works on this phone.',
-        'Последний шаг: один звонок покажет, работает ли запись на этом телефоне.',
-        'Poslednji korak: jedan poziv pokazuje da li snimanje radi na ovom telefonu.'),
+        'One call shows whether recording works on this phone.',
+        'Один звонок покажет, работает ли запись на этом телефоне.',
+        'Jedan poziv pokazuje da li snimanje radi na ovom telefonu.'),
     'doneTitle': ('Recording is on', 'Запись включена', 'Snimanje je uključeno'),
     'doneText': (
         'Every call is recorded automatically from now on.',
@@ -588,6 +699,10 @@ T = {
 META = {
     'permsLeft': {'placeholders': {'n': {'type': 'int'}}},
     'stepOf': {'placeholders': {'n': {'type': 'int'}}},
+    's8What': {'placeholders': {'mb': {'type': 'int'}}},
+    's8Button': {'placeholders': {'mb': {'type': 'int'}}},
+    's8Model': {'placeholders': {'name': {'type': 'String'}}},
+    'infoAbout': {'placeholders': {'name': {'type': 'String'}}},
     'selectedCount': {'placeholders': {'n': {'type': 'int'}}},
     'deleteManyTitle': {'placeholders': {'n': {'type': 'int'}}},
     'copied': {'placeholders': {'number': {'type': 'String'}}},

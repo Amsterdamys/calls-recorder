@@ -42,7 +42,8 @@ class _SetupPageState extends State<SetupPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !scroll.hasClients) return;
       final card = currentKey.currentContext;
-      if (now == SetupStep.done || card == null) {
+      // Recording has just started to work, or everything is done: that news is at the top.
+      if (now == SetupStep.keep || now == SetupStep.done || card == null) {
         scroll.jumpTo(0);
       } else {
         Scrollable.ensureVisible(card, alignment: 0.1, duration: const Duration(milliseconds: 250));
@@ -65,8 +66,15 @@ class _SetupPageState extends State<SetupPage> {
     FocusScope.of(context).unfocus();
   }
 
-  Future<void> remember(String key) async {
-    await Api.setPref(key, true);
+  Future<void> remember(String key, [bool value = true]) async {
+    await Api.setPref(key, value);
+    await widget.model.refresh();
+  }
+
+  /// Transcripts on, and the one download they need.
+  Future<void> getSpeech() async {
+    await Api.setPref('text', true);
+    await Api.speechStart();
     await widget.model.refresh();
   }
 
@@ -95,18 +103,36 @@ class _SetupPageState extends State<SetupPage> {
         final tested = h.tested || widget.model.recordings.isNotEmpty;
         final now = setupStep(h, debuggingConfirmed: debuggingConfirmed, tested: tested);
         final done = now == SetupStep.done;
-        final keepDone = h.prefs['keepDone'] == true;
+        // From the step after the test call on, calls are being recorded.
+        final working = now.index >= SetupStep.keep.index;
+        final honor = h.maker == 'honor' || h.maker == 'huawei';
+        final speech = h.speech;
+        final speechState = speech['state'] as String? ?? 'missing';
+        final speechMb = TextRows.mb((speech['total'] as num?) ?? 0);
         follow(now);
 
         // [doneNote] and [waitNote] are the one line under a step that is not the open one.
-        Widget step(SetupStep s, String title, List<Widget> body, {String? doneNote, String? waitNote}) => _StepCard(
-          key: now == s ? currentKey : null,
-          number: s.index + 1,
-          title: title,
-          state: now.index > s.index ? _StepState.done : (now == s ? _StepState.current : _StepState.waiting),
-          label: now == s ? l.stepOf(s.index + 1) : null,
-          note: now.index > s.index ? doneNote : (now == s ? null : waitNote),
-          children: body,
+        // A step the user left for later is not ticked, and [reopen] brings it back.
+        Widget step(SetupStep s, String title, List<Widget> body, {String? doneNote, String? waitNote, bool skipped = false, VoidCallback? reopen}) =>
+            _StepCard(
+              key: now == s ? currentKey : null,
+              number: s.index + 1,
+              title: title,
+              state: now.index > s.index ? (skipped ? _StepState.skipped : _StepState.done) : (now == s ? _StepState.current : _StepState.waiting),
+              label: now == s ? l.stepOf(s.index + 1) : null,
+              note: now.index > s.index ? doneNote : (now == s ? null : waitNote),
+              reopen: now.index > s.index && skipped ? reopen : null,
+              children: body,
+            );
+
+        // The quiet way past a step: a link, never a button.
+        Widget skip(String text, VoidCallback onPressed) => Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
+            onPressed: onPressed,
+            child: Text(text),
+          ),
         );
 
         final steps = <Widget>[
@@ -293,17 +319,94 @@ class _SetupPageState extends State<SetupPage> {
                 ],
               ),
               const SizedBox(height: 4),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
-                  onPressed: () => remember('testSkipped'),
-                  child: Text(l.s6Skip),
-                ),
-              ),
+              skip(l.s6Skip, () => remember('testSkipped')),
             ],
             doneNote: link['callOk'] == true || widget.model.recordings.isNotEmpty ? l.s6Done : l.s6Skipped,
             waitNote: l.s6Waits,
+          ),
+          step(
+            SetupStep.keep,
+            l.nextKeepTitle,
+            [
+              Text(switch (h.maker) {
+                'honor' || 'huawei' => l.keepHonor,
+                'xiaomi' || 'redmi' || 'poco' => l.keepXiaomi,
+                'samsung' => l.keepSamsung,
+                _ => l.keepOther,
+              }, style: tt.bodyMedium),
+              const SizedBox(height: 8),
+              _Note(l.s7Why),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () => Api.fix(honor ? 'autoLaunch' : 'appSettings'),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: Text(honor ? l.openAppLaunch : l.openAppSettings),
+                  ),
+                  OutlinedButton(onPressed: () => remember('keepDone'), child: Text(l.keepDone)),
+                ],
+              ),
+              skip(l.s7Skip, () => remember('keepSkipped')),
+            ],
+            doneNote: h.prefs['keepDone'] == true ? l.s7Done : l.s7Skipped,
+            waitNote: l.s7Waits,
+            skipped: h.prefs['keepDone'] != true,
+            reopen: () => remember('keepSkipped', false),
+          ),
+          step(
+            SetupStep.text,
+            l.s8Title,
+            [
+              Text(l.s8Text, style: tt.bodyMedium),
+              const SizedBox(height: 12),
+              _Point(icon: Icons.download_rounded, text: l.s8What(speechMb)),
+              if (h.speechName.isNotEmpty) _Point(icon: Icons.memory_rounded, text: l.s8Model(h.speechName)),
+              _Point(icon: Icons.money_off_rounded, text: l.s8Free),
+              _Point(icon: Icons.lock_outline_rounded, text: l.s8Private),
+              _Point(icon: Icons.tune_rounded, text: l.s8Optional),
+              _Note(l.s8Languages),
+              const SizedBox(height: 12),
+              if (speechState == 'downloading' || speechState == 'checking') ...[
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    speechState == 'checking' ? l.speechChecking : l.speechDownloading(TextRows.mb((speech['done'] as num?) ?? 0), speechMb),
+                    style: tt.labelLarge,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    minHeight: 6,
+                    value: speechState == 'downloading' && ((speech['total'] as num?) ?? 0) > 0
+                        ? ((speech['done'] as num?) ?? 0) / (speech['total'] as num)
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (speechState == 'downloading') OutlinedButton(onPressed: Api.speechCancel, child: Text(l.cancel)),
+              ] else ...[
+                if (speechState == 'failed')
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(switch (speech['why']) {
+                      'space' => l.speechFailedSpace,
+                      'damaged' => l.speechFailedDamaged,
+                      _ => l.speechFailedNetwork,
+                    }, style: tt.bodySmall?.copyWith(color: scheme.error)),
+                  ),
+                FilledButton.icon(onPressed: getSpeech, icon: const Icon(Icons.download_rounded, size: 18), label: Text(l.s8Button(speechMb))),
+                skip(l.s8Skip, () => remember('textSkipped')),
+              ],
+            ],
+            doneNote: h.speechReady ? l.s8Done : l.s8Skipped,
+            waitNote: l.s8Waits,
+            skipped: !h.speechReady,
+            reopen: () => remember('textSkipped', false),
           ),
         ];
 
@@ -325,7 +428,7 @@ class _SetupPageState extends State<SetupPage> {
               controller: scroll,
               padding: EdgeInsets.fromLTRB(12, 4, 12, 32 + MediaQuery.paddingOf(context).bottom),
               children: [
-                if (done) ...[
+                if (working) ...[
                   // The end of the hardest thing this app asks for: say that it worked, first and large.
                   Material(
                     color: look.ok,
@@ -351,32 +454,19 @@ class _SetupPageState extends State<SetupPage> {
                       ),
                     ),
                   ),
-                  if (!keepDone) ...[
-                    heading(l.nextTitle),
-                    _Tip(
-                      icon: Icons.battery_saver_rounded,
-                      title: l.nextKeepTitle,
-                      text: switch (h.maker) {
-                        'honor' || 'huawei' => l.keepHonor,
-                        'xiaomi' || 'redmi' || 'poco' => l.keepXiaomi,
-                        'samsung' => l.keepSamsung,
-                        _ => l.keepOther,
-                      },
-                      action: Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          // On Honor the switches are not on the app's own page, so the button would mislead.
-                          if (h.maker != 'honor' && h.maker != 'huawei') FilledButton(onPressed: () => Api.fix('appSettings'), child: Text(l.openAppSettings)),
-                          OutlinedButton(onPressed: () => remember('keepDone'), child: Text(l.keepDone)),
-                        ],
-                      ),
+                  if (!done) ...[
+                    // Recording works; what is left makes it last. The way out is a quiet link,
+                    // so that nobody leaves by accident with a step half done.
+                    heading(l.moreSteps),
+                    steps[SetupStep.keep.index],
+                    steps[SetupStep.text.index],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(l.setupLater)),
                     ),
-                  ],
-                  const SizedBox(height: 12),
-                  Padding(
-                    padding: EdgeInsets.zero,
-                    child: FilledButton(
+                  ] else ...[
+                    const SizedBox(height: 12),
+                    FilledButton(
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rowRadius)),
@@ -384,9 +474,9 @@ class _SetupPageState extends State<SetupPage> {
                       onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
                       child: Text(l.toRecordings),
                     ),
-                  ),
+                  ],
                   heading(l.stepsDone),
-                  ...steps,
+                  ...(done ? steps : steps.take(SetupStep.keep.index)),
                 ] else ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
@@ -452,10 +542,10 @@ class _SetupPageState extends State<SetupPage> {
   }
 }
 
-enum _StepState { done, current, waiting }
+enum _StepState { done, skipped, current, waiting }
 
 class _StepCard extends StatelessWidget {
-  const _StepCard({super.key, required this.number, required this.title, required this.state, required this.children, this.label, this.note});
+  const _StepCard({super.key, required this.number, required this.title, required this.state, required this.children, this.label, this.note, this.reopen});
   final int number;
   final String title;
   final _StepState state;
@@ -465,6 +555,9 @@ class _StepCard extends StatelessWidget {
 
   /// One line under the title of a step that is not open.
   final String? note;
+
+  /// For a step that was left for later: opens it again.
+  final VoidCallback? reopen;
   final List<Widget> children;
 
   @override
@@ -473,6 +566,7 @@ class _StepCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final look = Look.of(context);
     final current = state == _StepState.current;
+    final skipped = state == _StepState.skipped;
     final waiting = state == _StepState.waiting;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -507,7 +601,10 @@ class _StepCard extends StatelessWidget {
                         color: current ? scheme.primary : Colors.transparent,
                         border: current ? null : Border.all(color: scheme.outline, width: 1.5),
                       ),
-                      child: Text('$number', style: tt.labelLarge?.copyWith(color: current ? scheme.onPrimary : scheme.onSurfaceVariant)),
+                      // A step left for later is neither ticked nor numbered: a plain dash.
+                      child: skipped
+                          ? Icon(Icons.remove_rounded, size: 18, color: scheme.onSurfaceVariant, semanticLabel: L.of(context).semSkipped)
+                          : Text('$number', style: tt.labelLarge?.copyWith(color: current ? scheme.onPrimary : scheme.onSurfaceVariant)),
                     ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -540,6 +637,11 @@ class _StepCard extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
                 ),
               ],
+              if (reopen != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 30),
+                  child: TextButton(onPressed: reopen, child: Text(L.of(context).stepReopen)),
+                ),
             ],
           ),
         ),
@@ -603,43 +705,28 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// What to do after the setup.
-class _Tip extends StatelessWidget {
-  const _Tip({required this.icon, required this.title, required this.text, this.action});
+/// One of the short facts of the transcripts step: what it costs, where the text goes.
+class _Point extends StatelessWidget {
+  const _Point({required this.icon, required this.text});
   final IconData icon;
-  final String title, text;
-  final Widget? action;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(cardRadius),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 24, color: scheme.onSurface),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: tt.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(text, style: tt.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                    if (action != null) ...[const SizedBox(height: 10), action!],
-                  ],
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(icon, size: 18, color: scheme.onSurface),
           ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: tt.bodyMedium)),
+        ],
       ),
     );
   }

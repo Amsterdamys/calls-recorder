@@ -332,7 +332,7 @@ class LSr extends L {
 
   @override
   String stepOf(int n) {
-    return 'Korak $n od 6';
+    return 'Korak $n od 8';
   }
 
   @override
@@ -489,7 +489,7 @@ class LSr extends L {
 
   @override
   String get keepHonor =>
-      'Telefoni Honor i Huawei zatvaraju aplikacije koje rade u pozadini. Otvorite Podešavanja → Aplikacije → Pokretanje aplikacija, pronađite Call Recorder, isključite automatsko upravljanje, zatim uključite automatsko pokretanje, sekundarno pokretanje i rad u pozadini.';
+      'Telefoni Honor i Huawei zatvaraju aplikacije koje rade u pozadini. Dodirnite dugme ispod: otvara se lista „Pokretanje aplikacija“. Pronađite u njoj Call Recorder, isključite automatsko upravljanje, zatim uključite automatsko pokretanje, sekundarno pokretanje i rad u pozadini. Ako se otvori druga stranica, lista je u Podešavanja → Aplikacije → Pokretanje aplikacija.';
 
   @override
   String get keepXiaomi =>
@@ -505,6 +505,96 @@ class LSr extends L {
 
   @override
   String get toRecordings => 'Idi na snimke';
+
+  @override
+  String get moreSteps => 'Da završite podešavanje';
+
+  @override
+  String get setupLater => 'Završi kasnije';
+
+  @override
+  String get setupUnfinished => 'Podešavanje nije završeno';
+
+  @override
+  String get setupContinue => 'Nastavi podešavanje';
+
+  @override
+  String get s7Why =>
+      'Bez ovoga telefon može posle nekog vremena da zatvori Call Recorder. Pozivi se i dalje snimaju, ali ikona statusa nestaje i aplikacija više ne može da vas upozori kada nešto nije u redu.';
+
+  @override
+  String get openAppLaunch => 'Otvori „Pokretanje aplikacija“';
+
+  @override
+  String get s7Skip => 'Preskoči ovaj korak';
+
+  @override
+  String get stepReopen => 'Uradi ovaj korak sada';
+
+  @override
+  String get semSkipped => 'Preskočeno';
+
+  @override
+  String get s7Done => 'Telefonu je rečeno da ne zatvara aplikaciju.';
+
+  @override
+  String get s7Skipped =>
+      'Preskočeno. Ako ikona statusa ikada nestane, vratite se na ovaj korak.';
+
+  @override
+  String get s7Waits => 'Da telefon ne zatvara Call Recorder u pozadini.';
+
+  @override
+  String get s8Title => 'Transkripti poziva (po želji)';
+
+  @override
+  String get s8Text =>
+      'Call Recorder može da zapiše šta je rečeno u svakom pozivu. Tada poziv možete da pročitate i da ga pronađete po bilo kojoj reči koja je u njemu izgovorena.';
+
+  @override
+  String s8What(int mb) {
+    return 'Za to je aplikaciji potreban model govora: jedno preuzimanje, $mb MB.';
+  }
+
+  @override
+  String s8Model(String name) {
+    return 'Model: $name';
+  }
+
+  @override
+  String get s8Free => 'Besplatno. Bez naloga i bez plaćanja.';
+
+  @override
+  String get s8Private =>
+      'Privatno. Tekst nastaje na ovom telefonu; ni snimak ni tekst se nikuda ne šalju.';
+
+  @override
+  String get s8Optional =>
+      'Po želji. Snimanje radi i bez toga, a transkripte možete kasnije da uključite ili isključite u podešavanjima.';
+
+  @override
+  String get s8Languages =>
+      'Razume srpski, engleski, ruski i druge evropske jezike, a greši najčešće u imenima i brojevima.';
+
+  @override
+  String s8Button(int mb) {
+    return 'Preuzmi $mb MB';
+  }
+
+  @override
+  String get s8Skip => 'Ne sada';
+
+  @override
+  String get s8Done =>
+      'Transkripti su uključeni. Tekst poziva se pojavljuje otprilike minut posle njega.';
+
+  @override
+  String get s8Skipped =>
+      'Nije preuzeto. To možete uraditi bilo kada: Podešavanja → Transkripti.';
+
+  @override
+  String get s8Waits =>
+      'Po želji: tekst vaših poziva, napisan na ovom telefonu.';
 
   @override
   String get recordCalls => 'Snimaj pozive';
@@ -544,7 +634,20 @@ class LSr extends L {
   String get stereoD => 'Vi u jednom uhu, sagovornik u drugom';
 
   @override
+  String get stereoInfo =>
+      'U pozivu su dva glasa: vaš i sagovornikov.\n\nIsključeno: oba glasa su pomešana, kao što ih čujete u razgovoru. To odgovara većini ljudi.\n\nUključeno: svaki glas se čuva odvojeno u istom fajlu. U slušalicama sebe čujete u jednom uhu, a sagovornika u drugom. To pomaže kada oboje govorite u isto vreme ili kada je jedan glas mnogo tiši, pa želite da pojačate samo njega u programu za obradu zvuka. Fajlovi su dvostruko veći.\n\nTranskripti se prave u oba slučaja. Važi od sledećeg poziva.';
+
+  @override
+  String infoAbout(String name) {
+    return 'Šta je ovo: $name';
+  }
+
+  @override
   String get quality => 'Kvalitet';
+
+  @override
+  String get qualityInfo =>
+      'Koliko detalja zvuka se čuva u fajlu. Što je više detalja, zvuk je jasniji i zauzima više prostora.\n\nNizak: 32 kbit u sekundi, oko 14 MB za sat razgovora.\nStandardan: 64 kbit u sekundi, oko 29 MB za sat.\nVisok: 96 kbit u sekundi, oko 43 MB za sat.\n\nKada su uključeni „Odvojeni kanali“, fajlovi su dvostruko veći.\n\nAko niste sigurni, ostavite „Standardan“. Zvuk ograničava sama telefonska linija, pa „Visok“ donosi samo malu razliku. Već snimljeni pozivi se ne menjaju.';
 
   @override
   String get qSmall => 'Nizak';
@@ -811,7 +914,7 @@ class LSr extends L {
 
   @override
   String get s6Waits =>
-      'Poslednji korak: jedan poziv pokazuje da li snimanje radi na ovom telefonu.';
+      'Jedan poziv pokazuje da li snimanje radi na ovom telefonu.';
 
   @override
   String get doneTitle => 'Snimanje je uključeno';

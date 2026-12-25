@@ -690,7 +690,7 @@ abstract class L {
   /// No description provided for @stepOf.
   ///
   /// In en, this message translates to:
-  /// **'Step {n} of 6'**
+  /// **'Step {n} of 8'**
   String stepOf(int n);
 
   /// No description provided for @s1Title.
@@ -960,7 +960,7 @@ abstract class L {
   /// No description provided for @keepHonor.
   ///
   /// In en, this message translates to:
-  /// **'Honor and Huawei phones close apps that run in the background. Open Settings → Apps → App launch, find Call Recorder, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and “Run in background”.'**
+  /// **'Honor and Huawei phones close apps that run in the background. Tap the button below: the list “App launch” opens. Find Call Recorder in it, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and “Run in background”. If another page opens, the list is in Settings → Apps → App launch.'**
   String get keepHonor;
 
   /// No description provided for @keepXiaomi.
@@ -986,6 +986,156 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Go to the recordings'**
   String get toRecordings;
+
+  /// No description provided for @moreSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'To finish the setup'**
+  String get moreSteps;
+
+  /// No description provided for @setupLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish later'**
+  String get setupLater;
+
+  /// No description provided for @setupUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'The setup is not finished'**
+  String get setupUnfinished;
+
+  /// No description provided for @setupContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue the setup'**
+  String get setupContinue;
+
+  /// No description provided for @s7Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this the phone can close Call Recorder after a while. Calls are still recorded, but the status icon disappears and the app can no longer warn you when something is wrong.'**
+  String get s7Why;
+
+  /// No description provided for @openAppLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Open “App launch”'**
+  String get openAppLaunch;
+
+  /// No description provided for @s7Skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this step'**
+  String get s7Skip;
+
+  /// No description provided for @stepReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Do this step now'**
+  String get stepReopen;
+
+  /// No description provided for @semSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get semSkipped;
+
+  /// No description provided for @s7Done.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone was told to leave the app running.'**
+  String get s7Done;
+
+  /// No description provided for @s7Skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped. If the status icon ever disappears, come back to this step.'**
+  String get s7Skipped;
+
+  /// No description provided for @s7Waits.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the phone from closing Call Recorder in the background.'**
+  String get s7Waits;
+
+  /// No description provided for @s8Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts of calls (optional)'**
+  String get s8Title;
+
+  /// No description provided for @s8Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Recorder can write down what was said in every call. Then you can read a call, and find it by any word that was said in it.'**
+  String get s8Text;
+
+  /// No description provided for @s8What.
+  ///
+  /// In en, this message translates to:
+  /// **'For this the app needs a speech model: one download of {mb} MB.'**
+  String s8What(int mb);
+
+  /// No description provided for @s8Model.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {name}'**
+  String s8Model(String name);
+
+  /// No description provided for @s8Free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free. No account and no payment.'**
+  String get s8Free;
+
+  /// No description provided for @s8Private.
+  ///
+  /// In en, this message translates to:
+  /// **'Private. The text is written on this phone; no recording and no text is sent anywhere.'**
+  String get s8Private;
+
+  /// No description provided for @s8Optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Recording works without it, and you can turn it on or off later in Settings.'**
+  String get s8Optional;
+
+  /// No description provided for @s8Languages.
+  ///
+  /// In en, this message translates to:
+  /// **'It understands English, Serbian, Russian and other European languages, and it makes mistakes, mostly in names and numbers.'**
+  String get s8Languages;
+
+  /// No description provided for @s8Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {mb} MB'**
+  String s8Button(int mb);
+
+  /// No description provided for @s8Skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get s8Skip;
+
+  /// No description provided for @s8Done.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts are on. The text of a call appears about a minute after it.'**
+  String get s8Done;
+
+  /// No description provided for @s8Skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded. You can do it any time in Settings → Transcripts.'**
+  String get s8Skipped;
+
+  /// No description provided for @s8Waits.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: the text of your calls, written on this phone.'**
+  String get s8Waits;
 
   /// No description provided for @recordCalls.
   ///
@@ -1059,11 +1209,29 @@ abstract class L {
   /// **'You in one ear, the other person in the other'**
   String get stereoD;
 
+  /// No description provided for @stereoInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'A call has two voices: yours and the other person’s.\n\nOff: both voices are mixed together, as you hear them in a call. This suits most people.\n\nOn: each voice is kept apart in the same file. In headphones you hear yourself in one ear and the other person in the other. This helps when both of you talk at the same time, or when one voice is much quieter and you want to make only that one louder in an audio editor. The files are twice as large.\n\nTranscripts are made either way. Applies from the next call.'**
+  String get stereoInfo;
+
+  /// No description provided for @infoAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this: {name}'**
+  String infoAbout(String name);
+
   /// No description provided for @quality.
   ///
   /// In en, this message translates to:
   /// **'Quality'**
   String get quality;
+
+  /// No description provided for @qualityInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'How much detail of the sound is kept in the file. More detail sounds clearer and takes more space.\n\nSmall: 32 kbit per second, about 14 MB for an hour of calls.\nStandard: 64 kbit per second, about 29 MB for an hour.\nHigh: 96 kbit per second, about 43 MB for an hour.\n\nWith “Separate channels” on, the files are twice as large.\n\nIf you are not sure, keep Standard. The phone line itself limits the sound, so High makes only a small difference. Calls already recorded do not change.'**
+  String get qualityInfo;
 
   /// No description provided for @qSmall.
   ///
@@ -1518,7 +1686,7 @@ abstract class L {
   /// No description provided for @s6Waits.
   ///
   /// In en, this message translates to:
-  /// **'The last step: one call shows whether recording works on this phone.'**
+  /// **'One call shows whether recording works on this phone.'**
   String get s6Waits;
 
   /// No description provided for @doneTitle.

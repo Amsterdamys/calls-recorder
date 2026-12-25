@@ -36,6 +36,8 @@ Map<String, dynamic> state({
   bool everPaired = false,
   bool callOk = false,
   bool keepDone = false,
+  bool keepSkipped = false,
+  bool textSkipped = false,
 }) =>
     {
       'armed': up,
@@ -59,7 +61,7 @@ Map<String, dynamic> state({
         'startError': startError,
       },
       'perms': {'notifications': perms, 'callLog': perms, 'overlay': perms, 'allFiles': perms, 'battery': perms},
-      'prefs': {'enabled': true, 'quality': 64, 'autoDeleteDays': 30, 'keepDone': keepDone},
+      'prefs': {'enabled': true, 'quality': 64, 'autoDeleteDays': 30, 'keepDone': keepDone, 'keepSkipped': keepSkipped, 'textSkipped': textSkipped},
       'dir': '/storage/emulated/0/Recordings/CallRecorder',
       'lang': lang,
       // What the Android side resolved: the choice, or else the phone's language.
@@ -287,7 +289,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
-    expect(find.text('Step 1 of 6'), findsOneWidget);
+    expect(find.text('Step 1 of 8'), findsOneWidget);
     await close(t, model);
   });
 
@@ -297,7 +299,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
     }
     expect(find.text('Pair again'), findsOneWidget);
-    expect(find.text('Step 4 of 6'), findsNothing);
+    expect(find.text('Step 4 of 8'), findsNothing);
     await close(t, model);
   });
 
@@ -520,16 +522,17 @@ void main() {
     });
   }
 
-  Map<String, dynamic> withText(String lang, {String model = 'ready', String current = '', double progress = 0, int waiting = 0, int missing = 0, String why = '', bool on = true}) =>
+  Map<String, dynamic> withText(String lang, {String model = 'ready', String current = '', double progress = 0, double overall = 0, int waiting = 0, int missing = 0, String why = '', bool on = true}) =>
       state(paired: true, up: true, lang: lang)
         ..['text'] = {
           'enabled': on,
           'unsupported': false,
           'current': current,
           'progress': progress,
+          'overall': overall,
           'waiting': waiting,
           'missing': missing,
-          'model': {'state': model, 'why': why, 'done': 288 * 1048576, 'total': 671607391},
+          'model': {'state': model, 'name': 'NVIDIA Parakeet TDT 0.6B v3', 'why': why, 'done': 288 * 1048576, 'total': 671607391},
         };
 
   for (final lang in languages.keys) {
@@ -604,11 +607,68 @@ void main() {
       for (final (raw, text) in states) {
         final model = await show(t, lang, raw, (m) => SettingsPage(model: m), scale: 1.3, width: 320);
         expect(find.text(text), findsOneWidget, reason: text);
+        expect(find.text('NVIDIA Parakeet TDT 0.6B v3'), findsOneWidget, reason: 'the model is named: $text');
         expect(t.takeException(), isNull, reason: text);
         await close(t, model);
       }
     });
+
+    testWidgets('$lang: Settings shows one progress for the whole queue, not the one of the current call', (t) async {
+      final model = await show(t, lang, withText(lang, current: 'a', progress: 0.9, overall: 0.25, waiting: 5), (m) => SettingsPage(model: m));
+      expect(find.text(l.textWorking(25)), findsOneWidget);
+      expect(find.text(l.textWorking(90)), findsNothing);
+      expect(t.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.25);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: Separate channels and Quality explain themselves when asked, and asking changes nothing', (t) async {
+      final model = await show(t, lang, state(paired: true, up: true), (m) => SettingsPage(model: m), scale: 1.3, width: 320);
+      expect(t.takeException(), isNull);
+      for (final (name, text) in [(l.stereo, l.stereoInfo), (l.quality, l.qualityInfo)]) {
+        final button = find.byTooltip(l.infoAbout(name));
+        expect(t.getSize(find.ancestor(of: button, matching: find.byType(IconButton))).shortestSide, greaterThanOrEqualTo(48));
+        await t.tap(button);
+        await t.pump(const Duration(milliseconds: 300));
+        expect(find.text(text), findsOneWidget);
+        await t.tap(find.widgetWithText(TextButton, l.close));
+        await t.pump(const Duration(milliseconds: 300));
+        expect(find.text(text), findsNothing);
+      }
+      expect(t.widget<Switch>(find.descendant(of: find.widgetWithText(ListTile, l.stereo), matching: find.byType(Switch))).value, isFalse);
+      await close(t, model);
+    });
   }
+
+  testWidgets('Back closes the player, then the search, and only then leaves the app', (t) async {
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => HomePage(model: m));
+    var left = 0;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+      if (c.method == 'SystemNavigator.pop') left++;
+      return null;
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    Future<void> back() async {
+      await t.binding.handlePopRoute();
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    await t.tap(find.byTooltip('Search'));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text('+7 912 345-67-89'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byType(PlayerBar), findsOneWidget);
+    await back();
+    expect(find.byType(PlayerBar), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('+7 912 345-67-89'), findsOneWidget);
+    expect(left, 0);
+    await back();
+    expect(find.byType(TextField), findsNothing);
+    expect(left, 0);
+    await back();
+    expect(left, 1);
+    await close(t, model);
+  });
 
   testWidgets('turning transcripts on asks before the download, and only then starts it', (t) async {
     final sent = <MethodCall>[];
@@ -624,6 +684,124 @@ void main() {
     expect(sent.where((c) => c.method == 'speechStart').length, 1);
     expect(sent.singleWhere((c) => c.method == 'setPref').arguments, {'key': 'text', 'value': true});
     await close(t, model);
+  });
+
+  /// Recording works and the test call is behind: the two steps that are left.
+  Map<String, dynamic> after(String lang, {String maker = 'google', bool keepDone = false, bool keepSkipped = false, bool textSkipped = false, String model = 'missing'}) =>
+      state(paired: true, up: true, callOk: true, lang: lang, maker: maker, keepDone: keepDone, keepSkipped: keepSkipped, textSkipped: textSkipped)
+        ..['text'] = {
+          'enabled': model == 'ready',
+          'unsupported': false,
+          'current': '',
+          'progress': 0,
+          'waiting': 0,
+          'missing': 0,
+          'model': {'name': 'NVIDIA Parakeet TDT 0.6B v3', 'state': model, 'why': '', 'done': 288 * 1048576, 'total': 671607391},
+        };
+
+  for (final lang in languages.keys) {
+    final l = lookupL(localeFor(lang));
+
+    testWidgets('$lang: after the test call the next step is open, and the only way out is a quiet link', (t) async {
+      final model = await show(t, lang, after(lang, maker: 'honor'), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
+      expect(find.text(l.doneTitle), findsOneWidget);
+      expect(find.text(l.stepOf(7)), findsOneWidget);
+      expect(find.text(l.keepHonor), findsOneWidget);
+      expect(find.text(l.s7Why), findsOneWidget);
+      // The step's own button is the filled one; leaving is plain text, and the big button is not there yet.
+      expect(find.widgetWithText(FilledButton, l.openAppLaunch), findsOneWidget);
+      expect(find.text(l.toRecordings), findsNothing);
+      expect(find.widgetWithText(TextButton, l.setupLater), findsOneWidget);
+      expect(find.widgetWithText(TextButton, l.s7Skip), findsOneWidget);
+      // The transcripts step waits below, closed.
+      expect(find.text(l.s8Title), findsOneWidget);
+      expect(find.text(l.s8Waits), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: the transcripts step says what it costs, that it is private and optional, and offers the download', (t) async {
+      final model = await show(t, lang, after(lang, keepDone: true), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
+      expect(find.text(l.stepOf(8)), findsOneWidget);
+      for (final text in [l.s8Text, l.s8What(640), l.s8Model('NVIDIA Parakeet TDT 0.6B v3'), l.s8Free, l.s8Private, l.s8Optional, l.s8Languages]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.widgetWithText(FilledButton, l.s8Button(640)), findsOneWidget);
+      expect(find.widgetWithText(TextButton, l.s8Skip), findsOneWidget);
+      expect(find.text(l.toRecordings), findsNothing);
+      expect(find.text(l.s7Done), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: while the speech model downloads the step shows how far it is', (t) async {
+      final model = await show(t, lang, after(lang, keepDone: true, model: 'downloading'), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
+      expect(find.text(l.speechDownloading(288, 640)), findsOneWidget);
+      expect(find.text(l.cancel), findsOneWidget);
+      expect(find.text(l.s8Skip), findsNothing);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: with both steps done or left for later the setup ends, and a step left for later can be opened again', (t) async {
+      final model = await show(t, lang, after(lang, keepSkipped: true, model: 'ready'), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
+      expect(find.widgetWithText(FilledButton, l.toRecordings), findsOneWidget);
+      expect(find.text(l.setupLater), findsNothing);
+      expect(find.text(l.s7Skipped), findsOneWidget);
+      expect(find.text(l.s8Done), findsOneWidget);
+      expect(find.widgetWithText(TextButton, l.stepReopen), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+
+    testWidgets('$lang: the main screen keeps the way back to a setup that is not finished', (t) async {
+      final model = await show(t, lang, after(lang), (m) => HomePage(model: m), scale: 1.3, width: 320);
+      expect(find.text(l.setupUnfinished), findsOneWidget);
+      expect(find.text(l.nextKeepTitle), findsOneWidget);
+      await t.tap(find.widgetWithText(FilledButton, l.setupContinue));
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(milliseconds: 300));
+      }
+      expect(find.text(l.stepOf(7)), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t, model);
+    });
+  }
+
+  testWidgets('the main screen has no reminder once both steps are done or left for later', (t) async {
+    final model = await show(t, 'en', after('en', keepDone: true, textSkipped: true), (m) => HomePage(model: m));
+    expect(find.byType(SetupReminder), findsNothing);
+    await close(t, model);
+  });
+
+  testWidgets('the buttons of the last two steps do what they say', (t) async {
+    final sent = <MethodCall>[];
+    Future<void> at(Map<String, dynamic> raw, Future<void> Function() act) async {
+      final model = await show(t, 'en', raw, (m) => SetupPage(model: m), recs: []);
+      await answer(t, () => raw, sent: sent);
+      sent.clear();
+      await act();
+      await t.pump(const Duration(milliseconds: 200));
+      await close(t, model);
+    }
+
+    List<Object?> prefs() => [for (final c in sent.where((c) => c.method == 'setPref')) '${(c.arguments as Map)['key']}=${(c.arguments as Map)['value']}'];
+
+    await at(after('en', maker: 'honor'), () => t.tap(find.text('Open “App launch”')));
+    expect(sent.singleWhere((c) => c.method == 'fix').arguments, {'what': 'autoLaunch'});
+    await at(after('en'), () => t.tap(find.text('Open the app settings')));
+    expect(sent.singleWhere((c) => c.method == 'fix').arguments, {'what': 'appSettings'});
+    await at(after('en'), () => t.tap(find.text('I have done this')));
+    expect(prefs(), ['keepDone=true']);
+    await at(after('en'), () => t.tap(find.text('Skip this step')));
+    expect(prefs(), ['keepSkipped=true']);
+    await at(after('en', keepDone: true), () => t.tap(find.text('Download 640 MB')));
+    expect(prefs(), ['text=true']);
+    expect(sent.where((c) => c.method == 'speechStart').length, 1);
+    await at(after('en', keepDone: true), () => t.tap(find.text('Not now')));
+    expect(prefs(), ['textSkipped=true']);
+    await at(after('en', keepSkipped: true, textSkipped: true), () => t.tap(find.text('Do this step now').first));
+    expect(prefs(), ['keepSkipped=false']);
   });
 
   test('a search word marks its letters in the line, whatever their case', () {

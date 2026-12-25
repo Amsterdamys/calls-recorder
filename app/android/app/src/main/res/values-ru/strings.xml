@@ -35,7 +35,7 @@
     <string name="n_wait_t">Нажмите «Подключить устройство с помощью кода подключения»</string>
     <string name="n_wait_d">Сначала нажмите на слова «Отладка по Wi-Fi», а не на переключатель. Затем появится код из шести цифр.</string>
     <string name="n_enter_t">Введите код подключения</string>
-    <string name="n_enter_d">Введите шесть цифр, которые сейчас на экране.</string>
+    <string name="n_enter_d">Нажмите «Ввести код» или стрелку ↩ и введите шесть цифр с экрана.</string>
     <string name="n_enter_action">Ввести код</string>
     <string name="n_enter_label">Шесть цифр (они под клавишей ?123)</string>
     <string name="n_pairing_t">Подключение…</string>

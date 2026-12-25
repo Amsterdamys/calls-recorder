@@ -250,7 +250,12 @@ def locale():
     adb('root')
     time.sleep(3)
     adb('wait-for-device')
-    sh('setprop persist.sys.locale %s; stop; sleep 2; start' % want)
+    # Stopped and started in two calls: when the shell of the first one dies with the
+    # framework, a "start" in the same line never runs and the emulator stays down.
+    sh('setprop persist.sys.locale %s; stop' % want)
+    time.sleep(3)
+    adb('wait-for-device')
+    sh('start')
     time.sleep(25)
     adb('wait-for-device')
     for _ in range(90):
@@ -527,11 +532,22 @@ def pairing():
     test_call()
     hang_up()
     launch()
-    wait(t('doneTitle'), 40)
-    shot('15-setup-done')
-    swipe(-1600)
-    swipe(-1600)
-    shot('16-setup-done-steps')
+    # Recording works; two steps are left. Leaving now keeps the way back on the main screen.
+    wait(t('s7Skip'), 40)
+    shot('15-setup-step-7-keep-the-app')
+    scroll_to(t('setupLater'))
+    tap(t('setupLater'))
+    wait(t('setupContinue'))
+    shot('19-setup-reminder-on-home')
+    tap(t('setupContinue'))
+    wait(t('keepDone'))
+    tap(t('keepDone'))
+    wait(t('s8Skip'), 20)
+    shot('16-setup-step-8-transcripts')
+    scroll_to(t('s8Skip'))
+    tap(t('s8Skip'))
+    wait(t('toRecordings'), 20)
+    shot('19-setup-done')
 
 
 def dark(name, pause=2):

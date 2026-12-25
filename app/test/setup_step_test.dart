@@ -7,10 +7,16 @@ Health health({
   Object? debugging = false,
   bool paired = false,
   bool up = false,
+  Map<String, dynamic> prefs = const {},
+  String speech = 'missing',
 }) =>
     Health({
       'helper': up ? {'build': 1} : null,
       'link': {'devOptions': dev, 'wifi': wifi, 'wirelessDebugging': debugging, 'paired': paired},
+      'prefs': prefs,
+      'text': {
+        'model': {'state': speech},
+      },
     });
 
 void main() {
@@ -53,13 +59,31 @@ void main() {
     expect(setupStep(health(dev: true, paired: true)), SetupStep.start);
   });
 
-  test('a running recorder means setup is done, whatever the switches say', () {
-    expect(setupStep(health(up: true)), SetupStep.done);
+  test('a running recorder means the switches are behind us, whatever they say', () {
+    expect(setupStep(health(up: true)).index, greaterThan(SetupStep.test.index));
   });
 
-  test('with the recorder running, the test call is the last step until a call was recorded', () {
+  test('with the recorder running, the test call is asked for until a call was recorded', () {
     expect(setupStep(health(up: true), tested: false), SetupStep.test);
-    expect(setupStep(health(up: true), tested: true), SetupStep.done);
+    expect(setupStep(health(up: true), tested: true), SetupStep.keep);
+  });
+
+  test('after the test call: keeping the app alive, then transcripts, each until done or left for later', () {
+    expect(setupStep(health(up: true)), SetupStep.keep);
+    expect(setupStep(health(up: true, prefs: {'keepDone': true})), SetupStep.text);
+    expect(setupStep(health(up: true, prefs: {'keepSkipped': true})), SetupStep.text);
+    // While the speech model downloads the step stays open.
+    expect(setupStep(health(up: true, prefs: {'keepDone': true}, speech: 'downloading')), SetupStep.text);
+    expect(setupStep(health(up: true, prefs: {'keepDone': true}, speech: 'ready')), SetupStep.done);
+    expect(setupStep(health(up: true, prefs: {'keepDone': true, 'textSkipped': true})), SetupStep.done);
+  });
+
+  test('the main screen counts the steps that are left, and only once recording works', () {
+    expect(health(up: true).setupLeft(tested: true), 2);
+    expect(health(up: true, prefs: {'keepSkipped': true}).setupLeft(tested: true), 1);
+    expect(health(up: true, prefs: {'keepDone': true}, speech: 'ready').setupLeft(tested: true), 0);
+    expect(health(up: true).setupLeft(tested: false), 0);
+    expect(health().setupLeft(tested: true), 0);
   });
 
   test('a recorded call or a skipped test both count as tested', () {

@@ -32,6 +32,8 @@ object Prefs {
         .put("badge", badge(c)).put("confirmVibe", confirmVibe(c)).put("savedNotice", savedNotice(c)).put("autoDeleteDays", autoDeleteDays(c))
         // What the user said on the Setup page: the test call was skipped, the phone was told not to close the app.
         .put("testSkipped", sp(c).getBoolean("testSkipped", false)).put("keepDone", sp(c).getBoolean("keepDone", false))
+        // The two steps after recording works that the user chose to leave for later.
+        .put("keepSkipped", sp(c).getBoolean("keepSkipped", false)).put("textSkipped", sp(c).getBoolean("textSkipped", false))
 
     fun helperConfig(c: Context): String = JSONObject()
         .put("enabled", enabled(c)).put("stereo", stereo(c))

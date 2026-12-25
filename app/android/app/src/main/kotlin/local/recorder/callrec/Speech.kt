@@ -36,6 +36,8 @@ import java.security.MessageDigest
 object SpeechModel {
     private const val TAG = "CallRecSpeech"
     const val NAME = "parakeet-v3"
+    /** As shown to the user: the maker, the name and the version. */
+    const val TITLE = "NVIDIA Parakeet TDT 0.6B v3"
     private const val SOURCE =
         "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/"
 
@@ -64,7 +66,7 @@ object SpeechModel {
 
     fun json(c: Context): JSONObject = JSONObject()
         .put("state", if (job.isNotEmpty()) job else if (ready(c)) "ready" else if (failed.isNotEmpty()) "failed" else "missing")
-        .put("why", failed).put("done", done).put("total", SIZE)
+        .put("name", TITLE).put("why", failed).put("done", done).put("total", SIZE)
 
     @Synchronized
     fun start(c: Context) {

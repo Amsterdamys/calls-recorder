@@ -135,6 +135,28 @@ class MainActivity : FlutterActivity() {
     }
 
     /** The phone's own dialog: where to save the backup, or which file to read one from. */
+    /**
+     * The page where the phone's maker lets an app start by itself and stay in the background.
+     * Only pages that were seen to exist are tried (Honor's own, and the same under Huawei's
+     * name); on any other phone, and when the phone refuses, the app's own settings page opens.
+     */
+    private fun openAutoLaunch(pkg: android.net.Uri) {
+        val pages = listOf(
+            "com.hihonor.systemmanager" to "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.hihonor.systemmanager" to "com.hihonor.systemmanager.appcontrol.activity.StartupAppControlActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity",
+        )
+        for ((p, cls) in pages) {
+            try {
+                startActivity(Intent().setClassName(p, cls).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (_: Throwable) {
+            }
+        }
+        startActivity(settingsPage(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
+    }
+
     private fun pickBackup(save: Boolean, name: String) {
         val intent = if (save) {
             Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/zip").putExtra(Intent.EXTRA_TITLE, name)
@@ -221,6 +243,7 @@ class MainActivity : FlutterActivity() {
                 // A dialog over this app, not a page: it stays in this task.
                 "battery" -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg))
                 "appSettings" -> startActivity(settingsPage(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
+                "autoLaunch" -> openAutoLaunch(pkg)
                 "aboutPhone" -> { Link.guideArm(this); startActivity(settingsPage(Settings.ACTION_DEVICE_INFO_SETTINGS)) }
                 "wifi" -> { Link.guideArm(this); startActivity(settingsPage(Settings.ACTION_WIFI_SETTINGS)) }
                 "wirelessDebugging" -> {

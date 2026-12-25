@@ -38,7 +38,7 @@
     <string name="n_wait_t">Tap “Pair device with pairing code”</string>
     <string name="n_wait_d">First tap the words “Wireless debugging”, not the switch. Then a six-digit code appears.</string>
     <string name="n_enter_t">Enter the pairing code</string>
-    <string name="n_enter_d">Type the six digits that are on the screen now.</string>
+    <string name="n_enter_d">Tap “Enter code” or the arrow ↩ and type the six digits from the screen.</string>
     <string name="n_enter_action">Enter code</string>
     <string name="n_enter_label">Six digits (they are behind the ?123 key)</string>
     <string name="n_pairing_t">Pairing…</string>

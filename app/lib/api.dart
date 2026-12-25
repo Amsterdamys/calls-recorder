@@ -82,14 +82,20 @@ List<Recording> filterRecordings(
 enum StatusKind { ready, recording, starting, off, problem }
 
 /// The steps of the one-time setup, in the order they have to be done.
-enum SetupStep { developer, wifi, debugging, pair, start, test, done }
+/// Recording works from [keep] on: the two steps after the test call make it last and add transcripts.
+enum SetupStep { developer, wifi, debugging, pair, start, test, keep, text, done }
 
 /// The step the user has to do now. Earlier steps are done, later ones have to wait.
 /// [debuggingConfirmed] is the user's word that Wireless debugging is on, for a phone that
 /// does not let the app read that switch.
 /// [tested] is true once a call has been recorded, or the user chose to skip the test call.
 SetupStep setupStep(Health h, {bool debuggingConfirmed = false, bool tested = true}) {
-  if (h.helperUp) return tested ? SetupStep.done : SetupStep.test;
+  if (h.helperUp) {
+    if (!tested) return SetupStep.test;
+    if (!h.keepSettled) return SetupStep.keep;
+    if (!h.textSettled) return SetupStep.text;
+    return SetupStep.done;
+  }
   // After pairing the app turns the switches on by itself, so they are no longer the user's job.
   if (h.paired) return SetupStep.start;
   final debugging = h.link['wirelessDebugging'];
@@ -129,6 +135,16 @@ class Health {
   /// A call has been recorded since the setup, or the user skipped the test call.
   bool get tested => link['callOk'] == true || prefs['testSkipped'] == true;
   bool get helperUp => helper.isNotEmpty;
+
+  /// The step "stop the phone from closing the app": the user said it is done, or left it for later.
+  bool get keepSettled => prefs['keepDone'] == true || prefs['keepSkipped'] == true;
+
+  /// The step that offers transcripts: the speech model is on the phone, the user said
+  /// "not now", or this phone cannot run it.
+  bool get textSettled => speechReady || prefs['textSkipped'] == true || text['unsupported'] == true;
+
+  /// How many of those two steps are still open, once recording works.
+  int setupLeft({required bool tested}) => helperUp && tested ? (keepSettled ? 0 : 1) + (textSettled ? 0 : 1) : 0;
   Map<String, dynamic> get perms => (raw['perms'] as Map?)?.cast<String, dynamic>() ?? const {};
   Map<String, dynamic> get prefs => (raw['prefs'] as Map?)?.cast<String, dynamic>() ?? const {};
 
@@ -141,6 +157,12 @@ class Health {
   /// The key of the call that is being transcribed, empty when none is.
   String get textCurrent => text['current'] as String? ?? '';
   int get textPercent => (((text['progress'] as num?) ?? 0) * 100).round();
+
+  /// How far the whole queue of calls is, not only the one being written now.
+  double get textOverall => ((text['overall'] as num?) ?? 0).toDouble();
+
+  /// Maker, name and version of the speech model.
+  String get speechName => speech['name'] as String? ?? '';
 
   /// The backup or restore that is running, and how the last one ended.
   Map<String, dynamic> get backup => (raw['backup'] as Map?)?.cast<String, dynamic>() ?? const {};

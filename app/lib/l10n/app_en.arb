@@ -126,7 +126,7 @@
   "setupIntroDone": "After a restart of the phone Call Recorder reconnects by itself, once the phone is unlocked and on Wi-Fi.",
   "legalNote": "In many places it is illegal to record a call without telling the other person. Check the law where you live.",
   "namesDiffer": "The names of these settings can differ a little from phone to phone.",
-  "stepOf": "Step {n} of 6",
+  "stepOf": "Step {n} of 8",
   "@stepOf": {
     "placeholders": {
       "n": {
@@ -178,11 +178,57 @@
   "nextTestTitle": "Make a test call",
   "nextTestText": "Call any number and talk for about 20 seconds. One short vibration at the start means that the recording has begun. After you hang up, the call appears in the list. Play it and check that both voices are clear. If the other person is silent or very faint, this phone blocks the method and the app will not work on it.",
   "nextKeepTitle": "Stop the phone from closing the app",
-  "keepHonor": "Honor and Huawei phones close apps that run in the background. Open Settings → Apps → App launch, find Call Recorder, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and “Run in background”.",
+  "keepHonor": "Honor and Huawei phones close apps that run in the background. Tap the button below: the list “App launch” opens. Find Call Recorder in it, turn off “Manage automatically”, then turn on “Auto-launch”, “Secondary launch” and “Run in background”. If another page opens, the list is in Settings → Apps → App launch.",
   "keepXiaomi": "Xiaomi phones close apps that run in the background. Tap the button below, turn on “Autostart”, then open “Battery saver” and choose “No restrictions”.",
   "keepSamsung": "Samsung phones put apps that run in the background to sleep. Tap the button below, open “Battery” and choose “Unrestricted”.",
   "keepOther": "Some phones close apps that run in the background. Tap the button below, open the battery settings of the app and choose “Unrestricted”. If the phone has an “Autostart” switch for apps, turn it on for Call Recorder.",
   "toRecordings": "Go to the recordings",
+  "moreSteps": "To finish the setup",
+  "setupLater": "Finish later",
+  "setupUnfinished": "The setup is not finished",
+  "setupContinue": "Continue the setup",
+  "s7Why": "Without this the phone can close Call Recorder after a while. Calls are still recorded, but the status icon disappears and the app can no longer warn you when something is wrong.",
+  "openAppLaunch": "Open “App launch”",
+  "s7Skip": "Skip this step",
+  "stepReopen": "Do this step now",
+  "semSkipped": "Skipped",
+  "s7Done": "The phone was told to leave the app running.",
+  "s7Skipped": "Skipped. If the status icon ever disappears, come back to this step.",
+  "s7Waits": "Keeps the phone from closing Call Recorder in the background.",
+  "s8Title": "Transcripts of calls (optional)",
+  "s8Text": "Call Recorder can write down what was said in every call. Then you can read a call, and find it by any word that was said in it.",
+  "s8What": "For this the app needs a speech model: one download of {mb} MB.",
+  "@s8What": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "s8Model": "Model: {name}",
+  "@s8Model": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "s8Free": "Free. No account and no payment.",
+  "s8Private": "Private. The text is written on this phone; no recording and no text is sent anywhere.",
+  "s8Optional": "Optional. Recording works without it, and you can turn it on or off later in Settings.",
+  "s8Languages": "It understands English, Serbian, Russian and other European languages, and it makes mistakes, mostly in names and numbers.",
+  "s8Button": "Download {mb} MB",
+  "@s8Button": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "s8Skip": "Not now",
+  "s8Done": "Transcripts are on. The text of a call appears about a minute after it.",
+  "s8Skipped": "Not downloaded. You can do it any time in Settings → Transcripts.",
+  "s8Waits": "Optional: the text of your calls, written on this phone.",
   "recordCalls": "Record calls",
   "recordCallsD": "Every call, automatically",
   "secCalls": "During and after calls",
@@ -195,7 +241,17 @@
   "secAudio": "Audio",
   "stereo": "Separate channels",
   "stereoD": "You in one ear, the other person in the other",
+  "stereoInfo": "A call has two voices: yours and the other person’s.\n\nOff: both voices are mixed together, as you hear them in a call. This suits most people.\n\nOn: each voice is kept apart in the same file. In headphones you hear yourself in one ear and the other person in the other. This helps when both of you talk at the same time, or when one voice is much quieter and you want to make only that one louder in an audio editor. The files are twice as large.\n\nTranscripts are made either way. Applies from the next call.",
+  "infoAbout": "What is this: {name}",
+  "@infoAbout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "quality": "Quality",
+  "qualityInfo": "How much detail of the sound is kept in the file. More detail sounds clearer and takes more space.\n\nSmall: 32 kbit per second, about 14 MB for an hour of calls.\nStandard: 64 kbit per second, about 29 MB for an hour.\nHigh: 96 kbit per second, about 43 MB for an hour.\n\nWith “Separate channels” on, the files are twice as large.\n\nIf you are not sure, keep Standard. The phone line itself limits the sound, so High makes only a small difference. Calls already recorded do not change.",
   "qSmall": "Small",
   "qStandard": "Standard",
   "qHigh": "High",
@@ -371,7 +427,7 @@
   "s6Done": "The first call was recorded.",
   "s6Skipped": "Skipped.",
   "s6Skip": "Skip the test call",
-  "s6Waits": "The last step: one call shows whether recording works on this phone.",
+  "s6Waits": "One call shows whether recording works on this phone.",
   "doneTitle": "Recording is on",
   "doneText": "Every call is recorded automatically from now on.",
   "keepDone": "I have done this",
