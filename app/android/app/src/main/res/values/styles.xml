@@ -9,6 +9,8 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <!-- With the phone on its side the page goes on beside the camera, not a black band. -->
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
     </style>
 
     <!-- The window behind the Flutter screens while the app runs. -->
@@ -18,5 +20,7 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <!-- With the phone on its side the page goes on beside the camera, not a black band. -->
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
     </style>
 </resources>
