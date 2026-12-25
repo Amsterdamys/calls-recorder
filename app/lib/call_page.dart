@@ -271,10 +271,15 @@ class _CallPageState extends State<CallPage> {
                   children: [
                     ?notesPart(context),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 4, 0, 0),
+                      padding: const EdgeInsets.fromLTRB(8, 8, 0, 0),
                       child: Row(
                         children: [
                           Expanded(child: Heading(l.textTitle, padding: EdgeInsets.zero)),
+                          IconButton(
+                            tooltip: l.textCopy,
+                            icon: Icon(Icons.copy_rounded, color: scheme.onSurfaceVariant),
+                            onPressed: () => copy(t.text(l.textYou, r.titleOr(l.textOther)), l.textCopied),
+                          ),
                           if (h?.speechReady == true)
                             IconButton(
                               tooltip: l.textAgain,
@@ -444,13 +449,6 @@ class _CallPageState extends State<CallPage> {
                                 if (widget.player.playing) widget.player.pause();
                                 dialNumber(context, r);
                               },
-                            ),
-                          if (t != null && t.lines.isNotEmpty)
-                            IconButton(
-                              tooltip: l.textCopy,
-                              color: look.on,
-                              icon: const Icon(Icons.copy_rounded),
-                              onPressed: () => copy(t.text(l.textYou, r.titleOr(l.textOther)), l.textCopied),
                             ),
                           IconButton(
                             tooltip: l.menuShare,
