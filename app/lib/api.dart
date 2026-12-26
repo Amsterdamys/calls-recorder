@@ -218,8 +218,13 @@ class Health {
   bool get notesOn => notes['enabled'] == true;
   bool get notesReady => notesModel['state'] == 'ready';
   String get notesCurrent => notes['current'] as String? ?? '';
+  /// The calls whose notes follow at once, the one being read now included.
+  List<String> get notesQueue => (notes['queue'] as List?)?.cast<String>() ?? const [];
   double get notesOverall => ((notes['overall'] as num?) ?? 0).toDouble();
   String get notesName => notesModel['name'] as String? ?? '';
+
+  /// New calls whose text is ready and has not been looked at yet.
+  List<String> get fresh => (raw['ready'] as List?)?.cast<String>() ?? const [];
 
   /// Maker, name and version of the speech model.
   String get speechName => speech['name'] as String? ?? '';
@@ -242,6 +247,8 @@ class Health {
   bool get recording => helper['recording'] == true;
   bool get recordingHealthy => recording && session['hadAudio'] == true && ((session['silentMs'] as num?) ?? 0) < 5000;
   Duration get recorded => Duration(milliseconds: (session['recordedMs'] as num?)?.toInt() ?? 0);
+  /// With [open]: the page of that call is wanted, not the player.
+  bool get openPage => raw['openPage'] == true;
   int get lastResultAt => ((helper['lastResult'] as Map?)?['endedAt'] as num?)?.toInt() ?? 0;
 
   /// The first seconds of a call, before audio has arrived: not a failure yet.
@@ -294,6 +301,9 @@ class Api {
 
   /// Tells the Android side that the call a notification asked for is on the screen.
   static Future<void> opened() => _ch.invokeMethod('opened');
+
+  /// The text of this call has been looked at: it is no longer marked as new.
+  static Future<void> seen(String key) => _ch.invokeMethod('seen', {'key': key});
 
   /// Opens the phone's dialog to choose where the backup is saved; the backup starts when a place is chosen.
   static Future<void> backupPick(String name) => _ch.invokeMethod('backupPick', {'name': name});
@@ -384,6 +394,8 @@ class AppModel extends ChangeNotifier with WidgetsBindingObserver {
 
   void _start() {
     _timer?.cancel();
+    // Back on the screen: calls and transcripts may have come in the meantime, so the list is read at once.
+    _ticks = 0;
     _tick();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }

@@ -1326,7 +1326,7 @@ abstract class L {
   /// No description provided for @confirmSavedD.
   ///
   /// In en, this message translates to:
-  /// **'A quiet notification after you hang up'**
+  /// **'A quiet notification after you hang up, and when the transcript and notes are ready'**
   String get confirmSavedD;
 
   /// No description provided for @secAudio.
@@ -1700,6 +1700,24 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Transcribe this call'**
   String get textDo;
+
+  /// No description provided for @busyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of 2 · {what}'**
+  String busyStep(Object n, Object what);
+
+  /// No description provided for @readyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript ready'**
+  String get readyText;
+
+  /// No description provided for @readyBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript and notes ready'**
+  String get readyBoth;
 
   /// No description provided for @textQueued.
   ///

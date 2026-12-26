@@ -701,7 +701,8 @@ class LSr extends L {
   String get confirmSaved => 'Potvrdi svaki sačuvani poziv';
 
   @override
-  String get confirmSavedD => 'Tiho obaveštenje kada prekinete vezu';
+  String get confirmSavedD =>
+      'Tiho obaveštenje posle poziva i kada su transkript i beleške spremni';
 
   @override
   String get secAudio => 'Zvuk';
@@ -927,6 +928,17 @@ class LSr extends L {
 
   @override
   String get textDo => 'Transkribuj ovaj poziv';
+
+  @override
+  String busyStep(Object n, Object what) {
+    return '$n od 2 · $what';
+  }
+
+  @override
+  String get readyText => 'Transkript je spreman';
+
+  @override
+  String get readyBoth => 'Transkript i beleške su spremni';
 
   @override
   String get textQueued => 'Čeka na red…';

@@ -1081,7 +1081,12 @@ void main() {
       expect(find.text(l.textQueued), findsOneWidget);
       await close(t, model);
       model = await call(t, notesState('ready', current: 'a'));
-      expect(find.text(l.notesWorking), findsOneWidget);
+      expect(find.text(l.busyStep(2, l.notesWorking)), findsOneWidget);
+      await close(t, model);
+      // The moment between the two steps offers nothing: the notes are on their way.
+      model = await call(t, notesState('ready')..['queue'] = ['a']);
+      expect(find.text(l.busyStep(2, l.notesWorking)), findsOneWidget);
+      expect(find.text(l.notesDo), findsNothing);
       await close(t, model);
       model = await call(t, notesState('missing'));
       expect(find.text(l.notesSetUp), findsOneWidget);
@@ -1194,14 +1199,34 @@ void main() {
     await close(t, model);
   });
 
+  testWidgets('the notification about a finished transcript opens the page of that call, the one about a saved call its player', (t) async {
+    for (final page in [true, false]) {
+      final raw = withText('en')
+        ..['open'] = recordings.first['startMs']
+        ..['openPage'] = page;
+      final model = await show(t, 'en', withText('en'), (m) => HomePage(model: m));
+      await answer(t, () => raw, texts: {'a': 'ok'});
+      await model.refresh();
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(milliseconds: 300));
+      }
+      expect(find.byType(CallPage), page ? findsOneWidget : findsNothing);
+      if (!page) expect(find.byType(PlayerBar), findsOneWidget);
+      await close(t, model);
+    }
+  });
+
   for (final lang in languages.keys) {
     final l = lookupL(localeFor(lang));
 
     testWidgets('$lang: a call that was just saved says at once that it is being transcribed, then that notes are written', (t) async {
       for (final (raw, text, bar) in [
         (withText(lang, waiting: 1)..['text']['queue'] = ['b'], l.textWorking(0), null),
+        // With notes to follow it is one piece of work in two steps.
+        (withText(lang, current: 'b', progress: 0.4)..['notes'] = notesState('ready'), l.busyStep(1, l.textWorking(40)), 0.4),
+        (withText(lang)..['notes'] = (notesState('ready')..['queue'] = ['b']), l.busyStep(2, l.notesWorking), 1.0),
         (withText(lang, current: 'b', progress: 0.4)..['text']['queue'] = ['b', 'c'], l.textWorking(40), 0.4),
-        (withText(lang)..['notes'] = notesState('ready', current: 'b'), l.notesWorking, null),
+        (withText(lang)..['notes'] = notesState('ready', current: 'b'), l.busyStep(2, l.notesWorking), 1.0),
       ]) {
         final model = await show(t, lang, raw, (m) => HomePage(model: m), scale: 1.3, width: 320);
         expect(find.text(text), findsOneWidget, reason: text);
@@ -1209,6 +1234,35 @@ void main() {
         expect(t.takeException(), isNull);
         await close(t, model);
       }
+    });
+
+    testWidgets('$lang: a call whose text is ready says so until its page has been opened', (t) async {
+      final sent = <MethodCall>[];
+      var ready = ['a', 'c'];
+      Map<String, dynamic> raw() => withText(lang)
+        ..['notes'] = notesState('ready')
+        ..['ready'] = ready;
+      final model = await show(t, lang, raw(), (m) => HomePage(model: m), scale: 1.3, width: 320);
+      await answer(t, raw, texts: {'a': 'ok', 'c': 'ok'}, notes: {'a': garage}, sent: sent);
+      await model.refresh();
+      await t.pump();
+      expect(find.text(l.readyBoth), findsOneWidget);
+      expect(find.text(l.readyText), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.tap(find.byTooltip(l.textTitle).first);
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(milliseconds: 300));
+      }
+      expect(sent.where((c) => c.method == 'seen').map((c) => c.arguments).toSet().single, {'key': 'a'});
+      ready = ['c'];
+      await model.refresh();
+      await t.binding.handlePopRoute();
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(milliseconds: 300));
+      }
+      expect(find.text(l.readyBoth), findsNothing);
+      expect(find.text(l.readyText), findsOneWidget);
+      await close(t, model);
     });
 
     testWidgets('$lang: a recording with separate channels shows who said what, and can be transcribed again', (t) async {

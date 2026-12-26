@@ -18,6 +18,7 @@ import android.os.Messenger
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.CompletableFuture
@@ -51,6 +52,8 @@ object Notes {
     @Volatile private var left = 0L
     @Volatile private var size = 0L
     private val wanted = LinkedHashSet<String>()
+    /** The calls that wait for their notes, the one being read now included. */
+    @Volatile private var queue: List<String> = emptyList()
 
     val busy get() = worker != null
 
@@ -61,6 +64,17 @@ object Notes {
         .put("enabled", enabled(c)).put("model", NotesModel.json(c)).put("unsupported", !NotesModel.fits(c) || cfg(c).getBoolean("notesBroken", false))
         .put("current", current).put("overall", (if (current.isEmpty()) 0f else batch.at(left, size, progress)).toDouble())
         .put("waiting", waiting).put("missing", missing)
+        .put("queue", JSONArray(if (queue.isNotEmpty() && soon(c)) queue else emptyList<String>()))
+
+    /** Whether the calls in the queue are taken one after another now, and not at some later time. */
+    private fun soon(c: Context) = NotesModel.ready(c) && NotesModel.fits(c) && !cfg(c).getBoolean("notesBroken", false) &&
+        SystemClock.elapsedRealtime() >= notBefore && !resting(c)
+
+    /** The transcript of [key] has just been written: will its notes follow at once? */
+    fun expect(c: Context, key: String): Boolean {
+        next(c)
+        return key in queue && soon(c)
+    }
 
     @Volatile private var topics: Pair<String, String> = "" to "{}"
 
@@ -80,6 +94,7 @@ object Notes {
     fun forget(key: String) {
         file(key).delete()
         synchronized(wanted) { wanted.remove(key) }
+        queue = queue - key
     }
 
     /** The user asked for this call, or with an empty [key] for every call that has a transcript and no notes. */
@@ -97,6 +112,7 @@ object Notes {
         val e = cfg(c).edit().putBoolean("notes", on).remove("notesBroken").remove("notesTrying")
         if (on && !cfg(c).contains("notesSince")) e.putLong("notesSince", System.currentTimeMillis())
         e.apply()
+        next(c)
         if (on) kick(c, now = true)
     }
 
@@ -114,6 +130,7 @@ object Notes {
         val fresh = if (enabled(c)) all.filter { (k, f) -> !file(k).isFile && f.lastModified() >= since && k !in asked }.keys.toList() else emptyList()
         missing = all.keys.count { !file(it).isFile }
         waiting = asked.size + fresh.size
+        queue = asked + fresh
         left = (asked + fresh).sumOf { all.getValue(it).length() }
         val key = asked.firstOrNull() ?: fresh.firstOrNull() ?: return null
         return key to all.getValue(key)
@@ -125,10 +142,13 @@ object Notes {
     private fun batteryAt(c: Context) = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         ?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
 
-    /** Not now: a call, the speech model at work, a hot phone, or a phone that is saving its battery. */
-    private fun mustWait(c: Context): Boolean {
+    /** Not now: the speech model is at work, or the phone needs its rest. */
+    private fun mustWait(c: Context) = Transcripts.busy || resting(c)
+
+    /** A call, a hot phone, or a phone that is saving its battery. */
+    private fun resting(c: Context): Boolean {
         val pm = c.getSystemService(PowerManager::class.java)
-        return inCall(c) || Transcripts.busy || batteryAt(c) >= HOT || pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE ||
+        return inCall(c) || batteryAt(c) >= HOT || pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE ||
             (pm.isPowerSaveMode && synchronized(wanted) { wanted.isEmpty() })
     }
 
@@ -206,7 +226,7 @@ object Notes {
                 progress = 0f; size = f.length(); current = key
                 val lines = JSONObject(f.readText()).optJSONArray("lines")
                 val said = NotesText.lines((0 until (lines?.length() ?: 0)).map { i -> lines!!.getJSONObject(i).let { it.optInt("who") to it.optString("text") } })
-                if (NotesText.tooShort(said)) { save(key, JSONObject()); finished(key); continue }
+                if (NotesText.tooShort(said)) { save(key, JSONObject()); finished(key); Ready.announce(c, key, ""); continue }
                 val gpu = !cfg(c).getBoolean("notesCpu", false)
                 val parts = NotesText.parts(said)
                 val steps = if (parts.size > 1) parts.size + 1 else 1
@@ -224,11 +244,12 @@ object Notes {
                     save(key, notes)
                     cfg(c).edit().remove("notesTrying").apply()
                     finished(key)
+                    Ready.announce(c, key, notes.optString("topic"))
                 } catch (_: Stopped) {
                     return
                 } catch (_: NotNotes) {
                     Log.w(TAG, "notes: the answer was not usable")
-                    save(key, null); finished(key)
+                    save(key, null); finished(key); Ready.announce(c, key, "")
                 } catch (t: Throwable) {
                     Log.w(TAG, "notes: ${t.javaClass.simpleName} ${t.message}, gpu=$gpu")
                     if (t is Died && endedForMemory(c)) {
@@ -243,7 +264,7 @@ object Notes {
                     if (gpu) { cfg(c).edit().putBoolean("notesCpu", true).apply(); continue }
                     val times = cfg(c).getInt("notesTrying", 0) + 1
                     cfg(c).edit().putInt("notesTrying", times).apply()
-                    save(key, null); finished(key)
+                    save(key, null); finished(key); Ready.announce(c, key, "")
                     if (times >= 3) { cfg(c).edit().putBoolean("notesBroken", true).apply(); return }
                 }
             }
@@ -264,6 +285,9 @@ object Notes {
 
     private fun finished(key: String) {
         synchronized(wanted) { wanted.remove(key) }
+        queue = queue - key
+        // The last one: letting go of the model takes a moment, and in that moment nothing is being written.
+        if (queue.isEmpty()) current = ""
         progress = 0f
         left = (left - size).coerceAtLeast(0)
         batch.finished(size)

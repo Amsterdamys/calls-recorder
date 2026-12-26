@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'adaptive.dart';
 import 'api.dart';
+import 'call_progress.dart';
 import 'follow.dart';
 import 'home.dart';
 import 'l10n/l.dart';
@@ -58,7 +59,15 @@ class _CallPageState extends State<CallPage> {
   void onModel() {
     final has = widget.model.texts.containsKey(r.key);
     if (has != _had || widget.model.topics.containsKey(r.key) != _hadNotes) load();
+    see();
     if (mounted) setState(() {});
+  }
+
+  /// Whoever has the finished text in front of them needs no mark in the list any more.
+  void see() {
+    final h = widget.model.health;
+    if (h == null || transcript == null || !h.fresh.contains(r.key) || rowBusy(h, r.key, L.of(context)) != null) return;
+    Api.seen(r.key).ignore();
   }
 
   Future<void> load() async {
@@ -78,6 +87,7 @@ class _CallPageState extends State<CallPage> {
       if (t != null) asked = false;
       if (n != null) askedNotes = false;
     });
+    see();
   }
 
   Future<void> ask() async {
@@ -206,9 +216,10 @@ class _CallPageState extends State<CallPage> {
     } else {
       final String words;
       Widget? action;
-      if (h?.notesCurrent == r.key) {
-        words = l.notesWorking;
-        action = ThinProgress(color: tone.strong);
+      final busy = h == null ? null : rowBusy(h, r.key, l);
+      if (busy != null) {
+        words = busy.label(l);
+        action = CallProgress(busy, color: tone.strong);
       } else if (askedNotes) {
         words = l.textQueued;
       } else if (n != null && !n.failed) {
@@ -361,7 +372,7 @@ class _CallPageState extends State<CallPage> {
       );
     } else {
       // No text to show: say why, and offer the one thing that changes it.
-      final working = h?.textCurrent == r.key;
+      final busy = h == null ? null : rowBusy(h, r.key, l);
       final ready = h?.speechReady == true;
       final String words;
       Widget? action;
@@ -370,12 +381,9 @@ class _CallPageState extends State<CallPage> {
         action = FilledButton(onPressed: ask, child: Text(l.textRetry));
       } else if (t != null) {
         words = l.textNone;
-      } else if (working) {
-        words = l.textWorking(h!.textPercent);
-        action = SizedBox(
-          width: 220,
-          child: ThinProgress(value: h.textPercent / 100, color: tone.strong),
-        );
+      } else if (busy != null) {
+        words = busy.label(l);
+        action = SizedBox(width: 220, child: CallProgress(busy, color: tone.strong));
       } else if (!ready) {
         words = h?.text['unsupported'] == true ? l.speechUnsupported : l.textOff;
         if (h?.text['unsupported'] != true) {
@@ -384,7 +392,7 @@ class _CallPageState extends State<CallPage> {
             child: Text(l.textSetUp),
           );
         }
-      } else if (asked || h?.textQueue.contains(r.key) == true) {
+      } else if (asked) {
         words = l.textQueued;
       } else {
         words = l.textNotYet;

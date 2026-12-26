@@ -81,6 +81,8 @@
     <string name="g_saved_t">Call recorded · %1$s</string>
     <string name="g_saved_both">Both sides captured</string>
     <string name="g_saved">Saved</string>
+    <string name="g_text_ready">Transcript ready</string>
+    <string name="g_notes_ready">Transcript and notes ready</string>
     <string name="g_not_saved_t">Call was NOT recorded</string>
     <string name="g_no_audio_captured">No audio was captured.</string>
 

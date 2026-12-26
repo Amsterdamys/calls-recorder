@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import 'adaptive.dart';
 import 'api.dart';
 import 'call_page.dart';
+import 'call_progress.dart';
 import 'l10n/l.dart';
 import 'look.dart';
 import 'motion.dart';
@@ -72,12 +73,13 @@ class _HomePageState extends State<HomePage> {
     }
     if (h.open > 0 && h.open != shownCall && model.loaded) {
       shownCall = h.open;
-      showCall(h.open);
+      showCall(h.open, page: h.openPage);
     }
   }
 
-  /// The "Call recorded" notification was tapped: bring that call up in the player, not playing yet.
-  Future<void> showCall(int startMs) async {
+  /// A notification about a call was tapped. "Call recorded" brings it up in the player, not
+  /// playing yet; with [page] its transcript is ready, and its page opens.
+  Future<void> showCall(int startMs, {bool page = false}) async {
     await Api.opened();
     await model.reload();
     if (!mounted) return;
@@ -88,6 +90,7 @@ class _HomePageState extends State<HomePage> {
     }
     if (hit == null) return;
     Navigator.of(context).popUntil((r) => r.isFirst);
+    if (page) return openCall(hit);
     setState(() {
       current = hit;
       direction = Direction.all;
@@ -452,6 +455,7 @@ class _HomePageState extends State<HomePage> {
                   hasText: model.texts[r.key] == 'ok',
                   topic: model.topics[r.key] ?? '',
                   busy: h == null ? null : rowBusy(h, r.key, l),
+                  fresh: h != null && h.fresh.contains(r.key) && model.texts[r.key] == 'ok',
                   hits: query.trim().isEmpty ? const [] : (hits[r.key] ?? const []),
                   query: query,
                   onText: () => openCall(r),
@@ -733,21 +737,6 @@ Future<void> dialNumber(BuildContext context, Recording r) async {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.of(context).dialFailed)));
 }
 
-/// What the phone is doing with one call, for its row. [part] is null while no share is known.
-class RowBusy {
-  const RowBusy(this.text, this.part);
-  final String text;
-  final double? part;
-}
-
-/// From the moment a call is saved its row says what happens to it: first the transcript, then the notes.
-RowBusy? rowBusy(Health h, String key, L l) {
-  if (h.textCurrent == key) return RowBusy(l.textWorking(h.textPercent), h.textPercent == 0 ? null : h.textPercent / 100);
-  if (h.textQueue.contains(key)) return RowBusy(h.textCurrent.isEmpty ? l.textWorking(0) : l.textQueued, h.textCurrent.isEmpty ? null : 0);
-  if (h.notesCurrent == key) return RowBusy(l.notesWorking, null);
-  return null;
-}
-
 class _Tile extends StatelessWidget {
   const _Tile({
     super.key,
@@ -766,6 +755,7 @@ class _Tile extends StatelessWidget {
     this.hasText = false,
     this.topic = '',
     this.busy,
+    this.fresh = false,
     this.hits = const [],
     this.query = '',
     this.onText,
@@ -777,6 +767,9 @@ class _Tile extends StatelessWidget {
   /// The call has a transcript; [busy] is what the phone is doing with the call now.
   final bool hasText;
   final RowBusy? busy;
+
+  /// Its text is ready and has not been looked at yet.
+  final bool fresh;
 
   /// What the call was about, from its notes; empty when it has none.
   final String topic;
@@ -808,6 +801,7 @@ class _Tile extends StatelessWidget {
     final tone = look.tone(r);
     final dirIcon = r.incoming ? Icons.call_received_rounded : (r.outgoing ? Icons.call_made_rounded : Icons.call_rounded);
     final soft = tt.bodySmall?.copyWith(color: scheme.onSurface.withValues(alpha: 0.74), fontFeatures: const [FontFeature.tabularFigures()]);
+    final ready = fresh && busy == null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 3, 12, 3),
       child: Material(
@@ -883,7 +877,13 @@ class _Tile extends StatelessWidget {
                           if (hasText && !selecting)
                             IconButton(
                               tooltip: l.textTitle,
-                              icon: Icon(Icons.notes_rounded, color: scheme.onSurface),
+                              // The dot is on the button that opens what is new.
+                              icon: Badge(
+                                isLabelVisible: ready,
+                                smallSize: 10,
+                                backgroundColor: tone.strong,
+                                child: Icon(Icons.notes_rounded, color: scheme.onSurface),
+                              ),
                               onPressed: onText,
                             ),
                           // While several are being ticked, the actions are in the bar at the top.
@@ -934,9 +934,23 @@ class _Tile extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(busy!.text, style: soft),
+                                    Text(busy!.label(l), style: soft),
                                     const SizedBox(height: 5),
-                                    ThinProgress(value: busy!.part, color: tone.strong),
+                                    CallProgress(busy!, color: tone.strong),
+                                  ],
+                                ),
+                              )
+                            // Where the progress was: it is done, until the page of the call has been opened.
+                            else if (ready)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(_textAt, 4, 14, 4),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.check_circle_rounded, size: 18, color: tone.strong),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(topic.isEmpty ? l.readyText : l.readyBoth, style: tt.labelLarge?.copyWith(color: tone.strong)),
+                                    ),
                                   ],
                                 ),
                               ),

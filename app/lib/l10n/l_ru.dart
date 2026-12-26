@@ -702,7 +702,8 @@ class LRu extends L {
   String get confirmSaved => 'Подтверждать каждую запись';
 
   @override
-  String get confirmSavedD => 'Тихое уведомление после завершения звонка';
+  String get confirmSavedD =>
+      'Тихое уведомление после звонка и когда готовы расшифровка и заметки';
 
   @override
   String get secAudio => 'Звук';
@@ -928,6 +929,17 @@ class LRu extends L {
 
   @override
   String get textDo => 'Расшифровать этот звонок';
+
+  @override
+  String busyStep(Object n, Object what) {
+    return '$n из 2 · $what';
+  }
+
+  @override
+  String get readyText => 'Расшифровка готова';
+
+  @override
+  String get readyBoth => 'Расшифровка и заметки готовы';
 
   @override
   String get textQueued => 'Ждёт своей очереди…';

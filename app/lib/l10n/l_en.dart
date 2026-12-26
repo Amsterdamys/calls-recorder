@@ -698,7 +698,8 @@ class LEn extends L {
   String get confirmSaved => 'Confirm each saved call';
 
   @override
-  String get confirmSavedD => 'A quiet notification after you hang up';
+  String get confirmSavedD =>
+      'A quiet notification after you hang up, and when the transcript and notes are ready';
 
   @override
   String get secAudio => 'Audio';
@@ -923,6 +924,17 @@ class LEn extends L {
 
   @override
   String get textDo => 'Transcribe this call';
+
+  @override
+  String busyStep(Object n, Object what) {
+    return '$n of 2 · $what';
+  }
+
+  @override
+  String get readyText => 'Transcript ready';
+
+  @override
+  String get readyBoth => 'Transcript and notes ready';
 
   @override
   String get textQueued => 'Waiting for its turn…';

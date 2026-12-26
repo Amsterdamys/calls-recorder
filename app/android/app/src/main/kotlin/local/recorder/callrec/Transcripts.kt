@@ -88,6 +88,7 @@ object Transcripts {
     fun forget(key: String) {
         file(key).delete()
         synchronized(wanted) { wanted.remove(key) }
+        queue = queue - key
     }
 
     /** The user asked for this call, or with an empty [key] for every call that has no transcript. */
@@ -115,20 +116,16 @@ object Transcripts {
         if (on) kick(c, now = true)
     }
 
+    /** What is in the folder now, or null when it cannot be read. */
+    private fun folder(): List<Folder.Entry>? = File(Prefs.DIR).listFiles()?.map { Folder.Entry(it.name, it.lastModified()) }
+
     /** Recordings that are finished, by key. */
-    private fun recordings(): Map<String, File> {
-        val now = System.currentTimeMillis()
+    private fun recordings(files: List<Folder.Entry> = folder() ?: emptyList()): Map<String, File> {
         val status = HelperClient.status()
-        val active = status?.optJSONObject("session")?.optString("file") ?: ""
-        // The recorder has said that this one is finished; of any other new file only its age tells.
-        val saved = status?.optJSONObject("lastResult")?.optString("file") ?: ""
-        val out = LinkedHashMap<String, File>()
-        for (f in (File(Prefs.DIR).listFiles() ?: emptyArray()).sortedByDescending { it.name }) {
-            val key = Backup.keyOf(f.name) ?: continue
-            if (f.absolutePath != saved && (f.absolutePath == active || now - f.lastModified() < 4000)) continue
-            out[key] = f
-        }
-        return out
+        return Folder.finished(
+            files, status?.optJSONObject("session")?.optString("file") ?: "", status?.optJSONObject("lastResult")?.optString("file") ?: "",
+            System.currentTimeMillis(),
+        ).mapValues { File(Prefs.DIR, it.value) }
     }
 
     private fun startOf(key: String): Long =
@@ -166,12 +163,14 @@ object Transcripts {
 
     /** The next call to transcribe: what the user asked for first, then new calls, newest first. */
     private fun next(c: Context, peek: Boolean = false): Pair<String, File>? {
-        val all = recordings()
-        // Transcripts of calls that are gone.
-        if (!peek) for (f in dir.listFiles() ?: emptyArray()) if (f.name.removeSuffix(".json") !in all && f.name.endsWith(".json")) {
+        val files = folder() ?: return null
+        val all = recordings(files)
+        val present = Folder.present(files)
+        // Transcripts of calls that are gone. A call that is only not finished, or has just been renamed, is not gone.
+        if (!peek) for (f in dir.listFiles() ?: emptyArray()) if (f.name.removeSuffix(".json") !in present && f.name.endsWith(".json")) {
             f.delete(); Notes.forget(f.name.removeSuffix(".json"))
         }
-        val asked = synchronized(wanted) { wanted.retainAll(all.keys); wanted.toList() }
+        val asked = synchronized(wanted) { wanted.retainAll(present); wanted.filter { it in all } }
         val since = cfg(c).getLong("textSince", Long.MAX_VALUE)
         val fresh = if (enabled(c)) all.keys.filter { !file(it).isFile && startOf(it) >= since && it !in asked } else emptyList()
         missing = all.keys.count { !file(it).isFile }
@@ -242,6 +241,8 @@ object Transcripts {
                 val lines = try {
                     rec.transcribe(f, { !inCall(c) }) { progress = (it.toFloat() / length).coerceIn(0f, 1f) }
                 } catch (t: Throwable) {
+                    // Renamed after the person while it was being opened: the same call again, under its new name.
+                    if (!f.exists()) { cfg(c).edit().remove(TRYING).apply(); continue }
                     Log.w(TAG, "transcribe ${f.name}", t)
                     save(key, null)
                     cfg(c).edit().remove(TRYING).apply()
@@ -250,9 +251,14 @@ object Transcripts {
                 }
                 // Interrupted by a call: the same recording is taken again afterwards.
                 if (lines == null) { cfg(c).edit().remove(TRYING).apply(); continue }
+                val news = lines.isNotEmpty() && synchronized(wanted) { key !in wanted }
+                if (news) Ready.mark(c, key)
                 save(key, lines)
                 cfg(c).edit().remove(TRYING).apply()
+                // The notes come next. Their queue has to know it now: the row of the call goes on from here to there.
+                val notesNext = Notes.expect(c, key)
                 finished(key)
+                if (news && !notesNext) Ready.announce(c, key, "")
             }
         } finally {
             rec?.close()
@@ -263,6 +269,8 @@ object Transcripts {
     private fun finished(key: String) {
         synchronized(wanted) { wanted.remove(key) }
         queue = queue - key
+        // The last one: letting go of the model takes a moment, and in that moment nothing is being written.
+        if (queue.isEmpty()) current = ""
         progress = 0f
         left = (left - size).coerceAtLeast(0)
         batch.finished(size)
