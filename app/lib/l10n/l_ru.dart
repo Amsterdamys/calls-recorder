@@ -378,9 +378,15 @@ class LRu extends L {
       'На разных телефонах названия этих настроек могут немного отличаться.';
 
   @override
-  String stepOf(int n) {
-    return 'Шаг $n из 9';
+  String stepOf(int n, int total) {
+    return 'Шаг $n из $total';
   }
+
+  @override
+  String get stepAuto => 'Телефон делает это сам';
+
+  @override
+  String get stepOptional => 'По желанию';
 
   @override
   String get s1Title => 'Включите раздел «Для разработчиков»';
@@ -948,6 +954,9 @@ class LRu extends L {
 
   @override
   String get textSetUp => 'Настроить расшифровки';
+
+  @override
+  String get textFollow => 'К текущей фразе';
 
   @override
   String get textCopy => 'Скопировать расшифровку';

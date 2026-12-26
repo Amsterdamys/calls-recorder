@@ -376,9 +376,15 @@ class LSr extends L {
       'Nazivi ovih podešavanja mogu se malo razlikovati od telefona do telefona.';
 
   @override
-  String stepOf(int n) {
-    return 'Korak $n od 9';
+  String stepOf(int n, int total) {
+    return 'Korak $n od $total';
   }
+
+  @override
+  String get stepAuto => 'Telefon ovo radi sam';
+
+  @override
+  String get stepOptional => 'Po želji';
 
   @override
   String get s1Title => 'Uključite opcije za programere';
@@ -947,6 +953,9 @@ class LSr extends L {
 
   @override
   String get textSetUp => 'Podesi transkripte';
+
+  @override
+  String get textFollow => 'Na trenutnu rečenicu';
 
   @override
   String get textCopy => 'Kopiraj transkript';

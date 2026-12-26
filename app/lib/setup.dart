@@ -124,13 +124,21 @@ class _SetupPageState extends State<SetupPage> {
 
         // [doneNote] and [waitNote] are the one line under a step that is not the open one.
         // A step the user left for later is not ticked, and [reopen] brings it back.
+        String? label(SetupStep s) {
+          if (ownSteps.contains(s)) return l.stepOf(ownSteps.indexOf(s) + 1, ownSteps.length);
+          if (s != SetupStep.start) return l.stepOptional;
+          // Not true any more when it failed and waits for the user.
+          return startError.isEmpty || starting ? l.stepAuto : null;
+        }
+
         Widget step(SetupStep s, String title, List<Widget> body, {String? doneNote, String? waitNote, bool skipped = false, VoidCallback? reopen}) =>
             _StepCard(
               key: now == s ? currentKey : null,
-              number: s.index + 1,
+              number: ownSteps.contains(s) ? ownSteps.indexOf(s) + 1 : null,
+              icon: s == SetupStep.start ? Icons.autorenew_rounded : Icons.add_rounded,
               title: title,
               state: now.index > s.index ? (skipped ? _StepState.skipped : _StepState.done) : (now == s ? _StepState.current : _StepState.waiting),
-              label: now == s ? l.stepOf(s.index + 1) : null,
+              label: now == s ? label(s) : null,
               note: now.index > s.index ? doneNote : (now == s ? null : waitNote),
               reopen: now.index > s.index && skipped ? reopen : null,
               children: body,
@@ -576,12 +584,25 @@ class _SetupPageState extends State<SetupPage> {
 enum _StepState { done, skipped, current, waiting }
 
 class _StepCard extends StatelessWidget {
-  const _StepCard({super.key, required this.number, required this.title, required this.state, required this.children, this.label, this.note, this.reopen});
-  final int number;
+  const _StepCard({
+    super.key,
+    required this.number,
+    required this.icon,
+    required this.title,
+    required this.state,
+    required this.children,
+    this.label,
+    this.note,
+    this.reopen,
+  });
+
+  /// Null for a step that is not counted; [icon] stands in its place.
+  final int? number;
+  final IconData icon;
   final String title;
   final _StepState state;
 
-  /// "Step 2 of 5", shown on the step to do now.
+  /// "Step 2 of 6", shown on the step to do now.
   final String? label;
 
   /// One line under the title of a step that is not open.
@@ -635,6 +656,8 @@ class _StepCard extends StatelessWidget {
                       // A step left for later is neither ticked nor numbered: a plain dash.
                       child: skipped
                           ? Icon(Icons.remove_rounded, size: 18, color: scheme.onSurfaceVariant, semanticLabel: L.of(context).semSkipped)
+                          : number == null
+                          ? Icon(icon, size: 18, color: current ? scheme.onPrimary : scheme.onSurfaceVariant)
                           : Text('$number', style: tt.labelLarge?.copyWith(color: current ? scheme.onPrimary : scheme.onSurfaceVariant)),
                     ),
                   const SizedBox(width: 14),

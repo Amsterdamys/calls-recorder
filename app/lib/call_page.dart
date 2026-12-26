@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'adaptive.dart';
 import 'api.dart';
+import 'follow.dart';
 import 'home.dart';
 import 'l10n/l.dart';
 import 'look.dart';
@@ -15,10 +16,14 @@ import 'settings.dart';
 /// One call on a page of its own: the player at the top, in the tone of the call, and under
 /// it what was said. Tapping a line plays the call from there.
 class CallPage extends StatefulWidget {
-  const CallPage({super.key, required this.model, required this.player, required this.recording});
+  const CallPage({super.key, required this.model, required this.player, required this.recording, required this.onStar, required this.onDelete});
   final AppModel model;
   final AudioPlayer player;
   final Recording recording;
+  final Future<void> Function(Recording) onStar;
+
+  /// Asks first; true when the recording is gone, and the page of it with it.
+  final Future<bool> Function(Recording) onDelete;
 
   @override
   State<CallPage> createState() => _CallPageState();
@@ -33,7 +38,8 @@ class _CallPageState extends State<CallPage> {
   bool asked = false, askedNotes = false;
   bool? _had, _hadNotes;
 
-  Recording get r => widget.recording;
+  /// As the list has it now: the star may have changed since the page was opened.
+  Recording get r => widget.model.recordings.firstWhere((e) => e.key == widget.recording.key, orElse: () => widget.recording);
 
   @override
   void initState() {
@@ -67,7 +73,6 @@ class _CallPageState extends State<CallPage> {
     if (!mounted) return;
     setState(() {
       transcript = t;
-      speaking = widget.player.positionStream.map(lineAt).distinct();
       notes = n;
       loaded = true;
       if (t != null) asked = false;
@@ -118,10 +123,11 @@ class _CallPageState extends State<CallPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(said), duration: const Duration(seconds: 2)));
   }
 
-  /// Which sentence is being said, as a stream that speaks only when that changes: the sound
-  /// moves on many times a second, the page has nothing new to draw until the next sentence.
-  Stream<int>? speaking;
+  Future<void> delete() async {
+    if (await widget.onDelete(r) && mounted) Navigator.pop(context);
+  }
 
+  /// Which sentence is being said, or -1 in a silence.
   int lineAt(Duration pos) {
     final lines = transcript?.lines ?? const <TextLine>[];
     // The last one that has begun, unless it has been silent for a while since.
@@ -259,107 +265,97 @@ class _CallPageState extends State<CallPage> {
     if (!loaded) {
       body = const Center(child: CircularProgressIndicator());
     } else if (t != null && t.lines.isNotEmpty) {
-      body = StreamBuilder<int>(
-        stream: speaking,
-        initialData: lineAt(widget.player.position),
-        builder: (context, snap) {
-          final now = snap.data ?? -1;
-          return ListView.builder(
-            padding: EdgeInsets.fromLTRB(12, 4, 12, 24 + MediaQuery.paddingOf(context).bottom),
-            itemCount: t.lines.length + 2,
-            itemBuilder: (context, index) {
-              // First what the call comes down to, then the call word for word.
-              if (index == 0) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ?notesPart(context),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 8, 0, 0),
-                      child: Row(
-                        children: [
-                          Expanded(child: Heading(l.textTitle, padding: EdgeInsets.zero)),
-                          IconButton(
-                            tooltip: l.textCopy,
-                            icon: Icon(Icons.copy_rounded, color: scheme.onSurfaceVariant),
-                            onPressed: () => copy(t.text(l.textYou, r.titleOr(l.textOther)), l.textCopied),
-                          ),
-                          if (h?.speechReady == true)
-                            IconButton(
-                              tooltip: l.textAgain,
-                              icon: Icon(Icons.refresh_rounded, color: scheme.onSurfaceVariant),
-                              onPressed: askAgain,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              }
-              final i = index - 1;
-              if (i == t.lines.length) {
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-                  child: Text(l.textNote, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                );
-              }
-              final line = t.lines[i];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Material(
-                  color: scheme.surfaceContainerLow,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(rowRadius),
-                    side: i == now ? BorderSide(color: tone.strong, width: 2.5) : BorderSide(color: scheme.outlineVariant),
+      body = FollowingLines(
+        player: widget.player,
+        lineAt: lineAt,
+        count: t.lines.length,
+        onLine: (i) => jump(t.lines[i]),
+        // First what the call comes down to, then the call word for word.
+        head: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?notesPart(context),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 0, 0),
+              child: Row(
+                children: [
+                  Expanded(child: Heading(l.textTitle, padding: EdgeInsets.zero)),
+                  IconButton(
+                    tooltip: l.textCopy,
+                    icon: Icon(Icons.copy_rounded, color: scheme.onSurfaceVariant),
+                    onPressed: () => copy(t.text(l.textYou, r.titleOr(l.textOther)), l.textCopied),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Semantics(
-                    selected: i == now,
-                    onTapHint: l.play,
-                    child: InkWell(
-                      onTap: () => jump(line),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              width: 46,
-                              child: Text(
-                                clock(line.at),
-                                style: tt.labelMedium?.copyWith(
-                                  color: tone.strong,
-                                  fontWeight: FontWeight.w700,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
-                                  height: 1.6,
-                                ),
-                              ),
+                  if (h?.speechReady == true)
+                    IconButton(
+                      tooltip: l.textAgain,
+                      icon: Icon(Icons.refresh_rounded, color: scheme.onSurfaceVariant),
+                      onPressed: askAgain,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        foot: (context) => Padding(
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+          child: Text(l.textNote, style: tt.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        ),
+        line: (context, i, now, tap) {
+          final line = t.lines[i];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Material(
+              color: scheme.surfaceContainerLow,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(rowRadius),
+                side: now ? BorderSide(color: tone.strong, width: 2.5) : BorderSide(color: scheme.outlineVariant),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Semantics(
+                selected: now,
+                onTapHint: l.play,
+                child: InkWell(
+                  onTap: tap,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 46,
+                          child: Text(
+                            clock(line.at),
+                            style: tt.labelMedium?.copyWith(
+                              color: tone.strong,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                              height: 1.6,
                             ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Said once, where the speaker changes.
-                                  if (line.who != 0 && (i == 0 || t.lines[i - 1].who != line.who))
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2, bottom: 2),
-                                      child: Text(
-                                        line.who == 1 ? l.textYou : r.titleOr(l.textOther),
-                                        style: tt.labelMedium?.copyWith(color: line.who == 1 ? scheme.onSurface : tone.strong, fontWeight: FontWeight.w700),
-                                      ),
-                                    ),
-                                  Text(line.text, style: tt.bodyLarge),
-                                ],
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Said once, where the speaker changes.
+                              if (line.who != 0 && (i == 0 || t.lines[i - 1].who != line.who))
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2, bottom: 2),
+                                  child: Text(
+                                    line.who == 1 ? l.textYou : r.titleOr(l.textOther),
+                                    style: tt.labelMedium?.copyWith(color: line.who == 1 ? scheme.onSurface : tone.strong, fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                              Text(line.text, style: tt.bodyLarge),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              );
-            },
+              ),
+            ),
           );
         },
       );
@@ -455,11 +451,18 @@ class _CallPageState extends State<CallPage> {
                                 },
                               ),
                             IconButton(
+                              tooltip: r.star ? l.menuUnstar : l.menuStar,
+                              color: look.on,
+                              icon: Icon(r.star ? Icons.star_rounded : Icons.star_border_rounded),
+                              onPressed: () => widget.onStar(r),
+                            ),
+                            IconButton(
                               tooltip: l.menuShare,
                               color: look.on,
                               icon: const Icon(Icons.share_rounded),
                               onPressed: () => SharePlus.instance.share(ShareParams(files: [XFile(r.path)])),
                             ),
+                            IconButton(tooltip: l.delete, color: look.on, icon: const Icon(Icons.delete_outline_rounded), onPressed: delete),
                           ],
                         ),
                       ),

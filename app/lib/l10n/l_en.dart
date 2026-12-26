@@ -375,9 +375,15 @@ class LEn extends L {
       'The names of these settings can differ a little from phone to phone.';
 
   @override
-  String stepOf(int n) {
-    return 'Step $n of 9';
+  String stepOf(int n, int total) {
+    return 'Step $n of $total';
   }
+
+  @override
+  String get stepAuto => 'The phone does this by itself';
+
+  @override
+  String get stepOptional => 'Optional';
 
   @override
   String get s1Title => 'Turn on Developer options';
@@ -943,6 +949,9 @@ class LEn extends L {
 
   @override
   String get textSetUp => 'Set up transcripts';
+
+  @override
+  String get textFollow => 'Go to the current line';
 
   @override
   String get textCopy => 'Copy the transcript';

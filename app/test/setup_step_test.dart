@@ -112,4 +112,13 @@ void main() {
     expect(SetupStep.developer.index < SetupStep.pair.index, true);
     expect(SetupStep.done.index > SetupStep.start.index, true);
   });
+
+  test('only what the user does is counted: not the recorder that starts by itself, not the optional models', () {
+    expect(ownSteps.length, 6);
+    for (final s in [SetupStep.start, SetupStep.text, SetupStep.notes, SetupStep.done]) {
+      expect(ownSteps.contains(s), false, reason: s.name);
+    }
+    // They keep the order in which they are done.
+    expect([...ownSteps]..sort((a, b) => a.index.compareTo(b.index)), ownSteps);
+  });
 }

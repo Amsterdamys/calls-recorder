@@ -201,7 +201,7 @@ panel are solid colour.
 
 Corners grow with the size of the thing: buttons 14, rows 16, cards 18, panels 22, chips fully
 round. The row being played has a 2.5 dp outline in its own tone; a ticked row has the same in ink.
-The setup step to do now is the one card with an outline. No one-sided bars.
+The setup step to do now is the one card with an outline. Only steps that need the user carry a number ("Step 2 of 6"); the one the phone does by itself and the optional ones carry an icon and say so. No one-sided bars.
 
 ## Components
 
@@ -211,7 +211,7 @@ The setup step to do now is the one card with an outline. No one-sided bars.
 - **Status panel:** green, red or neutral. A 44 dp round mark, a headline, one sentence, at most one button.
 - **Check mark of a row:** a filled green disc with a tick, a red ring with an exclamation mark, or a dashed grey ring for "not checked yet".
 - **Group card:** rows of one topic on one card, no dividers.
-- **Page of a call:** the player in the strong tone of the call fills the top, with the phone's clock and battery drawn in the colour that shows on it. Below it each sentence of the transcript is a card with its time in the strong tone; the sentence being played has a 2 dp outline in that tone.
+- **Page of a call:** the player in the strong tone of the call fills the top, with the phone's clock and battery drawn in the colour that shows on it. Below it each sentence of the transcript is a card with its time in the strong tone; the sentence being played has a 2 dp outline in that tone. The list keeps that sentence in view for somebody who is reading along, and never moves for somebody who scrolled away, reads the notes, or uses a screen reader; they get one ink button at the bottom that leads back. Call, star, share and delete stand in the top row.
 - **Notes of a call:** one block in the light tint of the call, above the transcript: the topic as its title, a summary, then facts, to-dos and open questions, each with its own small icon in the strong tone. The last line always says that a model wrote it. In the list the topic is the third line of a row.
 - **Empty list:** before the first recording, two voices as bars in blue and sand; after a filter or a search that found nothing, a grey icon, the reason and "Show all".
 - **Found line:** under a row that the search found by what was said: the time in the strong tone, then the sentence with the searched words on a filled mark of that tone. At most three per call.

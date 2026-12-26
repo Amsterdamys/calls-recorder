@@ -37,9 +37,10 @@ other recorders for current Android versions do need.
 
 - The app is installed from an APK file, so Android first asks to allow installing from that source
   and later blocks some permission switches until "Allow restricted settings" is used once.
-- The one-time setup has five steps and takes about five minutes: turn on Developer options, connect
-  to Wi-Fi, turn on Wireless debugging, pair with a six-digit code, wait for the recorder to start.
-  Three of them happen in the phone's own Settings, outside the app, and the pairing code is typed
+- The one-time setup has six steps for the user and takes about five minutes: turn on Developer
+  options, connect to Wi-Fi, turn on Wireless debugging, pair with a six-digit code, make a test call,
+  stop the phone from closing the app. The recorder starts by itself in between, and transcripts and
+  notes are optional offers after it; neither is counted. Most of the steps happen in the phone's own Settings, outside the app, and the pairing code is typed
   into a notification because it disappears when its screen is left.
 - After the setup the user rarely opens the app. They meet it as a status notification, a REC badge
   on the call screen, one vibration when recording starts, and a "Call recorded" notification after

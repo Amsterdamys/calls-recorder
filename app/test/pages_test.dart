@@ -150,7 +150,7 @@ void main() {
       testWidgets('$lang, setup, step 6, text size $scale: the test call is asked for until a call is recorded', (t) async {
         final model = await show(t, lang, state(paired: true, up: true), (m) => SetupPage(model: m), scale: scale, recs: []);
         expect(find.text(l.s6Waiting), findsOneWidget);
-        expect(find.text(l.stepOf(6)), findsOneWidget);
+        expect(find.text(l.stepOf(5, 6)), findsOneWidget);
         expect(find.text(l.doneTitle), findsNothing);
         await close(t, model);
       });
@@ -322,7 +322,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
-    expect(find.text('Step 1 of 9'), findsOneWidget);
+    expect(find.text('Step 1 of 6'), findsOneWidget);
     await close(t, model);
   });
 
@@ -689,9 +689,9 @@ void main() {
 
   testWidgets('on a tablet the buttons over a call stand in line with its content', (t) async {
     final rec = Api.parseRecordings(jsonEncode(recordings)).first;
-    final model = await show(t, 'en', state(paired: true, up: true), (m) => CallPage(model: m, player: AudioPlayer(), recording: rec), width: 1000);
+    final model = await show(t, 'en', state(paired: true, up: true), (m) => CallPage(model: m, player: AudioPlayer(), onStar: (_) async {}, onDelete: (_) async => false, recording: rec), width: 1000);
     expect(t.getRect(find.byTooltip('Back')).left, closeTo((1000 - 640) / 2, 8));
-    expect(t.getRect(find.byTooltip('Share')).right, closeTo((1000 + 640) / 2, 8));
+    expect(t.getRect(find.byTooltip('Delete')).right, closeTo((1000 + 640) / 2, 8));
     await close(t, model);
   });
 
@@ -943,7 +943,7 @@ void main() {
     testWidgets('$lang: the page of a call shows what was said, or says why there is nothing and what to do', (t) async {
       final rec = Api.parseRecordings(jsonEncode(recordings));
       Future<void> page(Map<String, dynamic> raw, Map<String, String> texts, String expected, {String? button}) async {
-        final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), recording: rec.first), scale: 1.3, width: 320);
+        final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), onStar: (_) async {}, onDelete: (_) async => false, recording: rec.first), scale: 1.3, width: 320);
         await answer(t, () => raw, texts: texts);
         await model.refresh();
         await t.pump(const Duration(milliseconds: 100));
@@ -1053,7 +1053,7 @@ void main() {
 
     Future<AppModel> call(WidgetTester t, Map<String, dynamic> notesPart, {Map<String, dynamic> notes = const {}, List<MethodCall>? sent}) async {
       final raw = withText(lang)..['notes'] = notesPart;
-      final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), recording: Recording(recordings.first)), scale: 1.3, width: 320);
+      final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), onStar: (_) async {}, onDelete: (_) async => false, recording: Recording(recordings.first)), scale: 1.3, width: 320);
       await answer(t, () => raw, texts: {'a': 'ok'}, notes: notes, sent: sent);
       await model.refresh();
       await t.pump();
@@ -1149,14 +1149,14 @@ void main() {
       await close(t, model);
 
       sent.clear();
-      model = await show(t, lang, withText(lang), (m) => CallPage(model: m, player: AudioPlayer(), recording: Recording(recordings.last)), scale: 1.3, width: 320);
+      model = await show(t, lang, withText(lang), (m) => CallPage(model: m, player: AudioPlayer(), onStar: (_) async {}, onDelete: (_) async => false, recording: Recording(recordings.last)), scale: 1.3, width: 320);
       await answer(t, () => withText(lang), texts: {'c': 'ok'}, sent: sent);
       await t.tap(find.byTooltip(l.menuCall));
       await t.pump(const Duration(milliseconds: 200));
       expect(sent.singleWhere((c) => c.method == 'dial').arguments, {'number': '+7 912 345-67-89'});
       expect(t.takeException(), isNull);
       await close(t, model);
-      model = await show(t, lang, withText(lang), (m) => CallPage(model: m, player: AudioPlayer(), recording: Recording(recordings[1])), width: 320);
+      model = await show(t, lang, withText(lang), (m) => CallPage(model: m, player: AudioPlayer(), onStar: (_) async {}, onDelete: (_) async => false, recording: Recording(recordings[1])), width: 320);
       expect(find.byTooltip(l.menuCall), findsNothing);
       await close(t, model);
     });
@@ -1214,7 +1214,7 @@ void main() {
     testWidgets('$lang: a recording with separate channels shows who said what, and can be transcribed again', (t) async {
       final sent = <MethodCall>[];
       final raw = withText(lang);
-      final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), recording: Recording(recordings.last)), scale: 1.3, width: 320);
+      final model = await show(t, lang, raw, (m) => CallPage(model: m, player: AudioPlayer(), onStar: (_) async {}, onDelete: (_) async => false, recording: Recording(recordings.last)), scale: 1.3, width: 320);
       t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('callrec'), (call) async {
         sent.add(call);
         return switch (call.method) {
@@ -1313,7 +1313,7 @@ void main() {
     testWidgets('$lang: after the test call the next step is open, and the only way out is a quiet link', (t) async {
       final model = await show(t, lang, after(lang, maker: 'honor'), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
       expect(find.text(l.doneTitle), findsOneWidget);
-      expect(find.text(l.stepOf(7)), findsOneWidget);
+      expect(find.text(l.stepOf(6, 6)), findsOneWidget);
       expect(find.text(l.keepHonor), findsOneWidget);
       expect(find.text(l.s7Why), findsOneWidget);
       // The step's own button is the filled one; leaving is plain text, and the big button is not there yet.
@@ -1330,7 +1330,7 @@ void main() {
 
     testWidgets('$lang: the transcripts step says what it costs, that it is private and optional, and offers the download', (t) async {
       final model = await show(t, lang, after(lang, keepDone: true), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
-      expect(find.text(l.stepOf(8)), findsOneWidget);
+      expect(find.text(l.stepOptional), findsOneWidget);
       for (final text in [l.s8Text, l.s8What(640), l.s8Model('NVIDIA Parakeet TDT 0.6B v3'), l.s8Free, l.s8Private, l.s8Optional, l.s8Languages]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
@@ -1353,7 +1353,7 @@ void main() {
 
     testWidgets('$lang: the notes step names the second model, says what it costs and what it is for', (t) async {
       final model = await show(t, lang, after(lang, keepDone: true, model: 'ready'), (m) => SetupPage(model: m), scale: 1.3, width: 320, recs: []);
-      expect(find.text(l.stepOf(9)), findsOneWidget);
+      expect(find.text(l.stepOptional), findsOneWidget);
       for (final text in [l.s9Text, l.s9What(2367), l.s8Model('Google Gemma 4 E2B'), l.s8Free, l.s8Private, l.s8Optional, l.s9Mistakes]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
@@ -1384,7 +1384,7 @@ void main() {
       for (var i = 0; i < 4; i++) {
         await t.pump(const Duration(milliseconds: 300));
       }
-      expect(find.text(l.stepOf(7)), findsOneWidget);
+      expect(find.text(l.stepOf(6, 6)), findsOneWidget);
       expect(t.takeException(), isNull);
       await close(t, model);
     });

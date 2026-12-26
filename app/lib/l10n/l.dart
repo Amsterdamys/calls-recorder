@@ -774,8 +774,20 @@ abstract class L {
   /// No description provided for @stepOf.
   ///
   /// In en, this message translates to:
-  /// **'Step {n} of 9'**
-  String stepOf(int n);
+  /// **'Step {n} of {total}'**
+  String stepOf(int n, int total);
+
+  /// No description provided for @stepAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone does this by itself'**
+  String get stepAuto;
+
+  /// No description provided for @stepOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get stepOptional;
 
   /// No description provided for @s1Title.
   ///
@@ -1736,6 +1748,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Set up transcripts'**
   String get textSetUp;
+
+  /// No description provided for @textFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the current line'**
+  String get textFollow;
 
   /// No description provided for @textCopy.
   ///

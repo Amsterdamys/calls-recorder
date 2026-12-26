@@ -239,7 +239,7 @@ class _HomePageState extends State<HomePage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => CallPage(model: model, player: player, recording: r),
+        builder: (_) => CallPage(model: model, player: player, recording: r, onStar: toggleStar, onDelete: remove),
       ),
     );
     open = false;
@@ -270,13 +270,18 @@ class _HomePageState extends State<HomePage> {
     searchCtl.clear();
   });
 
-  Future<void> remove(Recording r) async {
+  /// Asks, then deletes; true when the recording is gone.
+  Future<bool> remove(Recording r) async {
     final l = L.of(context);
     final what = '${r.titleOr(l.unknownNumber)} · ${dayLabel(r.start, l)}, ${timeLabel(context, r.start)}';
-    if (!await confirm(context, l.deleteTitle, '$what\n\n${deleteWarning([r])}', l.delete, deletes: true)) return;
+    if (!await confirm(context, l.deleteTitle, '$what\n\n${deleteWarning([r])}', l.delete, deletes: true)) return false;
+    // On its own page a recording plays without being the one of the list.
     if (current?.key == r.key) await closePlayer();
-    if (!await erase(r)) tellNotDeleted();
+    if (current == null) await player.stop();
+    final gone = await erase(r);
+    if (!gone) tellNotDeleted();
     await model.reload();
+    return gone;
   }
 
   Future<void> toggleStar(Recording r) async {

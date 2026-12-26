@@ -243,7 +243,10 @@ T = {
         'The names of these settings can differ a little from phone to phone.',
         'На разных телефонах названия этих настроек могут немного отличаться.',
         'Nazivi ovih podešavanja mogu se malo razlikovati od telefona do telefona.'),
-    'stepOf': ('Step {n} of 9', 'Шаг {n} из 9', 'Korak {n} od 9'),
+    # Only what the user does is counted: the recorder starts by itself, and the two models are optional.
+    'stepOf': ('Step {n} of {total}', 'Шаг {n} из {total}', 'Korak {n} od {total}'),
+    'stepAuto': ('The phone does this by itself', 'Телефон делает это сам', 'Telefon ovo radi sam'),
+    'stepOptional': ('Optional', 'По желанию', 'Po želji'),
 
     's1Title': ('Turn on Developer options', 'Включите раздел «Для разработчиков»', 'Uključite opcije za programere'),
     's1a': (
@@ -722,6 +725,7 @@ T = {
     'textYou': ('You', 'Вы', 'Vi'),
     'textOther': ('Other person', 'Собеседник', 'Sagovornik'),
     'textSetUp': ('Set up transcripts', 'Настроить расшифровки', 'Podesi transkripte'),
+    'textFollow': ('Go to the current line', 'К текущей фразе', 'Na trenutnu rečenicu'),
     'textCopy': ('Copy the transcript', 'Скопировать расшифровку', 'Kopiraj transkript'),
     'textCopied': ('Transcript copied', 'Расшифровка скопирована', 'Transkript je kopiran'),
     'secNotes': ('Notes', 'Заметки', 'Beleške'),
@@ -861,7 +865,7 @@ T = {
 # Placeholders that are not plain text.
 META = {
     'permsLeft': {'placeholders': {'n': {'type': 'int'}}},
-    'stepOf': {'placeholders': {'n': {'type': 'int'}}},
+    'stepOf': {'placeholders': {'n': {'type': 'int'}, 'total': {'type': 'int'}}},
     's8What': {'placeholders': {'mb': {'type': 'int'}}},
     's8Button': {'placeholders': {'mb': {'type': 'int'}}},
     's8Model': {'placeholders': {'name': {'type': 'String'}}},

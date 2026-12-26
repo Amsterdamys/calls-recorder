@@ -133,14 +133,19 @@
   "setupIntroDone": "After a restart of the phone Call Recorder reconnects by itself, once the phone is unlocked and on Wi-Fi.",
   "legalNote": "In many places it is illegal to record a call without telling the other person. Check the law where you live.",
   "namesDiffer": "The names of these settings can differ a little from phone to phone.",
-  "stepOf": "Step {n} of 9",
+  "stepOf": "Step {n} of {total}",
   "@stepOf": {
     "placeholders": {
       "n": {
         "type": "int"
+      },
+      "total": {
+        "type": "int"
       }
     }
   },
+  "stepAuto": "The phone does this by itself",
+  "stepOptional": "Optional",
   "s1Title": "Turn on Developer options",
   "s1a": "Tap the button below. The “About phone” page of the phone settings opens.",
   "s1b": "Find “Build number” and tap it seven times, until the phone says “You are now a developer!”. The phone may ask for your PIN.",
@@ -429,6 +434,7 @@
   "textYou": "You",
   "textOther": "Other person",
   "textSetUp": "Set up transcripts",
+  "textFollow": "Go to the current line",
   "textCopy": "Copy the transcript",
   "textCopied": "Transcript copied",
   "secNotes": "Notes",

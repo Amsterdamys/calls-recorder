@@ -124,6 +124,10 @@ enum StatusKind { ready, recording, starting, off, problem }
 /// Recording works from [keep] on: the two steps after the test call make it last and add transcripts.
 enum SetupStep { developer, wifi, debugging, pair, start, test, keep, text, notes, done }
 
+/// The steps that need the user, in order; these are the ones the setup page counts. The recorder
+/// starts by itself, and the two models are an offer.
+const ownSteps = [SetupStep.developer, SetupStep.wifi, SetupStep.debugging, SetupStep.pair, SetupStep.test, SetupStep.keep];
+
 /// The step the user has to do now. Earlier steps are done, later ones have to wait.
 /// [debuggingConfirmed] is the user's word that Wireless debugging is on, for a phone that
 /// does not let the app read that switch.

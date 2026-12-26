@@ -10,7 +10,7 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 ## Download
 
-[apk/CallRecorder-1.5.3.apk](apk/CallRecorder-1.5.3.apk) (36 MB) — open the link and press "Download raw file".
+[apk/CallRecorder-1.6.0.apk](apk/CallRecorder-1.6.0.apk) (36 MB) — open the link and press "Download raw file".
 
 No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
 
@@ -28,7 +28,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.5.3.apk` from the link above and open it.
+1. Download `CallRecorder-1.6.0.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
@@ -67,7 +67,7 @@ If the phone shows the code but Call Recorder keeps saying "Waiting for the code
 
 ### 5. Make a test call
 
-Step 6 on the Setup page waits for it and ticks itself once a call is recorded.
+The step "Make a test call" on the Setup page waits for it and ticks itself once a call is recorded.
 
 1. Call any number and talk for 20 seconds.
 2. Within a couple of seconds you feel **one short vibration**: recording has started and audio is arriving.
@@ -78,7 +78,7 @@ If the other person is silent or faint in the recording, your phone blocks this 
 
 ### 6. Stop the phone from closing the app
 
-From here on calls are recorded. Step 7 on the Setup page makes that last: phone makers close background apps aggressively, and a closed app can no longer show its status icon or warn you. The step shows the instructions for your phone's maker and a button that opens the right page of the phone's settings. Do this for **Call Recorder**, then tap **I have done this**:
+From here on calls are recorded. The last step on the Setup page makes that last: phone makers close background apps aggressively, and a closed app can no longer show its status icon or warn you. The step shows the instructions for your phone's maker and a button that opens the right page of the phone's settings. Do this for **Call Recorder**, then tap **I have done this**:
 
 - **Honor / Huawei:** Settings → Apps → App launch → turn off "Manage automatically", then turn on **Auto-launch**, **Secondary launch** and **Run in background**.
 - **Xiaomi:** Settings → Apps → the app → turn on **Autostart**, and set Battery saver to **No restrictions**.
@@ -87,11 +87,11 @@ From here on calls are recorded. Step 7 on the Setup page makes that last: phone
 
 ### 7. Transcripts (optional)
 
-Step 8 offers to write down what is said in each call, so that you can read a call and find it by a word. It needs one download of a speech model (640 MB). It is free, the text is made on the phone and nothing is sent anywhere, and recording works without it. **Not now** leaves it for later: Settings → Transcripts.
+After the steps, the Setup page has two optional offers. The first is to write down what is said in each call, so that you can read a call and find it by a word. It needs one download of a speech model (640 MB). It is free, the text is made on the phone and nothing is sent anywhere, and recording works without it. **Not now** leaves it for later: Settings → Transcripts.
 
 ### 8. Notes (optional)
 
-Step 9 comes after transcripts and offers short notes of each call: the topic, a summary, facts, things to do, and questions that were left open. It needs a second download, a language model (Google Gemma 4 E2B, 2.4 GB), and a phone with at least 6 GB of memory; on a smaller phone the step is not offered. It is free too, runs on the phone, and nothing is sent anywhere. **Not now** leaves it for later: Settings → Notes.
+The second comes after transcripts and offers short notes of each call: the topic, a summary, facts, things to do, and questions that were left open. It needs a second download, a language model (Google Gemma 4 E2B, 2.4 GB), and a phone with at least 6 GB of memory; on a smaller phone it is not offered. It is free too, runs on the phone, and nothing is sent anywhere. **Not now** leaves it for later: Settings → Notes.
 
 If you leave the Setup page before the last steps are done, the main screen keeps a card that leads back to it, until each step is done or skipped.
 
@@ -166,7 +166,7 @@ The "not recording" warnings have not been triggered in a real call yet, because
 - The speech model needs a lot of memory while it works. On a phone that is short of memory Android may close the app in the middle of a transcript; the recorder itself is a separate process and keeps recording, but the status icon is gone until the app is opened. The app notices this: it skips a call it did not survive twice and stops transcribing after three times in a row, until you switch it on again. This was not tried on a real phone yet.
 - Notes can miss things or get them wrong, and they repeat the mistakes of the transcript. They do not name the caller: in tests the model guessed wrong names too often. Check anything important in the recording.
 - Notes in Serbian are the weakest of the three languages: the grammar is often off, and a time can be misread.
-- On Honor (MagicOS) the phone may stop transcripts and notes while its screen is off, and they go on when it is used again. Recording is not affected. Whether allowing the app under "App launch" (step 7) changes this has not been tested.
+- On Honor (MagicOS) the phone may stop transcripts and notes while its screen is off, and they go on when it is used again. Recording is not affected. Whether allowing the app under "App launch" (the last step of the setup) changes this has not been tested.
 - Notes wait while the battery is at 45 °C or warmer.
 - Transcribing was timed on one fast phone (a 10-minute call took about a minute). On a slower phone it takes several times longer. It never runs during a call.
 - The APK is signed with a development key. Android may show a warning when installing it, and a later version must be signed with the same key to install over this one.
@@ -186,7 +186,7 @@ The "not recording" warnings have not been triggered in a real call yet, because
 | Recordings show "Unknown number" | Grant Call log on the Status page; names appear a few seconds after the call |
 | No REC badge during calls | Grant "Display over other apps" and check the badge setting. The badge never shows while the phone is locked; rely on the vibration there. |
 | A permission switch is greyed out | Allow restricted settings (see step 4) |
-| The status icon disappears | Remove battery restrictions and allow auto-launch (step 6 above; step 7 on the Setup page) |
+| The status icon disappears | Remove battery restrictions and allow auto-launch (step 6 above; the last step on the Setup page) |
 
 ## How it works
 
