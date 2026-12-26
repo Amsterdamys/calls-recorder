@@ -1,4 +1,9 @@
 {
+  "1.7.1": {
+    "en": ["The first update that arrives through the app itself. Nothing else has changed"],
+    "ru": ["Первое обновление, которое приходит через само приложение. Больше ничего не изменилось"],
+    "sr": ["Prvo ažuriranje koje stiže kroz samu aplikaciju. Ništa drugo se nije promenilo"]
+  },
   "1.7.0": {
     "en": [
       "The app updates itself: it asks when there is a new version",
