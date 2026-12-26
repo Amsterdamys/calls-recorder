@@ -547,15 +547,15 @@ def pairing():
     shot('14-notification-recording-is-on')
     tap(a('n_connected_t'), 60)
     wait(t('s6Waiting'), 30)
-    shot('18-setup-step-6-test-call')
+    shot('18-setup-step-5-test-call')
     # The test call ends the setup.
     sh('input keyevent 3')
     test_call()
     hang_up()
     launch()
-    # Recording works; two steps are left. Leaving now keeps the way back on the main screen.
+    # Recording works; one step and the two offers are left. Leaving now keeps the way back on the main screen.
     wait(t('s7Skip'), 40)
-    shot('15-setup-step-7-keep-the-app')
+    shot('15-setup-step-6-keep-the-app')
     scroll_to(t('setupLater'))
     tap(t('setupLater'))
     wait(t('setupContinue'))
@@ -564,7 +564,7 @@ def pairing():
     wait(t('keepDone'))
     tap(t('keepDone'))
     wait(t('s8Skip'), 20)
-    shot('16-setup-step-8-transcripts')
+    shot('16-setup-transcripts')
     scroll_to(t('s8Skip'))
     tap(t('s8Skip'))
     wait(t('toRecordings'), 20)
