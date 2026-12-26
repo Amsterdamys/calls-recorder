@@ -1089,6 +1089,68 @@ class LRu extends L {
   String get version => 'Версия';
 
   @override
+  String get updateCheck => 'Проверить обновления';
+
+  @override
+  String updateHave(Object version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String get updateChecking => 'Проверка…';
+
+  @override
+  String get updateLatest => 'У вас последняя версия';
+
+  @override
+  String get updateCant =>
+      'Сейчас проверить не удаётся. Проверьте подключение к интернету.';
+
+  @override
+  String get updateAuto => 'Искать новые версии автоматически';
+
+  @override
+  String get updateAutoD =>
+      'Спрашивает GitHub, когда вы открываете приложение. О вас и ваших звонках ничего не отправляется';
+
+  @override
+  String get updateTitle => 'Обновить Call Recorder?';
+
+  @override
+  String get updatingTitle => 'Обновление Call Recorder';
+
+  @override
+  String updateText(Object next, Object now) {
+    return 'Доступна версия $next. У вас $now. Записи и настройки останутся.';
+  }
+
+  @override
+  String get updateNews => 'Что нового';
+
+  @override
+  String get updateYes => 'Обновить';
+
+  @override
+  String get updateNo => 'Не сейчас';
+
+  @override
+  String updateBytes(Object done, Object total) {
+    return '$done из $total МБ';
+  }
+
+  @override
+  String get updateWaiting =>
+      'Ждём, пока закончится звонок или его расшифровка…';
+
+  @override
+  String get updateInstalling =>
+      'Если Android спросит, подтвердите обновление. Call Recorder закроется на время обновления. Если он не откроется сам, откройте его.';
+
+  @override
+  String get updateFailed =>
+      'Обновить не удалось. Ничего не изменилось, завтра Call Recorder предложит обновление ещё раз.';
+
+  @override
   String get actionDebugging => 'Включить отладку по Wi-Fi';
 
   @override
@@ -1112,7 +1174,7 @@ class LRu extends L {
 
   @override
   String get whatChangesText =>
-      'Настройка включает две настройки телефона: раздел «Для разработчиков» и в нём «Отладка по Wi-Fi». Call Recorder подключается к ним изнутри телефона, чтобы запустить запись. Больше ничего не меняется. Чтобы всё вернуть, удалите Call Recorder, выключите раздел «Для разработчиков» в настройках телефона и перезагрузите телефон.';
+      'Настройка включает две настройки телефона: раздел «Для разработчиков» и в нём «Отладка по Wi-Fi». Call Recorder подключается к ним изнутри телефона, чтобы запустить запись, и даёт себе нужные разрешения, в том числе на установку своих обновлений. Чтобы всё вернуть, удалите Call Recorder, выключите раздел «Для разработчиков» в настройках телефона и перезагрузите телефон.';
 
   @override
   String get s6Waiting => 'Ожидание первого звонка…';

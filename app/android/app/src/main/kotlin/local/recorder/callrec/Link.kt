@@ -352,6 +352,8 @@ object Link {
             "pm grant $pkg android.permission.READ_CALL_LOG",
             "appops set $pkg MANAGE_EXTERNAL_STORAGE allow",
             "appops set $pkg SYSTEM_ALERT_WINDOW allow",
+            // For its own updates only: without it Android sends the user to a settings page first.
+            "appops set $pkg REQUEST_INSTALL_PACKAGES allow",
             "cmd deviceidle whitelist +$pkg",
             // The app closes this shell as soon as the script is done, and a closing shell hangs up
             // on what it started. So the helper is started deaf to that, in a session of its own,

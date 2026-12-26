@@ -340,6 +340,14 @@ class Api {
   /// Opens the phone's own dialler with the number typed in. False when the phone has none.
   static Future<bool> dial(String number) async => await _ch.invokeMethod<bool>('dial', {'number': number}) ?? false;
 
+  /// Hands the downloaded new version of the app to Android. False when Android could not take it.
+  static Future<bool> installUpdate(String path) async => await _ch.invokeMethod<bool>('installUpdate', {'path': path}) ?? false;
+
+  /// Android says that it did not replace the app: the user said no there (true), or it could not (false).
+  static void onUpdateEnded(void Function(bool aborted) ended) => _ch.setMethodCallHandler((call) async {
+    if (call.method == 'updateEnded') ended(call.arguments == true);
+  });
+
   static Future<void> speechStart() => _ch.invokeMethod('speechStart');
   static Future<void> speechCancel() => _ch.invokeMethod('speechCancel');
   static Future<void> speechDelete() => _ch.invokeMethod('speechDelete');

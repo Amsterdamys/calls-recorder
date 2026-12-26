@@ -9,6 +9,7 @@ import 'look.dart';
 import 'one_line.dart';
 import 'setup.dart';
 import 'status_page.dart';
+import 'update.dart';
 
 /// A list to choose one of [options] from. Returns null when it was closed without a choice.
 Future<T?> pickOne<T>(BuildContext context, String title, Map<T, String> options, T current) => showDialog<T>(
@@ -268,7 +269,11 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    ListTile(title: Text(l.version), subtitle: Text(h.version)),
+                    // The row about updates names the version too.
+                    if (UpdateScope.of(context) case final updater?)
+                      UpdateRows(model: model, updater: updater)
+                    else
+                      ListTile(title: Text(l.version), subtitle: Text(h.version)),
                   ],
                 ),
               ],

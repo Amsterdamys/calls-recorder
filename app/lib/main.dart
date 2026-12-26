@@ -7,6 +7,7 @@ import 'home.dart';
 import 'l10n/l.dart';
 import 'lang.dart';
 import 'look.dart';
+import 'update.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,9 +35,11 @@ class CallRecApp extends StatefulWidget {
 
 class _CallRecAppState extends State<CallRecApp> {
   late final model = AppModel()..lang.value = widget.lang;
+  late final updater = makeUpdater(model);
 
   @override
   void dispose() {
+    updater.dispose();
     model.dispose();
     super.dispose();
   }
@@ -54,7 +57,13 @@ class _CallRecAppState extends State<CallRecApp> {
         localeListResolutionCallback: (device, _) => localeFor(langFor('', [for (final d in device ?? const <Locale>[]) d.languageCode])),
         theme: appTheme(Brightness.light),
         darkTheme: appTheme(Brightness.dark),
-        home: HomePage(model: model),
+        // Around every page, so that Settings finds the updater too.
+        builder: (_, child) => UpdateScope(updater: updater, child: child!),
+        home: UpdateHost(
+          model: model,
+          updater: updater,
+          child: HomePage(model: model),
+        ),
       ),
     );
   }

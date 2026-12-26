@@ -1088,6 +1088,68 @@ class LSr extends L {
   String get version => 'Verzija';
 
   @override
+  String get updateCheck => 'Proveri ažuriranja';
+
+  @override
+  String updateHave(Object version) {
+    return 'Verzija $version';
+  }
+
+  @override
+  String get updateChecking => 'Provera…';
+
+  @override
+  String get updateLatest => 'Imate najnoviju verziju';
+
+  @override
+  String get updateCant =>
+      'Provera trenutno nije moguća. Proverite internet vezu.';
+
+  @override
+  String get updateAuto => 'Automatski traži nove verzije';
+
+  @override
+  String get updateAutoD =>
+      'Pita GitHub kada otvorite aplikaciju. O vama i vašim pozivima se ništa ne šalje';
+
+  @override
+  String get updateTitle => 'Ažurirati Call Recorder?';
+
+  @override
+  String get updatingTitle => 'Ažuriranje aplikacije Call Recorder';
+
+  @override
+  String updateText(Object next, Object now) {
+    return 'Dostupna je verzija $next. Imate $now. Snimci i podešavanja ostaju.';
+  }
+
+  @override
+  String get updateNews => 'Šta je novo';
+
+  @override
+  String get updateYes => 'Ažuriraj';
+
+  @override
+  String get updateNo => 'Ne sada';
+
+  @override
+  String updateBytes(Object done, Object total) {
+    return '$done od $total MB';
+  }
+
+  @override
+  String get updateWaiting =>
+      'Čeka se da se završi poziv ili njegov transkript…';
+
+  @override
+  String get updateInstalling =>
+      'Ako Android pita, potvrdite ažuriranje. Call Recorder se zatvara dok se ažurira. Ako se ne otvori sam, otvorite ga.';
+
+  @override
+  String get updateFailed =>
+      'Ažuriranje nije uspelo. Ništa se nije promenilo, a Call Recorder će ga sutra ponovo ponuditi.';
+
+  @override
   String get actionDebugging => 'Uključi bežično otklanjanje grešaka';
 
   @override
@@ -1111,7 +1173,7 @@ class LSr extends L {
 
   @override
   String get whatChangesText =>
-      'Podešavanje uključuje dva podešavanja telefona: „Opcije za programere“ i u njima „Bežično otklanjanje grešaka“. Call Recorder se povezuje sa njima iz samog telefona da bi pokrenuo snimanje. Ništa drugo se ne menja. Da sve vratite, deinstalirajte Call Recorder, isključite „Opcije za programere“ u podešavanjima telefona i restartujte telefon.';
+      'Podešavanje uključuje dva podešavanja telefona: „Opcije za programere“ i u njima „Bežično otklanjanje grešaka“. Call Recorder se povezuje sa njima iz samog telefona da bi pokrenuo snimanje i daje sebi potrebne dozvole, i za instaliranje svojih ažuriranja. Da sve vratite, deinstalirajte Call Recorder, isključite „Opcije za programere“ u podešavanjima telefona i restartujte telefon.';
 
   @override
   String get s6Waiting => 'Čeka se prvi poziv…';

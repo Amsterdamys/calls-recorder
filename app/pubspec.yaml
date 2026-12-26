@@ -28,6 +28,8 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  crypto: ^3.0.8
+  cryptography: ^2.9.0
   flutter:
     sdk: flutter
   # The screens in English, Russian and Serbian: texts are generated from lib/l10n/*.arb.

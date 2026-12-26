@@ -1084,6 +1084,68 @@ class LEn extends L {
   String get version => 'Version';
 
   @override
+  String get updateCheck => 'Check for updates';
+
+  @override
+  String updateHave(Object version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get updateChecking => 'Checking…';
+
+  @override
+  String get updateLatest => 'You have the latest version';
+
+  @override
+  String get updateCant =>
+      'Can’t check right now. Check the internet connection.';
+
+  @override
+  String get updateAuto => 'Look for new versions automatically';
+
+  @override
+  String get updateAutoD =>
+      'Asks GitHub when the app is opened. Nothing about you or your calls is sent';
+
+  @override
+  String get updateTitle => 'Update Call Recorder?';
+
+  @override
+  String get updatingTitle => 'Updating Call Recorder';
+
+  @override
+  String updateText(Object next, Object now) {
+    return 'Version $next is available. You have $now. Your recordings and settings stay.';
+  }
+
+  @override
+  String get updateNews => 'What is new';
+
+  @override
+  String get updateYes => 'Update';
+
+  @override
+  String get updateNo => 'Not now';
+
+  @override
+  String updateBytes(Object done, Object total) {
+    return '$done of $total MB';
+  }
+
+  @override
+  String get updateWaiting =>
+      'Waiting until the call or its transcript is finished…';
+
+  @override
+  String get updateInstalling =>
+      'If Android asks, confirm the update. Call Recorder closes while it is updated. If it does not open again by itself, open it.';
+
+  @override
+  String get updateFailed =>
+      'The update did not work. Nothing has changed, and Call Recorder will offer it again tomorrow.';
+
+  @override
   String get actionDebugging => 'Turn on Wireless debugging';
 
   @override
@@ -1107,7 +1169,7 @@ class LEn extends L {
 
   @override
   String get whatChangesText =>
-      'The setup turns on two settings of the phone: “Developer options” and, inside them, “Wireless debugging”. Call Recorder connects to them from inside the phone to start its recorder. Nothing else is changed. To undo it, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart the phone.';
+      'The setup turns on two settings of the phone: “Developer options” and, inside them, “Wireless debugging”. Call Recorder connects to them from inside the phone to start its recorder, and allows itself what it needs, installing its own updates included. To undo it, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart the phone.';
 
   @override
   String get s6Waiting => 'Waiting for your first call…';

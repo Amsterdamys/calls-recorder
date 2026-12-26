@@ -50,19 +50,24 @@ class MainActivity : FlutterActivity() {
     override fun onStart() {
         super.onStart()
         visible = true
+        current = this
         Link.returned(this)
     }
 
     override fun onStop() {
         visible = false
+        if (current === this) current = null
         Link.leaving(this)
         super.onStop()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "callrec").setMethodCallHandler { call, result ->
-            io.execute {
+        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "callrec").also { channel = it }
+        ch.setMethodCallHandler { call, result ->
+            // Answers by itself, when Android has the file.
+            if (call.method == "installUpdate") Update.install(this, call.argument<String>("path"), result)
+            else io.execute {
                 try {
                     val r = handle(call)
                     main.post { result.success(r) }
@@ -238,6 +243,13 @@ class MainActivity : FlutterActivity() {
         /** Start time of the call that a notification asked to show, 0 when none. */
         @Volatile var openStart = 0L
         @Volatile var openPage = false
+
+        /** The screen in front, for Android's question whether to update. */
+        var current: MainActivity? = null
+        private var channel: MethodChannel? = null
+
+        /** Android did not replace the app with the update it was handed: the user said no ([aborted]), or it could not. */
+        fun updateEnded(aborted: Boolean) { channel?.invokeMethod("updateEnded", aborted) }
     }
 
     /**

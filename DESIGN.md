@@ -209,6 +209,8 @@ The setup step to do now is the one card with an outline. Only steps that need t
 - **Direction chips:** All, Incoming, Outgoing. The two directions carry the dot of their tone, so the chips are the key to the list.
 - **Player:** a block in the strong tone of the call it plays, text and controls in the on-strong colour.
 - **Status panel:** green, red or neutral. A 44 dp round mark, a headline, one sentence, at most one button.
+- **Progress of a call:** one line of words and a 4 dp bar in the strong tone. When notes follow the transcript the bar has two halves and the words begin with "1 of 2" or "2 of 2"; the first half stays full during the second step.
+- **Ready mark:** in the place of that progress, a filled tick and "Transcript and notes ready" in the strong tone, and a dot on the lines button. Both go when the page of the call has been opened, or after a day.
 - **Check mark of a row:** a filled green disc with a tick, a red ring with an exclamation mark, or a dashed grey ring for "not checked yet".
 - **Group card:** rows of one topic on one card, no dividers.
 - **Page of a call:** the player in the strong tone of the call fills the top, with the phone's clock and battery drawn in the colour that shows on it. Below it each sentence of the transcript is a card with its time in the strong tone; the sentence being played has a 2 dp outline in that tone. The list keeps that sentence in view for somebody who is reading along, and never moves for somebody who scrolled away, reads the notes, or uses a screen reader; they get one ink button at the bottom that leads back. Call, star, share and delete stand in the top row.

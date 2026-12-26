@@ -1,0 +1,19 @@
+{
+  "1.7.0": {
+    "en": [
+      "The app updates itself: it asks when there is a new version",
+      "After a call you see one progress in two steps, and a mark when the transcript is ready",
+      "The transcript of a new call no longer disappears and gets written twice"
+    ],
+    "ru": [
+      "Приложение обновляется само: оно спросит, когда выйдет новая версия",
+      "После звонка виден один прогресс из двух шагов и отметка, когда расшифровка готова",
+      "Расшифровка нового звонка больше не пропадает и не делается дважды"
+    ],
+    "sr": [
+      "Aplikacija se sama ažurira: pitaće vas kada izađe nova verzija",
+      "Posle poziva vidite jedan napredak u dva koraka i oznaku kada je transkript spreman",
+      "Transkript novog poziva više ne nestaje i ne pravi se dvaput"
+    ]
+  }
+}

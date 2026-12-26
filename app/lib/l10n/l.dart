@@ -1977,6 +1977,108 @@ abstract class L {
   /// **'Version'**
   String get version;
 
+  /// No description provided for @updateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updateCheck;
+
+  /// No description provided for @updateHave.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String updateHave(Object version);
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get updateChecking;
+
+  /// No description provided for @updateLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version'**
+  String get updateLatest;
+
+  /// No description provided for @updateCant.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t check right now. Check the internet connection.'**
+  String get updateCant;
+
+  /// No description provided for @updateAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for new versions automatically'**
+  String get updateAuto;
+
+  /// No description provided for @updateAutoD.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks GitHub when the app is opened. Nothing about you or your calls is sent'**
+  String get updateAutoD;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Call Recorder?'**
+  String get updateTitle;
+
+  /// No description provided for @updatingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating Call Recorder'**
+  String get updatingTitle;
+
+  /// No description provided for @updateText.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {next} is available. You have {now}. Your recordings and settings stay.'**
+  String updateText(Object next, Object now);
+
+  /// No description provided for @updateNews.
+  ///
+  /// In en, this message translates to:
+  /// **'What is new'**
+  String get updateNews;
+
+  /// No description provided for @updateYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateYes;
+
+  /// No description provided for @updateNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get updateNo;
+
+  /// No description provided for @updateBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} MB'**
+  String updateBytes(Object done, Object total);
+
+  /// No description provided for @updateWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting until the call or its transcript is finished…'**
+  String get updateWaiting;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'If Android asks, confirm the update. Call Recorder closes while it is updated. If it does not open again by itself, open it.'**
+  String get updateInstalling;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update did not work. Nothing has changed, and Call Recorder will offer it again tomorrow.'**
+  String get updateFailed;
+
   /// No description provided for @actionDebugging.
   ///
   /// In en, this message translates to:
@@ -2022,7 +2124,7 @@ abstract class L {
   /// No description provided for @whatChangesText.
   ///
   /// In en, this message translates to:
-  /// **'The setup turns on two settings of the phone: “Developer options” and, inside them, “Wireless debugging”. Call Recorder connects to them from inside the phone to start its recorder. Nothing else is changed. To undo it, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart the phone.'**
+  /// **'The setup turns on two settings of the phone: “Developer options” and, inside them, “Wireless debugging”. Call Recorder connects to them from inside the phone to start its recorder, and allows itself what it needs, installing its own updates included. To undo it, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart the phone.'**
   String get whatChangesText;
 
   /// No description provided for @s6Waiting.

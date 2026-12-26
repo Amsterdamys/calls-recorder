@@ -31,6 +31,9 @@ object Prefs {
     fun json(c: Context): JSONObject = JSONObject()
         .put("enabled", enabled(c)).put("stereo", stereo(c)).put("quality", quality(c))
         .put("badge", badge(c)).put("confirmVibe", confirmVibe(c)).put("savedNotice", savedNotice(c)).put("autoDeleteDays", autoDeleteDays(c))
+        // Updates: whether the app looks by itself, when it last got an answer, and which version it asked about when.
+        .put("autoUpdate", sp(c).getBoolean("autoUpdate", true)).put("updateCheckedAt", sp(c).getString("updateCheckedAt", ""))
+        .put("updateOffered", sp(c).getString("updateOffered", ""))
         // What the user said on the Setup page: the test call was skipped, the phone was told not to close the app.
         .put("testSkipped", sp(c).getBoolean("testSkipped", false)).put("keepDone", sp(c).getBoolean("keepDone", false))
         // The steps after recording works that the user chose to leave for later.

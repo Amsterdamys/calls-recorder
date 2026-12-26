@@ -3,3 +3,5 @@
 *.m4a
 *.aac
 *.mka
+# what tool/release.sh makes
+dist/

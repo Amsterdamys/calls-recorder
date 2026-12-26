@@ -793,6 +793,41 @@ T = {
     'internalStorage': ('Internal storage', 'Внутренняя память', 'Interna memorija'),
     'secApp': ('App', 'Приложение', 'Aplikacija'),
     'version': ('Version', 'Версия', 'Verzija'),
+    'updateCheck': ('Check for updates', 'Проверить обновления', 'Proveri ažuriranja'),
+    'updateHave': ('Version {version}', 'Версия {version}', 'Verzija {version}'),
+    'updateChecking': ('Checking…', 'Проверка…', 'Provera…'),
+    'updateLatest': ('You have the latest version', 'У вас последняя версия', 'Imate najnoviju verziju'),
+    'updateCant': (
+        'Can’t check right now. Check the internet connection.',
+        'Сейчас проверить не удаётся. Проверьте подключение к интернету.',
+        'Provera trenutno nije moguća. Proverite internet vezu.'),
+    'updateAuto': ('Look for new versions automatically', 'Искать новые версии автоматически', 'Automatski traži nove verzije'),
+    'updateAutoD': (
+        'Asks GitHub when the app is opened. Nothing about you or your calls is sent',
+        'Спрашивает GitHub, когда вы открываете приложение. О вас и ваших звонках ничего не отправляется',
+        'Pita GitHub kada otvorite aplikaciju. O vama i vašim pozivima se ništa ne šalje'),
+    'updateTitle': ('Update Call Recorder?', 'Обновить Call Recorder?', 'Ažurirati Call Recorder?'),
+    'updatingTitle': ('Updating Call Recorder', 'Обновление Call Recorder', 'Ažuriranje aplikacije Call Recorder'),
+    'updateText': (
+        'Version {next} is available. You have {now}. Your recordings and settings stay.',
+        'Доступна версия {next}. У вас {now}. Записи и настройки останутся.',
+        'Dostupna je verzija {next}. Imate {now}. Snimci i podešavanja ostaju.'),
+    'updateNews': ('What is new', 'Что нового', 'Šta je novo'),
+    'updateYes': ('Update', 'Обновить', 'Ažuriraj'),
+    'updateNo': ('Not now', 'Не сейчас', 'Ne sada'),
+    'updateBytes': ('{done} of {total} MB', '{done} из {total} МБ', '{done} od {total} MB'),
+    'updateWaiting': (
+        'Waiting until the call or its transcript is finished…',
+        'Ждём, пока закончится звонок или его расшифровка…',
+        'Čeka se da se završi poziv ili njegov transkript…'),
+    'updateInstalling': (
+        'If Android asks, confirm the update. Call Recorder closes while it is updated. If it does not open again by itself, open it.',
+        'Если Android спросит, подтвердите обновление. Call Recorder закроется на время обновления. Если он не откроется сам, откройте его.',
+        'Ako Android pita, potvrdite ažuriranje. Call Recorder se zatvara dok se ažurira. Ako se ne otvori sam, otvorite ga.'),
+    'updateFailed': (
+        'The update did not work. Nothing has changed, and Call Recorder will offer it again tomorrow.',
+        'Обновить не удалось. Ничего не изменилось, завтра Call Recorder предложит обновление ещё раз.',
+        'Ažuriranje nije uspelo. Ništa se nije promenilo, a Call Recorder će ga sutra ponovo ponuditi.'),
 
     # ---- what fixes a recorder that is down: the button is named after the action ----
     'actionDebugging': ('Turn on Wireless debugging', 'Включить отладку по Wi-Fi', 'Uključi bežično otklanjanje grešaka'),
@@ -812,14 +847,14 @@ T = {
     'whatChanges': ('What does this change on my phone?', 'Что это меняет в телефоне?', 'Šta ovo menja na telefonu?'),
     'whatChangesText': (
         'The setup turns on two settings of the phone: “Developer options” and, inside them, “Wireless debugging”. '
-        'Call Recorder connects to them from inside the phone to start its recorder. Nothing else is changed. '
+        'Call Recorder connects to them from inside the phone to start its recorder, and allows itself what it needs, installing its own updates included. '
         'To undo it, uninstall Call Recorder, turn “Developer options” off in the phone settings and restart the phone.',
         'Настройка включает две настройки телефона: раздел «Для разработчиков» и в нём «Отладка по Wi-Fi». '
-        'Call Recorder подключается к ним изнутри телефона, чтобы запустить запись. Больше ничего не меняется. '
+        'Call Recorder подключается к ним изнутри телефона, чтобы запустить запись, и даёт себе нужные разрешения, в том числе на установку своих обновлений. '
         'Чтобы всё вернуть, удалите Call Recorder, выключите раздел «Для разработчиков» в настройках телефона '
         'и перезагрузите телефон.',
         'Podešavanje uključuje dva podešavanja telefona: „Opcije za programere“ i u njima „Bežično otklanjanje grešaka“. '
-        'Call Recorder se povezuje sa njima iz samog telefona da bi pokrenuo snimanje. Ništa drugo se ne menja. '
+        'Call Recorder se povezuje sa njima iz samog telefona da bi pokrenuo snimanje i daje sebi potrebne dozvole, i za instaliranje svojih ažuriranja. '
         'Da sve vratite, deinstalirajte Call Recorder, isključite „Opcije za programere“ u podešavanjima telefona '
         'i restartujte telefon.'),
 

@@ -10,7 +10,9 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 ## Download
 
-[apk/CallRecorder-1.6.0.apk](apk/CallRecorder-1.6.0.apk) (36 MB) — open the link and press "Download raw file".
+[apk/CallRecorder-1.7.0.apk](apk/CallRecorder-1.7.0.apk) (36 MB) — open the link and press "Download raw file".
+
+This is needed once per phone. From version 1.7 on the app updates itself: when there is a new version it asks, shows what is new, and after **Update** downloads and installs it. **Settings → Check for updates** looks at any moment.
 
 No other app is needed. Version 1.0 needed Shizuku; since version 1.1 the app does that part itself.
 
@@ -28,7 +30,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.6.0.apk` from the link above and open it.
+1. Download `CallRecorder-1.7.0.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
@@ -126,10 +128,10 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
   - Record calls on or off
   - Vibrate when recording starts
   - REC badge on the call screen
-  - Confirmation notification after each saved call
+  - Confirmation notification after each saved call, and when its transcript and notes are ready
   - Separate channels (you in one ear, the other person in the other; on by default, because transcripts are better that way) or mixed, in files half as large
   - Quality: Small, Standard or High (32, 64 or 96 kbit per second). The ⓘ next to these two explains what they change
-  - Transcribe calls: writes down what was said in each call, on the phone itself. The first time it asks to download the speech model (640 MB, once; Wi-Fi is the sensible way). After that a transcript appears a minute or so after each call, and "Transcribe them" does the calls recorded earlier. The model can be deleted again from the same place
+  - Transcribe calls: writes down what was said in each call, on the phone itself. The first time it asks to download the speech model (640 MB, once; Wi-Fi is the sensible way). After that a transcript appears a minute or so after each call, and "Transcribe them" does the calls recorded earlier. With notes on, the row of the call shows both as one progress, "1 of 2" and "2 of 2"; when the text is ready the row says so until the page of the call has been opened. The model can be deleted again from the same place
   - Write notes of calls: topic, summary, facts, to-dos and open questions, written on the phone out of each transcript. The first time it asks to download the language model (2.4 GB, once). "Write notes" does the calls transcribed earlier
   - Back up everything: all recordings with their names, stars, transcripts and notes as one ZIP file, saved where you choose (Downloads, an SD card, a cloud folder)
   - Restore from a backup: adds the calls of such a file to this phone, for example a new one. Nothing that is already there is changed or deleted
@@ -195,10 +197,11 @@ Android gives the real call audio only to system apps. The debugging shell (ADB)
 - **Connection** (`Link.kt`, `Adb.kt`, `Mdns.kt`): pairs with Wireless debugging, finds its port, connects, and runs one short script. The script stops an older helper, gives the app its permissions, and starts the recording helper. Then the connection is closed. After a restart the app turns Wireless debugging on by itself and does the same again.
 - **Recording helper** (`app/android/app/src/main/kotlin/local/recorder/callrec/helper/`): a small process that runs as the shell user, separate from the app. It watches for calls by itself, opens the call audio stream, encodes it to AAC and writes it to disk continuously, so a crash loses seconds and not the call. When the call ends it turns the stream into an `.m4a` file. Because it is a separate process, it keeps recording even if Android kills the app.
   The helper also gives the vibration signals and wakes the app when a call starts, because some phones freeze background apps.
-- **App and helper** (`Wire.kt`): they talk over a port on the phone's own loopback address. Every request carries a token that only the two of them know. The app's "Internet" permission is used for this, for Wireless debugging on the same phone, and for the downloads you ask for: the speech model for transcripts and the language model for notes. Recordings, transcripts and notes are never sent anywhere.
+- **App and helper** (`Wire.kt`): they talk over a port on the phone's own loopback address. Every request carries a token that only the two of them know. The app's "Internet" permission is used for this, for Wireless debugging on the same phone, and for the downloads you ask for: the speech model for transcripts and the language model for notes. The app also asks GitHub for the newest version, at most every two hours while it is being used; that can be turned off in Settings. Recordings, transcripts and notes are never sent anywhere.
 - **Guard service** (`GuardService.kt`): a foreground service in the app. It keeps the helper running, runs a self-check every ten minutes, shows the status icon and the in-call badge, and raises the warnings.
 - **Transcripts** (`Speech.kt`, `Transcripts.kt`): the speech model is NVIDIA Parakeet TDT 0.6b v3, run with the sherpa-onnx library that is built into the app. The model's four files are downloaded from one fixed revision on Hugging Face and each is checked against its SHA-256. A recording is decoded, quiet voices are brought up, a small voice detector (bundled) finds where somebody speaks, stretches that are a plain tone are dropped, and each of the others is turned into sentences with their times. Two voices in separate channels are done one by one; a long stretch that gives suspiciously few words is cut at a quiet moment and tried again. One call at a time, in the background, never during a call.
 - **Notes** (`Notes.kt`, `NotesModel.kt`, `NotesService.kt`): the language model is Google Gemma 4 E2B, run with Google's LiteRT-LM library that is built into the app, on the graphics processor when the phone has one the library can use. The model is told the language of the call and answers in a fixed JSON form; a long call is read in parts. It works in a process of its own (`:notes`), so when the phone runs out of memory Android can end that process and the app stays. Never during a call and never together with the speech model.
+- **Updates** (`app/lib/update*.dart`, `Update.kt`): the same mechanism as in File Syncer. A release on GitHub carries a small file that names the version, the size and the SHA-256 of the APK, and an Ed25519 signature of that file. The app believes it only when the signature fits the public key built into the app, installs only a higher build number, and hands the APK to Android only when size and sum fit. An update waits for a call, a transcript, notes, a model download or a backup. How to publish: [RELEASING.md](RELEASING.md).
 - **App screens** (`app/lib/`): Flutter. The recordings list and player, the page of a call, the Setup page, the Status page and Settings.
 - **Languages**: the texts of the screens are in one table, `app/tool/texts.py`, which writes `app/lib/l10n/app_*.arb` (run `python3 tool/texts.py` in `app/` after a change). The texts of notifications and errors are Android resources in `app/android/app/src/main/res/values*/strings.xml`. `lang.dart` and `Lang.kt` choose the language by the same rule. Tests check that every text exists in all three languages and that every page fits on a narrow screen in each of them.
 
@@ -246,5 +249,6 @@ app/                 Flutter project
     libs/            the speech library (sherpa-onnx), arm64 only
     kotlin/.../helper/   the recording helper that runs with shell rights
     res/values/colors.xml   the colours of notifications, the REC badge and the launch screen
+tool/                makes and publishes a release; what is new in each version
 design/              screenshots of every screen in three languages, and before/after pairs
 ```
