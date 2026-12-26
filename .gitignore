@@ -5,3 +5,5 @@
 *.mka
 # what tool/release.sh makes
 dist/
+# notes of design reviews stay on this computer
+.impeccable/
