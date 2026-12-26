@@ -263,7 +263,7 @@
   "badge": "REC badge on the call screen",
   "badgeD": "Not shown while the phone is locked",
   "confirmSaved": "Confirm each saved call",
-  "confirmSavedD": "A quiet notification after you hang up, and when the transcript and notes are ready",
+  "confirmSavedD": "A quiet notification after you hang up",
   "secAudio": "Audio",
   "stereo": "Separate channels",
   "stereoD": "You in one ear, the other person in the other",

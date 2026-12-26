@@ -73,13 +73,12 @@ class _HomePageState extends State<HomePage> {
     }
     if (h.open > 0 && h.open != shownCall && model.loaded) {
       shownCall = h.open;
-      showCall(h.open, page: h.openPage);
+      showCall(h.open);
     }
   }
 
-  /// A notification about a call was tapped. "Call recorded" brings it up in the player, not
-  /// playing yet; with [page] its transcript is ready, and its page opens.
-  Future<void> showCall(int startMs, {bool page = false}) async {
+  /// The "Call recorded" notification was tapped: bring that call up in the player, not playing yet.
+  Future<void> showCall(int startMs) async {
     await Api.opened();
     await model.reload();
     if (!mounted) return;
@@ -90,7 +89,6 @@ class _HomePageState extends State<HomePage> {
     }
     if (hit == null) return;
     Navigator.of(context).popUntil((r) => r.isFirst);
-    if (page) return openCall(hit);
     setState(() {
       current = hit;
       direction = Direction.all;

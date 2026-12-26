@@ -1326,7 +1326,7 @@ abstract class L {
   /// No description provided for @confirmSavedD.
   ///
   /// In en, this message translates to:
-  /// **'A quiet notification after you hang up, and when the transcript and notes are ready'**
+  /// **'A quiet notification after you hang up'**
   String get confirmSavedD;
 
   /// No description provided for @secAudio.

@@ -77,8 +77,6 @@
     <string name="g_saved_t">Звонок записан · %1$s</string>
     <string name="g_saved_both">Записаны оба собеседника</string>
     <string name="g_saved">Сохранено</string>
-    <string name="g_text_ready">Расшифровка готова</string>
-    <string name="g_notes_ready">Расшифровка и заметки готовы</string>
     <string name="g_not_saved_t">Звонок НЕ записан</string>
     <string name="g_no_audio_captured">Звук не был записан.</string>
 

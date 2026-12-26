@@ -204,7 +204,7 @@
   "badge": "Oznaka REC na ekranu poziva",
   "badgeD": "Ne prikazuje se dok je telefon zaključan",
   "confirmSaved": "Potvrdi svaki sačuvani poziv",
-  "confirmSavedD": "Tiho obaveštenje posle poziva i kada su transkript i beleške spremni",
+  "confirmSavedD": "Tiho obaveštenje kada prekinete vezu",
   "secAudio": "Zvuk",
   "stereo": "Odvojeni kanali",
   "stereoD": "Vi u jednom uhu, sagovornik u drugom",

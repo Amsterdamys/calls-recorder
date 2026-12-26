@@ -77,8 +77,6 @@
     <string name="g_saved_t">Poziv je snimljen · %1$s</string>
     <string name="g_saved_both">Snimljena su oba sagovornika</string>
     <string name="g_saved">Sačuvano</string>
-    <string name="g_text_ready">Transkript je spreman</string>
-    <string name="g_notes_ready">Transkript i beleške su spremni</string>
     <string name="g_not_saved_t">Poziv NIJE snimljen</string>
     <string name="g_no_audio_captured">Zvuk nije snimljen.</string>
 

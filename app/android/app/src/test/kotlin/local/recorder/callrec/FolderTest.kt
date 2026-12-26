@@ -19,8 +19,8 @@ class FolderTest {
     }
 
     @Test fun `a new file nobody has said is finished waits, but is not gone`() {
-        val files = listOf(e("$key Ana.m4a", 500), e("2026-12-25 10.00.00.m4a", 90_000))
-        assertEquals(listOf("2026-12-25 10.00.00"), Folder.finished(files, "", "", now).keys.toList())
+        val files = listOf(e("$key Ana.m4a", 500), e("2026-05-13 10.00.00.m4a", 90_000))
+        assertEquals(listOf("2026-05-13 10.00.00"), Folder.finished(files, "", "", now).keys.toList())
         assertTrue(key in Folder.present(files))
         assertTrue(key in Folder.finished(files, "", "", now + 4000))
     }
@@ -32,7 +32,7 @@ class FolderTest {
     }
 
     @Test fun `newest first`() {
-        val files = listOf(e("2026-12-24 10.00.00.m4a", 90_000), e("2026-12-26 09.00.00 A.m4a", 90_000), e("2026-12-25 10.00.00.m4a", 90_000))
-        assertEquals(listOf("2026-12-26 09.00.00", "2026-12-25 10.00.00", "2026-12-24 10.00.00"), Folder.finished(files, "", "", now).keys.toList())
+        val files = listOf(e("2026-05-12 10.00.00.m4a", 90_000), e("2026-05-14 09.00.00 A.m4a", 90_000), e("2026-05-13 10.00.00.m4a", 90_000))
+        assertEquals(listOf("2026-05-14 09.00.00", "2026-05-13 10.00.00", "2026-05-12 10.00.00"), Folder.finished(files, "", "", now).keys.toList())
     }
 }

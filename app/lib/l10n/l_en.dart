@@ -698,8 +698,7 @@ class LEn extends L {
   String get confirmSaved => 'Confirm each saved call';
 
   @override
-  String get confirmSavedD =>
-      'A quiet notification after you hang up, and when the transcript and notes are ready';
+  String get confirmSavedD => 'A quiet notification after you hang up';
 
   @override
   String get secAudio => 'Audio';

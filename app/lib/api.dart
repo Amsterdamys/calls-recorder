@@ -247,8 +247,6 @@ class Health {
   bool get recording => helper['recording'] == true;
   bool get recordingHealthy => recording && session['hadAudio'] == true && ((session['silentMs'] as num?) ?? 0) < 5000;
   Duration get recorded => Duration(milliseconds: (session['recordedMs'] as num?)?.toInt() ?? 0);
-  /// With [open]: the page of that call is wanted, not the player.
-  bool get openPage => raw['openPage'] == true;
   int get lastResultAt => ((helper['lastResult'] as Map?)?['endedAt'] as num?)?.toInt() ?? 0;
 
   /// The first seconds of a call, before audio has arrived: not a failure yet.

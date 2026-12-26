@@ -44,7 +44,7 @@ class MainActivity : FlutterActivity() {
     /** The "Call recorded" notification names the call to show. */
     private fun take(intent: Intent?) {
         val start = intent?.getLongExtra(EXTRA_OPEN, 0L) ?: 0L
-        if (start > 0) { openPage = intent?.getBooleanExtra(EXTRA_PAGE, false) == true; openStart = start; intent?.removeExtra(EXTRA_OPEN) }
+        if (start > 0) { openStart = start; intent?.removeExtra(EXTRA_OPEN) }
     }
 
     override fun onStart() {
@@ -132,7 +132,7 @@ class MainActivity : FlutterActivity() {
         val am = getSystemService(AudioManager::class.java)
         return JSONObject()
             .put("armed", h.armed).put("code", h.code).put("title", h.title).put("detail", h.detail).put("kind", h.kind)
-            .put("open", openStart).put("openPage", openPage).put("sdk", Build.VERSION.SDK_INT)
+            .put("open", openStart).put("sdk", Build.VERSION.SDK_INT)
             .put("helper", h.helper?.let { st ->
                 // A copy: the guard reads the same object. The reason goes to the page in the user's words.
                 if (st.has("checkOk") && !st.optBoolean("checkOk")) JSONObject(st.toString()).put("checkDetail", t(Health.reason(st.optString("checkDetail")))) else st
@@ -232,8 +232,6 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val EXTRA_OPEN = "openStart"
-        /** With [EXTRA_OPEN]: show the page of the call, with its text, and not the player. */
-        const val EXTRA_PAGE = "openPage"
         private const val PICK_SAVE = 41
         private const val PICK_OPEN = 42
 
@@ -242,7 +240,6 @@ class MainActivity : FlutterActivity() {
 
         /** Start time of the call that a notification asked to show, 0 when none. */
         @Volatile var openStart = 0L
-        @Volatile var openPage = false
 
         /** The screen in front, for Android's question whether to update. */
         var current: MainActivity? = null

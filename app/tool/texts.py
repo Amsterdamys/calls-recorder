@@ -540,9 +540,9 @@ T = {
     'badgeD': ('Not shown while the phone is locked', 'Не показывается, пока телефон заблокирован', 'Ne prikazuje se dok je telefon zaključan'),
     'confirmSaved': ('Confirm each saved call', 'Подтверждать каждую запись', 'Potvrdi svaki sačuvani poziv'),
     'confirmSavedD': (
-        'A quiet notification after you hang up, and when the transcript and notes are ready',
-        'Тихое уведомление после звонка и когда готовы расшифровка и заметки',
-        'Tiho obaveštenje posle poziva i kada su transkript i beleške spremni'),
+        'A quiet notification after you hang up',
+        'Тихое уведомление после завершения звонка',
+        'Tiho obaveštenje kada prekinete vezu'),
     'secAudio': ('Audio', 'Звук', 'Zvuk'),
     'stereo': ('Separate channels', 'Раздельные каналы', 'Odvojeni kanali'),
     'stereoD': (

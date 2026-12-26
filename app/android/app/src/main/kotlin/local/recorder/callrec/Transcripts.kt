@@ -251,14 +251,12 @@ object Transcripts {
                 }
                 // Interrupted by a call: the same recording is taken again afterwards.
                 if (lines == null) { cfg(c).edit().remove(TRYING).apply(); continue }
-                val news = lines.isNotEmpty() && synchronized(wanted) { key !in wanted }
-                if (news) Ready.mark(c, key)
+                if (lines.isNotEmpty() && synchronized(wanted) { key !in wanted }) Ready.mark(c, key)
                 save(key, lines)
                 cfg(c).edit().remove(TRYING).apply()
                 // The notes come next. Their queue has to know it now: the row of the call goes on from here to there.
-                val notesNext = Notes.expect(c, key)
+                Notes.look(c)
                 finished(key)
-                if (news && !notesNext) Ready.announce(c, key, "")
             }
         } finally {
             rec?.close()

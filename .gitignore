@@ -7,3 +7,5 @@
 dist/
 # notes of design reviews stay on this computer
 .impeccable/
+# published as releases, not kept in git (RELEASING.md)
+apk/

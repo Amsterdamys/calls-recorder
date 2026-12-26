@@ -336,11 +336,11 @@ class GuardService : Service() {
         private const val TAG = "CallRecGuard"
         private const val CH_STATUS = "status"
         private const val CH_ALERT = "alert"
-        const val CH_SAVED = "saved"
+        private const val CH_SAVED = "saved"
         private const val ID_STATUS = 1
         private const val ID_ARM = 2
         private const val ID_CALL = 3
-        const val ID_SAVED = 4
+        private const val ID_SAVED = 4
         private const val CHECK_EVERY = 10 * 60000L
 
         @Volatile var running = false

@@ -701,8 +701,7 @@ class LSr extends L {
   String get confirmSaved => 'Potvrdi svaki sačuvani poziv';
 
   @override
-  String get confirmSavedD =>
-      'Tiho obaveštenje posle poziva i kada su transkript i beleške spremni';
+  String get confirmSavedD => 'Tiho obaveštenje kada prekinete vezu';
 
   @override
   String get secAudio => 'Zvuk';

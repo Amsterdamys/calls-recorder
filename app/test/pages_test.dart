@@ -1199,23 +1199,6 @@ void main() {
     await close(t, model);
   });
 
-  testWidgets('the notification about a finished transcript opens the page of that call, the one about a saved call its player', (t) async {
-    for (final page in [true, false]) {
-      final raw = withText('en')
-        ..['open'] = recordings.first['startMs']
-        ..['openPage'] = page;
-      final model = await show(t, 'en', withText('en'), (m) => HomePage(model: m));
-      await answer(t, () => raw, texts: {'a': 'ok'});
-      await model.refresh();
-      for (var i = 0; i < 4; i++) {
-        await t.pump(const Duration(milliseconds: 300));
-      }
-      expect(find.byType(CallPage), page ? findsOneWidget : findsNothing);
-      if (!page) expect(find.byType(PlayerBar), findsOneWidget);
-      await close(t, model);
-    }
-  });
-
   for (final lang in languages.keys) {
     final l = lookupL(localeFor(lang));
 

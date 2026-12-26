@@ -702,8 +702,7 @@ class LRu extends L {
   String get confirmSaved => 'Подтверждать каждую запись';
 
   @override
-  String get confirmSavedD =>
-      'Тихое уведомление после звонка и когда готовы расшифровка и заметки';
+  String get confirmSavedD => 'Тихое уведомление после завершения звонка';
 
   @override
   String get secAudio => 'Звук';

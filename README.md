@@ -10,7 +10,7 @@ It runs in the background, shows a status icon so you always know whether the ne
 
 ## Download
 
-[apk/CallRecorder-1.7.0.apk](apk/CallRecorder-1.7.0.apk) (36 MB) — open the link and press "Download raw file".
+[CallRecorder.apk](https://github.com/Amsterdamys/calls-recorder/releases/latest/download/CallRecorder.apk) (36 MB): the newest version. What is new is on the [releases page](https://github.com/Amsterdamys/calls-recorder/releases/latest).
 
 This is needed once per phone. From version 1.7 on the app updates itself: when there is a new version it asks, shows what is new, and after **Update** downloads and installs it. **Settings → Check for updates** looks at any moment.
 
@@ -30,7 +30,7 @@ The Setup page also answers "What does this change on my phone?", and **Settings
 
 ### 1. Install Call Recorder
 
-1. Download `CallRecorder-1.7.0.apk` from the link above and open it.
+1. Download `CallRecorder.apk` from the link above and open it.
 2. If the phone asks, allow installing apps from this source.
 3. Open **Call Recorder**. The Setup page opens; later it is behind **Start the setup** on the main screen. It lists the steps below, opens the one to do now and ticks the ones that are done.
 4. Tap **Allow** in the "Allow notifications first" card.
@@ -128,7 +128,7 @@ Until then the app shows a red **"Calls are NOT being recorded"** warning. Once 
   - Record calls on or off
   - Vibrate when recording starts
   - REC badge on the call screen
-  - Confirmation notification after each saved call, and when its transcript and notes are ready
+  - Confirmation notification after each saved call
   - Separate channels (you in one ear, the other person in the other; on by default, because transcripts are better that way) or mixed, in files half as large
   - Quality: Small, Standard or High (32, 64 or 96 kbit per second). The ⓘ next to these two explains what they change
   - Transcribe calls: writes down what was said in each call, on the phone itself. The first time it asks to download the speech model (640 MB, once; Wi-Fi is the sensible way). After that a transcript appears a minute or so after each call, and "Transcribe them" does the calls recorded earlier. With notes on, the row of the call shows both as one progress, "1 of 2" and "2 of 2"; when the text is ready the row says so until the page of the call has been opened. The model can be deleted again from the same place
@@ -238,7 +238,6 @@ cd android
 ## Repository layout
 
 ```
-apk/                 ready-to-install APK
 app/                 Flutter project
   lib/               screens (Dart)
   lib/l10n/          texts of the screens in English, Russian and Serbian

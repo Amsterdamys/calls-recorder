@@ -2,7 +2,7 @@
 
 A version is a release on this repository's GitHub Releases page with three files: `CallRecorder.apk`, `update.json` and `update.json.sig`. The last two are how the installed apps learn of it. The mechanism is File Syncer's; its `docs/releasing.md` and `docs/lessons.md` have the longer story.
 
-**The repository (or the one the releases are in) must be public.** The apps ask without signing in; for a private repository GitHub answers "not found" and no app ever hears of a new version. The address is `kUpdateFrom` in `app/lib/update_info.dart`.
+**The repository must stay public** (it is since 2026-12-26). The apps ask without signing in; for a private repository GitHub answers "not found" and no app ever hears of a new version. The address is `kUpdateFrom` in `app/lib/update_info.dart`.
 
 ## Steps
 

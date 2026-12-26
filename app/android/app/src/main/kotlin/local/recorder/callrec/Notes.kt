@@ -70,11 +70,8 @@ object Notes {
     private fun soon(c: Context) = NotesModel.ready(c) && NotesModel.fits(c) && !cfg(c).getBoolean("notesBroken", false) &&
         SystemClock.elapsedRealtime() >= notBefore && !resting(c)
 
-    /** The transcript of [key] has just been written: will its notes follow at once? */
-    fun expect(c: Context, key: String): Boolean {
-        next(c)
-        return key in queue && soon(c)
-    }
+    /** A transcript has just been written: puts its call into the queue, if notes are wanted. */
+    fun look(c: Context) { next(c) }
 
     @Volatile private var topics: Pair<String, String> = "" to "{}"
 
@@ -226,7 +223,7 @@ object Notes {
                 progress = 0f; size = f.length(); current = key
                 val lines = JSONObject(f.readText()).optJSONArray("lines")
                 val said = NotesText.lines((0 until (lines?.length() ?: 0)).map { i -> lines!!.getJSONObject(i).let { it.optInt("who") to it.optString("text") } })
-                if (NotesText.tooShort(said)) { save(key, JSONObject()); finished(key); Ready.announce(c, key, ""); continue }
+                if (NotesText.tooShort(said)) { save(key, JSONObject()); finished(key); continue }
                 val gpu = !cfg(c).getBoolean("notesCpu", false)
                 val parts = NotesText.parts(said)
                 val steps = if (parts.size > 1) parts.size + 1 else 1
@@ -244,12 +241,11 @@ object Notes {
                     save(key, notes)
                     cfg(c).edit().remove("notesTrying").apply()
                     finished(key)
-                    Ready.announce(c, key, notes.optString("topic"))
                 } catch (_: Stopped) {
                     return
                 } catch (_: NotNotes) {
                     Log.w(TAG, "notes: the answer was not usable")
-                    save(key, null); finished(key); Ready.announce(c, key, "")
+                    save(key, null); finished(key)
                 } catch (t: Throwable) {
                     Log.w(TAG, "notes: ${t.javaClass.simpleName} ${t.message}, gpu=$gpu")
                     if (t is Died && endedForMemory(c)) {
@@ -264,7 +260,7 @@ object Notes {
                     if (gpu) { cfg(c).edit().putBoolean("notesCpu", true).apply(); continue }
                     val times = cfg(c).getInt("notesTrying", 0) + 1
                     cfg(c).edit().putInt("notesTrying", times).apply()
-                    save(key, null); finished(key); Ready.announce(c, key, "")
+                    save(key, null); finished(key)
                     if (times >= 3) { cfg(c).edit().putBoolean("notesBroken", true).apply(); return }
                 }
             }
