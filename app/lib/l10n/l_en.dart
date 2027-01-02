@@ -471,7 +471,7 @@ class LEn extends L {
 
   @override
   String get s4d =>
-      'Pull the notifications down from the top of the screen. In the Call Recorder notification tap “Enter code”, type the six digits and send. The digits are behind the ?123 key of the keyboard.';
+      'Pull the notifications down from the top of the screen. In the Call Recorder notification tap “Enter code”, type the six digits and send. If the keyboard shows no digits, switch it with the “123” or “?123” key.';
 
   @override
   String get pairWaiting => 'Waiting for the code screen…';
@@ -488,7 +488,7 @@ class LEn extends L {
       'Notifications are off, so the notification for the code cannot appear.';
 
   @override
-  String get typeHere => 'Type the code here instead';
+  String get typeHere => 'No notification? Type the code here';
 
   @override
   String get typeHide => 'Hide';
@@ -1105,7 +1105,45 @@ class LEn extends L {
 
   @override
   String get updateAutoD =>
-      'Asks GitHub when the app is opened. Nothing about you or your calls is sent';
+      'Asks GitHub, and with a code the update storage, when the app is opened. Nothing about you or your calls is sent';
+
+  @override
+  String get updateCode => 'Update code';
+
+  @override
+  String get updateCodeNone => 'Not entered. Updates will soon need it';
+
+  @override
+  String get updateCodeOn => 'Entered. Updates arrive with it';
+
+  @override
+  String get updateCodeOld => 'This code no longer works. Ask for the new one';
+
+  @override
+  String get updateCodeAsk =>
+      'Type the code you got from the person who gave you the app. Updates will soon arrive only with it.';
+
+  @override
+  String get updateCodeSave => 'Save';
+
+  @override
+  String get updateCodeShape => 'A code has 16 letters and digits';
+
+  @override
+  String get updateCodeWrong =>
+      'This code does not fit. Check it with the person who gave you the app';
+
+  @override
+  String get updateCodeOffline => 'No connection. Try again';
+
+  @override
+  String get updateCodeAccepted => 'Code accepted';
+
+  @override
+  String get updateCodeHint => 'Enter the update code to keep getting updates';
+
+  @override
+  String get updateCodeEnter => 'Enter the code';
 
   @override
   String get updateTitle => 'Update Call Recorder?';

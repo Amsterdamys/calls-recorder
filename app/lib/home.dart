@@ -17,8 +17,9 @@ import 'one_line.dart';
 import 'settings.dart';
 import 'setup.dart';
 import 'status.dart';
-import 'steady.dart';
 import 'status_page.dart';
+import 'steady.dart';
+import 'update.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.model, this.openSetupFirst = true});
@@ -336,6 +337,21 @@ class _HomePageState extends State<HomePage> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
                 child: SetupReminder(next: !h.keepSettled ? l.nextKeepTitle : (h.textSettled ? l.s9Title : l.s8Title), onOpen: openConnect),
+              ),
+            ),
+          // The update code, for somebody who has none yet. After the setup, and never beside its reminder.
+          if (UpdateScope.codesOf(context) case final codes?
+              when codes.reminds && h != null && !h.settingUp && !h.needsPanel && !searching && selected.isEmpty && h.setupLeft(tested: h.tested || model.recordings.isNotEmpty) == 0)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                child: UpdateCodeReminder(
+                  onEnter: () => askUpdateCode(context, codes, UpdateScope.of(context)),
+                  onClose: () async {
+                    await codes.closeHint();
+                    if (mounted) setState(() {});
+                  },
+                ),
               ),
             ),
           if (searching)

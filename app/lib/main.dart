@@ -35,11 +35,14 @@ class CallRecApp extends StatefulWidget {
 
 class _CallRecAppState extends State<CallRecApp> {
   late final model = AppModel()..lang.value = widget.lang;
-  late final updater = makeUpdater(model);
+  late final sources = makeSources(model);
+  late final codes = UpdateCodes(model, sources);
+  late final updater = makeUpdater(model, sources: sources);
 
   @override
   void dispose() {
     updater.dispose();
+    codes.dispose();
     model.dispose();
     super.dispose();
   }
@@ -58,7 +61,7 @@ class _CallRecAppState extends State<CallRecApp> {
         theme: appTheme(Brightness.light),
         darkTheme: appTheme(Brightness.dark),
         // Around every page, so that Settings finds the updater too.
-        builder: (_, child) => UpdateScope(updater: updater, child: child!),
+        builder: (_, child) => UpdateScope(updater: updater, codes: codes, child: child!),
         home: UpdateHost(
           model: model,
           updater: updater,

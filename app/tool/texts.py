@@ -338,9 +338,9 @@ T = {
         'Оставайтесь на этом экране.',
         'Dodirnite „Uparite uređaj pomoću koda za uparivanje“. Pojaviće se šestocifreni kôd. Ostanite na tom ekranu.'),
     's4d': (
-        'Pull the notifications down from the top of the screen. In the Call Recorder notification tap “Enter code”, type the six digits and send. The digits are behind the ?123 key of the keyboard.',
-        'Потяните шторку уведомлений вниз от верхнего края экрана. В уведомлении Call Recorder нажмите «Ввести код», введите шесть цифр и отправьте. Цифры находятся под клавишей ?123.',
-        'Povucite obaveštenja nadole sa vrha ekrana. U obaveštenju aplikacije Call Recorder dodirnite „Unesi kôd“, unesite šest cifara i pošaljite. Cifre se nalaze pod tasterom ?123.'),
+        'Pull the notifications down from the top of the screen. In the Call Recorder notification tap “Enter code”, type the six digits and send. If the keyboard shows no digits, switch it with the “123” or “?123” key.',
+        'Потяните шторку уведомлений вниз от верхнего края экрана. В уведомлении Call Recorder нажмите «Ввести код», введите шесть цифр и отправьте. Если на клавиатуре нет цифр, переключите её клавишей «123» или «?123».',
+        'Povucite obaveštenja nadole sa vrha ekrana. U obaveštenju aplikacije Call Recorder dodirnite „Unesi kôd“, unesite šest cifara i pošaljite. Ako na tastaturi nema cifara, prebacite je tasterom „123“ ili „?123“.'),
     'pairWaiting': ('Waiting for the code screen…', 'Ожидание экрана с кодом…', 'Čeka se ekran sa kodom…'),
     'pairFound': (
         'The code screen is open. Type the code into the notification.',
@@ -351,7 +351,10 @@ T = {
         'Notifications are off, so the notification for the code cannot appear.',
         'Уведомления выключены, поэтому уведомление для ввода кода не появится.',
         'Obaveštenja su isključena, pa obaveštenje za unos koda ne može da se pojavi.'),
-    'typeHere': ('Type the code here instead', 'Ввести код здесь', 'Unesi kôd ovde'),
+    'typeHere': (
+        'No notification? Type the code here',
+        'Уведомление не появилось? Ввести код здесь',
+        'Obaveštenje se nije pojavilo? Unesite kôd ovde'),
     'typeHide': ('Hide', 'Скрыть', 'Sakrij'),
     'typeHereHint': (
         'The code disappears when you leave its screen, so this works only with Settings and Call Recorder '
@@ -803,9 +806,46 @@ T = {
         'Provera trenutno nije moguća. Proverite internet vezu.'),
     'updateAuto': ('Look for new versions automatically', 'Искать новые версии автоматически', 'Automatski traži nove verzije'),
     'updateAutoD': (
-        'Asks GitHub when the app is opened. Nothing about you or your calls is sent',
-        'Спрашивает GitHub, когда вы открываете приложение. О вас и ваших звонках ничего не отправляется',
-        'Pita GitHub kada otvorite aplikaciju. O vama i vašim pozivima se ništa ne šalje'),
+        'Asks GitHub, and with a code the update storage, when the app is opened. Nothing about you or your calls is sent',
+        'Спрашивает GitHub, а с кодом и хранилище обновлений, когда вы открываете приложение. О вас и ваших звонках ничего не отправляется',
+        'Pita GitHub, a sa kodom i skladište ažuriranja, kada otvorite aplikaciju. O vama i vašim pozivima se ništa ne šalje'),
+    # The update code: typed once, it leads the app to the updates that are not public.
+    'updateCode': ('Update code', 'Код обновлений', 'Kôd za ažuriranja'),
+    'updateCodeNone': (
+        'Not entered. Updates will soon need it',
+        'Не введён. Скоро обновления будут приходить только с ним',
+        'Nije unet. Ažuriranja će uskoro stizati samo sa njim'),
+    'updateCodeOn': (
+        'Entered. Updates arrive with it',
+        'Введён. Обновления приходят с ним',
+        'Unet. Ažuriranja stižu sa njim'),
+    'updateCodeOld': (
+        'This code no longer works. Ask for the new one',
+        'Этот код больше не действует. Попросите новый',
+        'Ovaj kôd više ne važi. Zatražite novi'),
+    'updateCodeAsk': (
+        'Type the code you got from the person who gave you the app. Updates will soon arrive only with it.',
+        'Введите код, который вам прислал тот, кто дал приложение. Скоро обновления будут приходить только с ним.',
+        'Unesite kôd koji vam je poslala osoba od koje ste dobili aplikaciju. Ažuriranja će uskoro stizati samo sa njim.'),
+    'updateCodeSave': ('Save', 'Сохранить', 'Sačuvaj'),
+    'updateCodeShape': (
+        'A code has 16 letters and digits',
+        'В коде 16 букв и цифр',
+        'Kôd ima 16 slova i cifara'),
+    'updateCodeWrong': (
+        'This code does not fit. Check it with the person who gave you the app',
+        'Этот код не подходит. Уточните его у того, кто дал вам приложение',
+        'Ovaj kôd ne odgovara. Proverite ga sa osobom od koje ste dobili aplikaciju'),
+    'updateCodeOffline': (
+        'No connection. Try again',
+        'Нет соединения. Попробуйте ещё раз',
+        'Nema veze. Pokušajte ponovo'),
+    'updateCodeAccepted': ('Code accepted', 'Код принят', 'Kôd je prihvaćen'),
+    'updateCodeHint': (
+        'Enter the update code to keep getting updates',
+        'Введите код обновлений, чтобы и дальше получать обновления',
+        'Unesite kôd za ažuriranja da biste i dalje dobijali ažuriranja'),
+    'updateCodeEnter': ('Enter the code', 'Ввести код', 'Unesi kôd'),
     'updateTitle': ('Update Call Recorder?', 'Обновить Call Recorder?', 'Ažurirati Call Recorder?'),
     'updatingTitle': ('Updating Call Recorder', 'Обновление Call Recorder', 'Ažuriranje aplikacije Call Recorder'),
     'updateText': (

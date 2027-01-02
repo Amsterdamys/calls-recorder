@@ -936,7 +936,7 @@ abstract class L {
   /// No description provided for @s4d.
   ///
   /// In en, this message translates to:
-  /// **'Pull the notifications down from the top of the screen. In the Call Recorder notification tap “Enter code”, type the six digits and send. The digits are behind the ?123 key of the keyboard.'**
+  /// **'Pull the notifications down from the top of the screen. In the Call Recorder notification tap “Enter code”, type the six digits and send. If the keyboard shows no digits, switch it with the “123” or “?123” key.'**
   String get s4d;
 
   /// No description provided for @pairWaiting.
@@ -966,7 +966,7 @@ abstract class L {
   /// No description provided for @typeHere.
   ///
   /// In en, this message translates to:
-  /// **'Type the code here instead'**
+  /// **'No notification? Type the code here'**
   String get typeHere;
 
   /// No description provided for @typeHide.
@@ -2016,8 +2016,80 @@ abstract class L {
   /// No description provided for @updateAutoD.
   ///
   /// In en, this message translates to:
-  /// **'Asks GitHub when the app is opened. Nothing about you or your calls is sent'**
+  /// **'Asks GitHub, and with a code the update storage, when the app is opened. Nothing about you or your calls is sent'**
   String get updateAutoD;
+
+  /// No description provided for @updateCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Update code'**
+  String get updateCode;
+
+  /// No description provided for @updateCodeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not entered. Updates will soon need it'**
+  String get updateCodeNone;
+
+  /// No description provided for @updateCodeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered. Updates arrive with it'**
+  String get updateCodeOn;
+
+  /// No description provided for @updateCodeOld.
+  ///
+  /// In en, this message translates to:
+  /// **'This code no longer works. Ask for the new one'**
+  String get updateCodeOld;
+
+  /// No description provided for @updateCodeAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the code you got from the person who gave you the app. Updates will soon arrive only with it.'**
+  String get updateCodeAsk;
+
+  /// No description provided for @updateCodeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get updateCodeSave;
+
+  /// No description provided for @updateCodeShape.
+  ///
+  /// In en, this message translates to:
+  /// **'A code has 16 letters and digits'**
+  String get updateCodeShape;
+
+  /// No description provided for @updateCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This code does not fit. Check it with the person who gave you the app'**
+  String get updateCodeWrong;
+
+  /// No description provided for @updateCodeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again'**
+  String get updateCodeOffline;
+
+  /// No description provided for @updateCodeAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Code accepted'**
+  String get updateCodeAccepted;
+
+  /// No description provided for @updateCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the update code to keep getting updates'**
+  String get updateCodeHint;
+
+  /// No description provided for @updateCodeEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get updateCodeEnter;
 
   /// No description provided for @updateTitle.
   ///

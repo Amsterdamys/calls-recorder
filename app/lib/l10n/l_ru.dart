@@ -475,7 +475,7 @@ class LRu extends L {
 
   @override
   String get s4d =>
-      'Потяните шторку уведомлений вниз от верхнего края экрана. В уведомлении Call Recorder нажмите «Ввести код», введите шесть цифр и отправьте. Цифры находятся под клавишей ?123.';
+      'Потяните шторку уведомлений вниз от верхнего края экрана. В уведомлении Call Recorder нажмите «Ввести код», введите шесть цифр и отправьте. Если на клавиатуре нет цифр, переключите её клавишей «123» или «?123».';
 
   @override
   String get pairWaiting => 'Ожидание экрана с кодом…';
@@ -491,7 +491,7 @@ class LRu extends L {
       'Уведомления выключены, поэтому уведомление для ввода кода не появится.';
 
   @override
-  String get typeHere => 'Ввести код здесь';
+  String get typeHere => 'Уведомление не появилось? Ввести код здесь';
 
   @override
   String get typeHide => 'Скрыть';
@@ -1110,7 +1110,47 @@ class LRu extends L {
 
   @override
   String get updateAutoD =>
-      'Спрашивает GitHub, когда вы открываете приложение. О вас и ваших звонках ничего не отправляется';
+      'Спрашивает GitHub, а с кодом и хранилище обновлений, когда вы открываете приложение. О вас и ваших звонках ничего не отправляется';
+
+  @override
+  String get updateCode => 'Код обновлений';
+
+  @override
+  String get updateCodeNone =>
+      'Не введён. Скоро обновления будут приходить только с ним';
+
+  @override
+  String get updateCodeOn => 'Введён. Обновления приходят с ним';
+
+  @override
+  String get updateCodeOld => 'Этот код больше не действует. Попросите новый';
+
+  @override
+  String get updateCodeAsk =>
+      'Введите код, который вам прислал тот, кто дал приложение. Скоро обновления будут приходить только с ним.';
+
+  @override
+  String get updateCodeSave => 'Сохранить';
+
+  @override
+  String get updateCodeShape => 'В коде 16 букв и цифр';
+
+  @override
+  String get updateCodeWrong =>
+      'Этот код не подходит. Уточните его у того, кто дал вам приложение';
+
+  @override
+  String get updateCodeOffline => 'Нет соединения. Попробуйте ещё раз';
+
+  @override
+  String get updateCodeAccepted => 'Код принят';
+
+  @override
+  String get updateCodeHint =>
+      'Введите код обновлений, чтобы и дальше получать обновления';
+
+  @override
+  String get updateCodeEnter => 'Ввести код';
 
   @override
   String get updateTitle => 'Обновить Call Recorder?';

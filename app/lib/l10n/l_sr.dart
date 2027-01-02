@@ -473,7 +473,7 @@ class LSr extends L {
 
   @override
   String get s4d =>
-      'Povucite obaveštenja nadole sa vrha ekrana. U obaveštenju aplikacije Call Recorder dodirnite „Unesi kôd“, unesite šest cifara i pošaljite. Cifre se nalaze pod tasterom ?123.';
+      'Povucite obaveštenja nadole sa vrha ekrana. U obaveštenju aplikacije Call Recorder dodirnite „Unesi kôd“, unesite šest cifara i pošaljite. Ako na tastaturi nema cifara, prebacite je tasterom „123“ ili „?123“.';
 
   @override
   String get pairWaiting => 'Čeka se ekran sa kodom…';
@@ -490,7 +490,7 @@ class LSr extends L {
       'Obaveštenja su isključena, pa obaveštenje za unos koda ne može da se pojavi.';
 
   @override
-  String get typeHere => 'Unesi kôd ovde';
+  String get typeHere => 'Obaveštenje se nije pojavilo? Unesite kôd ovde';
 
   @override
   String get typeHide => 'Sakrij';
@@ -1109,7 +1109,47 @@ class LSr extends L {
 
   @override
   String get updateAutoD =>
-      'Pita GitHub kada otvorite aplikaciju. O vama i vašim pozivima se ništa ne šalje';
+      'Pita GitHub, a sa kodom i skladište ažuriranja, kada otvorite aplikaciju. O vama i vašim pozivima se ništa ne šalje';
+
+  @override
+  String get updateCode => 'Kôd za ažuriranja';
+
+  @override
+  String get updateCodeNone =>
+      'Nije unet. Ažuriranja će uskoro stizati samo sa njim';
+
+  @override
+  String get updateCodeOn => 'Unet. Ažuriranja stižu sa njim';
+
+  @override
+  String get updateCodeOld => 'Ovaj kôd više ne važi. Zatražite novi';
+
+  @override
+  String get updateCodeAsk =>
+      'Unesite kôd koji vam je poslala osoba od koje ste dobili aplikaciju. Ažuriranja će uskoro stizati samo sa njim.';
+
+  @override
+  String get updateCodeSave => 'Sačuvaj';
+
+  @override
+  String get updateCodeShape => 'Kôd ima 16 slova i cifara';
+
+  @override
+  String get updateCodeWrong =>
+      'Ovaj kôd ne odgovara. Proverite ga sa osobom od koje ste dobili aplikaciju';
+
+  @override
+  String get updateCodeOffline => 'Nema veze. Pokušajte ponovo';
+
+  @override
+  String get updateCodeAccepted => 'Kôd je prihvaćen';
+
+  @override
+  String get updateCodeHint =>
+      'Unesite kôd za ažuriranja da biste i dalje dobijali ažuriranja';
+
+  @override
+  String get updateCodeEnter => 'Unesi kôd';
 
   @override
   String get updateTitle => 'Ažurirati Call Recorder?';

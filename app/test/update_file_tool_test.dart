@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:callrec/update_info.dart';
+import 'package:callrec/update_place.dart';
 
 import '../tool/update_file.dart';
 
@@ -385,6 +386,169 @@ void main() {
         expect(() => versionFrom('$each+1'), returnsNormally, reason: each);
         expect(newsOf(file, each).keys, kNewsLanguages, reason: each);
       }
+    });
+  });
+
+  group('the update code of the owner', () {
+    late File codeFile;
+    setUp(() => codeFile = File('${tmp.path}/keys/update-code'));
+
+    test('is made once, kept for the owner alone, and reads as a code', () {
+      makeCodeFile(codeFile);
+      expect(codeFile.statSync().modeString(), 'rw-------');
+      final code = codeIn(codeFile);
+      expect(readCode(code), code);
+      expect(codeFile.readAsStringSync().trim(), showCode(code));
+    });
+
+    test('is never made over one that is there: the apps people have use it', () {
+      makeCodeFile(codeFile);
+      final first = codeIn(codeFile);
+      expect(() => makeCodeFile(codeFile), throwsStateError);
+      expect(codeIn(codeFile), first);
+    });
+
+    test('a file that holds no code is an error, and so is none', () {
+      expect(() => codeIn(codeFile), throwsA(isA<FileSystemException>()));
+      codeFile.parent.createSync(recursive: true);
+      codeFile.writeAsStringSync('not a code\n');
+      expect(() => codeIn(codeFile), throwsFormatException);
+    });
+  });
+
+  group('the sealed file of a release', () {
+    late File codeFile;
+    late String public;
+
+    setUp(() async {
+      codeFile = File('${tmp.path}/keys/update-code');
+      makeCodeFile(codeFile);
+      public = await makeKey(keyFile);
+      await publish(dist, keyFile, version: '1.8.0', build: 21, trusted: public);
+    });
+
+    test('is made from the signed file, and opens with the code to the same', () async {
+      await seal(dist, codeFile, app: 'call-recorder', trusted: public);
+      final sealed = File('${dist.path}/update.sealed').readAsBytesSync();
+      final place = UpdatePlace('call-recorder', codeIn(codeFile));
+      final (bytes, signature) = (await openInfo(sealed, place.key))!;
+      expect(bytes, File('${dist.path}/update.json').readAsBytesSync());
+      expect(await signedBy(bytes, signature, public), isTrue);
+    });
+
+    test('is not made from a file whose signature is not the trusted key\'s', () async {
+      final other = await makeKey(File('${tmp.path}/other.key'));
+      await expectLater(seal(dist, codeFile, app: 'call-recorder', trusted: other), throwsStateError);
+      expect(File('${dist.path}/update.sealed').existsSync(), isFalse);
+      expect(File('${dist.path}/update.locked').existsSync(), isFalse);
+    });
+
+    test('comes with the app file, locked: bytes that say nothing and unlock with the code to the same file', () async {
+      await seal(dist, codeFile, app: 'call-recorder', trusted: public);
+      final locked = File('${dist.path}/update.locked');
+      final apk = File('${dist.path}/CallRecorder.apk').readAsBytesSync();
+      expect(locked.lengthSync(), lockedLength(apk.length));
+      expect(latin1.decode(locked.readAsBytesSync()).contains('android'), isFalse);
+      expect(dist.listSync().where((f) => f.path.endsWith('.part')), isEmpty);
+      final into = Directory('${tmp.path}/again');
+      await unseal(File('${dist.path}/update.sealed'), into, codeFile, app: 'call-recorder', trusted: public);
+      final info = await unlock(locked, into, codeFile, app: 'call-recorder', trusted: public);
+      expect(info.version, '1.8.0');
+      expect(File('${into.path}/CallRecorder.apk').readAsBytesSync(), apk);
+      expect(into.listSync().where((f) => f.path.endsWith('.part')), isEmpty);
+    });
+
+    test('is not made when the app file is another than the signed one, or is not there', () async {
+      final apk = File('${dist.path}/CallRecorder.apk');
+      apk.writeAsStringSync('another!');
+      await expectLater(seal(dist, codeFile, app: 'call-recorder', trusted: public), throwsStateError);
+      apk.deleteSync();
+      await expectLater(seal(dist, codeFile, app: 'call-recorder', trusted: public), throwsStateError);
+      expect(File('${dist.path}/update.sealed').existsSync(), isFalse);
+      expect(File('${dist.path}/update.locked').existsSync(), isFalse);
+    });
+
+    test('the locked file does not unlock with another code or for another app, and not beside files of another key', () async {
+      await seal(dist, codeFile, app: 'call-recorder', trusted: public);
+      final locked = File('${dist.path}/update.locked');
+      final into = Directory('${tmp.path}/again');
+      await unseal(File('${dist.path}/update.sealed'), into, codeFile, app: 'call-recorder', trusted: public);
+      final another = File('${tmp.path}/another-code');
+      makeCodeFile(another);
+      await expectLater(unlock(locked, into, another, app: 'call-recorder', trusted: public), throwsFormatException);
+      await expectLater(unlock(locked, into, codeFile, app: 'file-syncer', trusted: public), throwsFormatException);
+      final other = await makeKey(File('${tmp.path}/other.key'));
+      await expectLater(unlock(locked, into, codeFile, app: 'call-recorder', trusted: other), throwsStateError);
+      expect(File('${into.path}/CallRecorder.apk').existsSync(), isFalse);
+      expect(into.listSync().where((f) => f.path.endsWith('.part')), isEmpty);
+    });
+
+    test('is not made without the code or without the signed file', () async {
+      await expectLater(
+        seal(dist, File('${tmp.path}/none'), app: 'call-recorder', trusted: public),
+        throwsA(isA<FileSystemException>()),
+      );
+      File('${dist.path}/update.json.sig').deleteSync();
+      await expectLater(
+        seal(dist, codeFile, app: 'call-recorder', trusted: public),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(File('${dist.path}/update.sealed').existsSync(), isFalse);
+    });
+
+    test('is opened again into the two files it was made from, and says which version it is', () async {
+      await seal(dist, codeFile, app: 'call-recorder', trusted: public);
+      final into = Directory('${tmp.path}/again');
+      final info = await unseal(File('${dist.path}/update.sealed'), into, codeFile, app: 'call-recorder', trusted: public);
+      expect(info.version, '1.8.0');
+      expect(info.files['android']!.name, 'CallRecorder.apk');
+      for (final name in ['update.json', 'update.json.sig']) {
+        expect(File('${into.path}/$name').readAsBytesSync(), File('${dist.path}/$name').readAsBytesSync());
+      }
+    });
+
+    test('does not open for another app, with another code, or when it is another key\'s', () async {
+      await seal(dist, codeFile, app: 'call-recorder', trusted: public);
+      final sealed = File('${dist.path}/update.sealed');
+      final into = Directory('${tmp.path}/again');
+      await expectLater(unseal(sealed, into, codeFile, app: 'file-syncer', trusted: public), throwsFormatException);
+      final other = await makeKey(File('${tmp.path}/other.key'));
+      await expectLater(unseal(sealed, into, codeFile, app: 'call-recorder', trusted: other), throwsStateError);
+      final another = File('${tmp.path}/another-code');
+      makeCodeFile(another);
+      await expectLater(unseal(sealed, into, another, app: 'call-recorder', trusted: public), throwsFormatException);
+      expect(into.existsSync(), isFalse);
+    });
+  });
+
+  group('where a release goes', () {
+    test('is calculated from the code, the app and the version, as the app calculates it', () {
+      final codeFile = File('${tmp.path}/update-code')..writeAsStringSync('K7QD-M2XP-9RTA-HV4C\n');
+      final at = whereIs(codeFile, app: 'call-recorder', place: 'https://bucket.s3.eu-central-1.amazonaws.com/', version: '1.8.0');
+      expect(at, {
+        'place': 'https://bucket.s3.eu-central-1.amazonaws.com/',
+        'bucket': 'bucket',
+        'region': 'eu-central-1',
+        'folder': 'fd6a2265608da99065b0af3356b0dbe5',
+        'info': 'fd6a2265608da99065b0af3356b0dbe5/021fd855b7408953ac6f3e937edc6349',
+        'file': 'fd6a2265608da99065b0af3356b0dbe5/48d8e7b84310cee35fb8c8f756efdf3f',
+      });
+      expect(at.values.any((v) => v.contains('K7QD')), isFalse, reason: 'the code itself is never printed');
+    });
+
+    test('a place that is no such storage has no bucket to name', () {
+      final codeFile = File('${tmp.path}/update-code')..writeAsStringSync('K7QD-M2XP-9RTA-HV4C\n');
+      final at = whereIs(codeFile, app: 'call-recorder', place: 'http://127.0.0.1:8899/', version: '1.8.0');
+      expect(at['bucket'], '');
+      expect(at['region'], '');
+      expect(at['file'], startsWith('fd6a2265608da99065b0af3356b0dbe5/'));
+      expect(at.containsKey('link'), isFalse, reason: 'the locked file is no link to send to anybody');
+    });
+
+    test('the options of the new commands are known', () {
+      final (words, options) = splitArgs(['where', '--of=1.8.0', '--code=/x', '--app=a', '--place=https://p/']);
+      expect(words, ['where']);
+      expect(options, {'of': '1.8.0', 'code': '/x', 'app': 'a', 'place': 'https://p/'});
     });
   });
 }
