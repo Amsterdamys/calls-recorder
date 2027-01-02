@@ -52,7 +52,7 @@ An account that forbids public reading ("Block Public Access" for the whole acco
 
 ## Steps
 
-1. Set the version in `app/pubspec.yaml` (`version: 1.8.0+21`) and the same two values in `app/lib/version.dart`. The number after the `+` must grow with every release.
+1. Set the version in `app/pubspec.yaml` (`version: 1.8.1+22`) and the same two values in `app/lib/version.dart`. The number after the `+` must grow with every release.
 2. Write what is new into `tool/whats_new.json` under that version: at most five lines of at most 120 signs in each of `en`, `ru` and `sr`. The apps show them in their question. A test fails while they are missing or the versions differ.
 3. Run the tests, commit, and push to `main`.
 4. `tool/release.sh` builds the files in `dist/` and checks them. Try that APK on a phone: a published version reaches everybody by itself.

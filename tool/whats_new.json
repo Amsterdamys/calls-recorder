@@ -1,4 +1,18 @@
 {
+  "1.8.1": {
+    "en": [
+      "Updates will soon need a code. Ask the person who gave you the app and type it in Settings, Update code",
+      "The setup says more clearly where the digits are on the keyboard and when to type the code in the app"
+    ],
+    "ru": [
+      "Скоро обновления будут приходить только с кодом. Спросите его у того, кто дал вам приложение: Настройки, Код обновлений",
+      "В настройке понятнее написано, где цифры на клавиатуре и когда вводить код в приложении"
+    ],
+    "sr": [
+      "Uskoro će ažuriranja stizati samo sa kodom. Tražite ga od onoga ko vam je dao aplikaciju: Podešavanja, Kôd za ažuriranja",
+      "U podešavanju je jasnije gde su cifre na tastaturi i kada se kôd unosi u aplikaciji"
+    ]
+  },
   "1.8.0": {
     "en": [
       "Updates will soon need a code. Ask the person who gave you the app and type it in Settings, Update code",
@@ -14,9 +28,15 @@
     ]
   },
   "1.7.1": {
-    "en": ["The first update that arrives through the app itself. Nothing else has changed"],
-    "ru": ["Первое обновление, которое приходит через само приложение. Больше ничего не изменилось"],
-    "sr": ["Prvo ažuriranje koje stiže kroz samu aplikaciju. Ništa drugo se nije promenilo"]
+    "en": [
+      "The first update that arrives through the app itself. Nothing else has changed"
+    ],
+    "ru": [
+      "Первое обновление, которое приходит через само приложение. Больше ничего не изменилось"
+    ],
+    "sr": [
+      "Prvo ažuriranje koje stiže kroz samu aplikaciju. Ništa drugo se nije promenilo"
+    ]
   },
   "1.7.0": {
     "en": [
